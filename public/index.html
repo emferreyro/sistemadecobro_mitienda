@@ -940,6 +940,17 @@ body.dark #sugerencias-codigo-editor,body.neon #sugerencias-codigo-editor,body.d
  main:has(#panel-venta:not([style*="display:none"]):not([style*="display: none"])) {padding-top:12px!important;}
 }
 </style>
+<style id="mitienda-cobro-colores">
+@media screen {
+#panel-venta #cambio {font-size:28px; font-weight:900; color:#166534!important; font-variant-numeric:tabular-nums;}
+#panel-venta #cambio.change-low {color:#b91c1c!important;}
+#panel-venta #cambio.change-positive {color:#956300!important;}
+body:is(.dark,.neon) #panel-venta #cambio {color:#57e697!important;}
+body:is(.dark,.neon) #panel-venta #cambio.change-low {color:#ff5353!important;}
+body:is(.dark,.neon) #panel-venta #cambio.change-positive {color:#ffe04b!important;}
+@media(max-width:640px){#panel-venta #cambio{font-size:26px;}}
+}
+</style>
 </head>
 <body>
 <div class="app">
@@ -2587,7 +2598,7 @@ if(inputBusqueda) inputBusqueda.value='';
     if(pagoInput) pagoInput.value='';
     if(cambioLabel){
       cambioLabel.textContent = formatMXN(0);
-      cambioLabel.classList.remove('change-ok','change-low','blink-green','blink-red');
+      cambioLabel.classList.remove('change-ok','change-low','change-positive','blink-green','blink-red');
     }
     inputBusqueda && inputBusqueda.focus();
   });
@@ -2688,12 +2699,12 @@ function updatePaymentChange(){
   totalLabel.textContent=formatMXN(cobroActual.total??currentTotal);
   panelMixto.hidden=!mixto;
   pagoInput.parentElement.hidden=mixto||interno;
-  cambioLabel.classList.remove('change-ok','change-low','blink-green','blink-red');
+  cambioLabel.classList.remove('change-ok','change-low','change-positive','blink-green','blink-red');
   document.getElementById('labelCambio').textContent=mixto&&cobroActual.faltante>0?'Faltante $':'Cambio $';
   if(mixto){
     const d=cobroActual;
     cambioLabel.textContent=formatMXN(d.cambio>0?d.cambio:(d.faltante||0));
-    if(importeMixto1.value!==''||importeMixto2.value!=='') cambioLabel.classList.add(d.valido?'change-ok':'change-low');
+    cambioLabel.classList.add(d.cambio>0?'change-positive':d.faltante>0?'change-low':'change-ok');
     estadoMixto.textContent=d.motivo||(d.valido?'Pago completo':'');
     return;
   }
@@ -2706,7 +2717,7 @@ function updatePaymentChange(){
   const diff=centavosPago(pagoInput.value)-centavosPago(cobroActual.total??currentTotal);
   document.getElementById('labelCambio').textContent=diff<0?'Faltante $':'Cambio $';
   cambioLabel.textContent=formatMXN(Math.abs(diff)/100);
-  cambioLabel.classList.add(diff>=0?'change-ok':'change-low');
+  cambioLabel.classList.add(diff<0?'change-low':diff>0?'change-positive':'change-ok');
 }
 metodoPagoInput.addEventListener('change',()=>{pagoInput.value='';cargoBancoPct.value='';renderCart();});
 cargoBancoPct.addEventListener('input',updatePaymentChange);
