@@ -851,6 +851,28 @@ body.neon { --led-focus-rgb: 45, 212, 255; }
   }
 }
 </style>
+<style id="mitienda-busqueda-editor">
+.codigo-editor-wrap{position:relative;min-width:0;flex:0 1 auto}
+#sugerencias-codigo-editor{position:absolute;top:100%;left:0;min-width:230px;max-width: min(360px,85vw);max-height:230px;overflow:auto;z-index:1500;background:#fff;color:#172033;border:1px solid #9ca3af;border-radius:8px;box-shadow:0 6px 15px #0003}
+#sugerencias-codigo-editor[hidden]{display:none!important}
+#sugerencias-codigo-editor button{display:block;width:100%;text-align:left;padding:9px;border:0;border-bottom:1px solid #ddd;background:#fff;color:#172033;white-space:normal;cursor:pointer}
+#sugerencias-codigo-editor button:hover,#sugerencias-codigo-editor button:focus{background:#e5efff;color:#172033}
+body.dark #sugerencias-codigo-editor,body.neon #sugerencias-codigo-editor,body.dark #sugerencias-codigo-editor button,body.neon #sugerencias-codigo-editor button{background:#182331;color:#f1f5f9;border-color:#425064}
+#products-list>.product-item:not([hidden]){content-visibility:auto;contain-intrinsic-size:auto 72px}
+</style>
+<style id="mitienda-cobro-visible-v2">
+@media screen {
+ #panel-venta .venta-operacion-orden {display:flex;flex-direction:column;min-width:0;}
+ #panel-venta .venta-operacion-orden > .venta-footer {order:-1; margin-top:0!important; margin-bottom:12px; padding:8px 0; border-bottom:1px solid rgba(127,127,127,.28); flex-wrap:wrap;gap:8px;}
+ #panel-venta .venta-operacion-orden > .cart-table-scroll {min-width:0;width:100%;max-height:clamp(110px,32vh,360px);overflow:auto!important;overscroll-behavior:contain;}
+ #panel-venta .cart-table-scroll > table {display:table!important;overflow:visible!important;width:100%;min-width:540px;}
+ #panel-venta .venta-cobro {min-width:0;max-width:100%;}
+ #panel-venta .total-wrap, #panel-venta .pay-change-row {flex-wrap:wrap!important;min-width:0;max-width:100%;}
+ #panel-venta .pay-field {min-width:0!important;max-width:100%;}
+ #panel-venta .pay-field input, #panel-venta .pay-field select {max-width:100%;box-sizing:border-box;}
+ main:has(#panel-venta:not([style*="display:none"]):not([style*="display: none"])) {padding-top:12px!important;}
+}
+</style>
 </head>
 <body>
 <!-- ===== DEMO: prueba individual 30 días (por dispositivo/navegador) ===== -->
@@ -1055,16 +1077,16 @@ body.neon { --led-focus-rgb: 45, 212, 255; }
 <div style="margin-top:10px">
 <button class="btn-rojo" id="btnSinCodigo">➕ Agregar producto sin código</button>
 </div>
-<div style="margin-top:14px">
-<table aria-describedby="cart-desc" class="table">
+<div class="venta-operacion-orden" style="margin-top:14px">
+<div class="cart-table-scroll"><table aria-describedby="cart-desc" class="table">
 <thead>
 <tr><th>Código</th><th>Nombre</th><th style="width:155px">Cant.</th><th style="width:120px">Precio</th><th style="width:120px">Subtotal</th><th></th></tr>
 </thead>
 <tbody id="cart-body"></tbody>
-</table>
-<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:12px">
+</table></div>
+<div class="venta-footer" style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:12px">
 <div class="small">Artículos: <span id="cart-count">0</span></div>
-<div style="display:flex;flex-direction:column;align-items:flex-end">
+<div class="venta-cobro" style="display:flex;flex-direction:column;align-items:flex-end">
 <div class="total-wrap">
 <div style="text-align:right">
 <div class="small">Total</div>
@@ -1126,7 +1148,7 @@ body.neon { --led-focus-rgb: 45, 212, 255; }
 </div>
 <div class="catalogo-form-principal">
 <div style="display:flex;gap:8px;align-items:center">
-<input id="prod-codigo" placeholder="Código numérico"/>
+<div class="codigo-editor-wrap"><input id="prod-codigo" placeholder="Código o buscar" autocomplete="off" aria-controls="sugerencias-codigo-editor" aria-expanded="false"/><div id="sugerencias-codigo-editor" hidden></div></div>
 </div>
 <input id="prod-nombre" placeholder="Nombre del producto" style="flex:1"/>
 <div style="display:flex; gap:10px; align-items:center"><div class="field-float"><span class="field-label">Costo</span><input id="prod-costo" type="number" step="0.01" placeholder="0.00"/></div><div class="field-float"><span class="field-label">Precio</span><input id="prod-precio" type="number" step="0.01" placeholder="0.00"/></div></div>
@@ -1873,6 +1895,7 @@ function showPanel(panel){
   if(panel === panelHistorial) navHistorial.classList.add('active');
 
   if(panel === panelProductos){
+    if(catalogoPendiente)renderProducts();
     checkProductLimitOnOpen();
   }
 }
@@ -1993,10 +2016,11 @@ function totalUnidadesVendidasPorCodigo(){
 }
 /* Rendimiento Android: el orden y los textos de búsqueda se calculan una sola vez
    por modificación del catálogo o historial; no en cada pulsación. */
-let cacheBusquedaRapida = null;
+let cacheBusquedaRapida = null, origenCacheRapida = null;
 function invalidarCacheBusquedaRapida(){ cacheBusquedaRapida=null; }
 function obtenerBusquedaRapidaPreparada(){
-  if(cacheBusquedaRapida) return cacheBusquedaRapida;
+  if(cacheBusquedaRapida && origenCacheRapida===productos) return cacheBusquedaRapida;
+  origenCacheRapida=productos;
   const conteos = totalUnidadesVendidasPorCodigo();
   cacheBusquedaRapida = productos.map((p, posicion) => ({
     p, posicion, texto: normalizarBusquedaCatalogo([p.codigo,p.nombre,p.marca,p.grupo].filter(Boolean).join(' ')),
@@ -2004,19 +2028,25 @@ function obtenerBusquedaRapidaPreparada(){
   })).sort((a,b) => b.ventas-a.ventas || a.posicion-b.posicion);
   return cacheBusquedaRapida;
 }
+let ultimaListaRapida=null, ultimaConsultaRapida=null, resultadosRapidos=[], cantidadRapida=0;
 function actualizarBusquedaRapida(){
-  if(!rightProducts) return;
-  rightProducts.innerHTML = '';
-  const ordenados = obtenerBusquedaRapidaPreparada();
-  const campoRapido=document.getElementById('buscar-rapida');
-  const terminos=terminosBusquedaArticulos(campoRapido?.value||'');
-  const filtrados=terminos.length ? ordenados.filter(({texto})=>terminos.every(t=>texto.includes(t))) : ordenados;
-  if(!filtrados.length && terminos.length){
-    const aviso=document.createElement('div'); aviso.className='small';
-    aviso.textContent='No se encontraron artículos.'; rightProducts.appendChild(aviso);
-  }
+  if(!rightProducts)return;
+  const ordenados=obtenerBusquedaRapidaPreparada();
+  const terminos=terminosBusquedaArticulos(document.getElementById('buscar-rapida')?.value||'');
+  const consulta=terminos.join(' ');
+  if(ultimaListaRapida===ordenados && ultimaConsultaRapida===consulta)return;
+  ultimaListaRapida=ordenados;ultimaConsultaRapida=consulta;
+  resultadosRapidos=terminos.length?ordenados.filter(({texto})=>terminos.every(t=>texto.includes(t))):ordenados;
+  cantidadRapida=0;rightProducts.replaceChildren();rightProducts.scrollTop=0;
+  if(!resultadosRapidos.length && terminos.length){const aviso=document.createElement('div');aviso.className='small';aviso.textContent='No se encontraron artículos.';rightProducts.append(aviso);}
+  ampliarBusquedaRapida();
+}
+function ampliarBusquedaRapida(){
+  rightProducts.querySelector('.mas-resultados-rapidos')?.remove();
+  const lote=resultadosRapidos.slice(cantidadRapida,cantidadRapida+60);
+  cantidadRapida+=lote.length;
   const fragmentoRapido=document.createDocumentFragment();
-  filtrados.forEach(({p}) => {
+  lote.forEach(({p}) => {
     const small = document.createElement('div');
     small.className = 'product-item';
     small.innerHTML = `<div><strong>${escapeHtml(String(p.codigo))}</strong> ${escapeHtml(String(p.nombre))}<div class="small">${formatMXN(p.precio)}</div></div><button class="btn btn-rojo btn-small" type="button">Agregar</button>`;
@@ -2027,6 +2057,11 @@ function actualizarBusquedaRapida(){
     fragmentoRapido.appendChild(small);
   });
   rightProducts.appendChild(fragmentoRapido);
+  if(cantidadRapida<resultadosRapidos.length){
+    const mas=document.createElement('button');mas.type='button';mas.className='btn btn-outline mas-resultados-rapidos';
+    mas.textContent=`Mostrar más (${cantidadRapida} de ${resultadosRapidos.length})`;
+    mas.addEventListener('click',e=>{e.stopPropagation();ampliarBusquedaRapida();});rightProducts.append(mas);
+  }
 }
 
 /* Clasificación opcional: listas tomadas de los productos ya registrados. */
@@ -2454,8 +2489,9 @@ function filtrarCatalogoRegistrado(){
     if(!item.classList.contains('product-item'))return;
     const texto=item.dataset.catalogoNormalizado || (item.dataset.catalogoNormalizado=normalizarBusquedaCatalogo(item.dataset.catalogoTexto||''));
     const coincide=palabras.every(p=>texto.includes(p));
-    item.hidden=!coincide;
-    item.style.display=coincide?'':'none';
+    if(item.hidden===coincide)item.hidden=!coincide;
+    const display=coincide?'':'none';
+    if(item.style.display!==display)item.style.display=display;
     if(coincide)visibles++;
   });
   const vacio=lista.querySelector('.catalogo-sin-resultados');
@@ -2468,13 +2504,16 @@ function filtrarCatalogoRegistrado(){
   bulkActualizaControles();
 }
 
+var catalogoPendiente=true;
 function renderProducts(){
+  actualizarBusquedaRapida();
+  if(panelProductos.style.display==='none'){catalogoPendiente=true;return;}
+  catalogoPendiente=false;
   const existentes=new Set(productos.map(p=>String(p.codigo)));
   for(const codigo of bulkSeleccionados)if(!existentes.has(codigo))bulkSeleccionados.delete(codigo);
   if(!isAdmin){bulkSeleccionados.clear();bulkModoActivo=false;}
   productsList.innerHTML = '';
   const fragmentoProductos=document.createDocumentFragment();
-  rightProducts.innerHTML = '';
   actualizarSugerenciasClasificacion();
   clasifAdminWrap.style.display=isAdmin?'block':'none';
   if(!isAdmin){clasifAdminPanel.hidden=true;clasifAdminToggle.setAttribute('aria-expanded','false');}
@@ -2501,29 +2540,16 @@ function renderProducts(){
     bulkActualizaControles();
   }));
   filtrarCatalogoRegistrado();
-  actualizarBusquedaRapida();
 
   /* Eventos */
-  document.querySelectorAll('.btn-add-to-cart').forEach(b=> b.addEventListener('click', e=> { 
+  productsList.querySelectorAll('.btn-add-to-cart').forEach(b=> b.addEventListener('click', e=> { 
     const c = e.currentTarget.getAttribute('data-codigo'); 
     agregarAlCarrito(c,1); showPanel(panelVenta); 
   }));
 
   if(isAdmin){
-    document.querySelectorAll('.btn-edit').forEach(b=> b.addEventListener('click', e=> {
-      const i = Number(e.currentTarget.getAttribute('data-idx'));
-      const p = productos[i];
-      prodTipo.value=esGranel(p)?'granel':'pieza';prodUnidadGranel.value=unidadGranel(p);prodStockKg.value=esGranel(p)&&gramosInventario(p)!==null?gramosInventario(p)/1000:'';
-      prodCostoKg.value=p.costoKg??'';prodPesoCostal.value=p.pesoCostal??'';prodCostoCostal.value=p.costoCostal??'';actualizarTipoGranel();
-      prodCodigo.value = p.codigo; prodNombre.value = p.nombre; seleccionarClasificacion(prodMarca,prodMarcaNueva,p.marca); seleccionarClasificacion(prodGrupo,prodGrupoNuevo,p.grupo); sincronizarBuscadoresClasificacion(); if(typeof prodCosto !== 'undefined' && prodCosto) prodCosto.value = (p.costo ?? 0); prodPrecio.value = p.precio;
-      if(prodStock) prodStock.value = (p.inventariado ? (p.stock ?? '') : '');
-      if(prodInventariado) prodInventariado.checked = !!p.inventariado;
-      prodCodigo.dataset.editIndex = i;
-      document.getElementById('estado-registro-producto').textContent='Editando: '+p.codigo+' — '+p.nombre;
-      btnAddProd.textContent='Guardar cambios';
-      prodNombre.focus();
-    }));
-    document.querySelectorAll('.btn-del').forEach(b=> b.addEventListener('click', e=> {
+    productsList.querySelectorAll('.btn-edit').forEach(b=> b.addEventListener('click', e=> { cargarProductoEditor(Number(e.currentTarget.getAttribute('data-idx')),true); }));
+    productsList.querySelectorAll('.btn-del').forEach(b=> b.addEventListener('click', e=> {
       const i = Number(e.currentTarget.getAttribute('data-idx'));
       if(!confirm('Eliminar producto ' + productos[i].codigo + ' ?')) return;
       productos.splice(i,1); saveProducts(); renderProducts();
@@ -2572,7 +2598,51 @@ function limpiarRegistroParaNuevo(){
   if(estado)estado.textContent='Nuevo registro · sin producto seleccionado';
   btnAddProd.textContent='Agregar';
 }
+
+function cargarProductoEditor(i,enfocar=false){
+    if(!isAdmin || !productos[i]) return false;
+      const p = productos[i];
+      prodTipo.value=esGranel(p)?'granel':'pieza';prodUnidadGranel.value=unidadGranel(p);prodStockKg.value=esGranel(p)&&gramosInventario(p)!==null?gramosInventario(p)/1000:'';
+      prodCostoKg.value=p.costoKg??'';prodPesoCostal.value=p.pesoCostal??'';prodCostoCostal.value=p.costoCostal??'';actualizarTipoGranel();
+      prodCodigo.value = p.codigo; prodNombre.value = p.nombre; seleccionarClasificacion(prodMarca,prodMarcaNueva,p.marca); seleccionarClasificacion(prodGrupo,prodGrupoNuevo,p.grupo); sincronizarBuscadoresClasificacion(); if(typeof prodCosto !== 'undefined' && prodCosto) prodCosto.value = (p.costo ?? 0); prodPrecio.value = p.precio;
+      if(prodStock) prodStock.value = (p.inventariado ? (p.stock ?? '') : '');
+      if(prodInventariado) prodInventariado.checked = !!p.inventariado;
+      prodCodigo.dataset.editIndex = i;
+      document.getElementById('estado-registro-producto').textContent='Editando: '+p.codigo+' — '+p.nombre;
+      btnAddProd.textContent='Guardar cambios';
+      if(enfocar) prodNombre.focus();
+    return true;
+}
+
+/* Búsqueda de código: el código confirmado se conserva; las sugerencias son transitorias. */
+const sugerenciasCodigoEditor=document.getElementById('sugerencias-codigo-editor');
+let temporizadorCodigoEditor=0;
+function cerrarBusquedaCodigoEditor(){clearTimeout(temporizadorCodigoEditor);temporizadorCodigoEditor=0;sugerenciasCodigoEditor.hidden=true;sugerenciasCodigoEditor.replaceChildren();prodCodigo.setAttribute('aria-expanded','false');}
+function codigoEditorPermitido(i){return Boolean(isAdmin);}
+function elegirCodigoEditor(i,enfocar=false){
+  cerrarBusquedaCodigoEditor();
+  if(!codigoEditorPermitido(i))return false;
+  if(String(prodCodigo.dataset.editIndex)===String(i)&&String(prodCodigo.value).trim()===String(productos[i].codigo).trim())return true;
+  return cargarProductoEditor(i,enfocar);
+}
+function buscarCodigoEditor(confirmar=false){
+  cerrarBusquedaCodigoEditor();
+  const codigo=prodCodigo.value.trim();if(!codigo)return;
+  const exacto=productos.findIndex(p=>String(p.codigo).trim()===codigo);
+  if(exacto>=0 && codigoEditorPermitido(exacto)){elegirCodigoEditor(exacto,confirmar);return;}
+  if(confirmar)return;
+  const coincidencias=[];
+  for(let i=0;i<productos.length&&coincidencias.length<8;i++){if(codigoEditorPermitido(i)&&String(productos[i].codigo).includes(codigo))coincidencias.push(i);}
+  for(const i of coincidencias){const p=productos[i],b=document.createElement('button');b.type='button';b.textContent=`${p.codigo} — ${p.nombre} · ${formatMXN(p.precio)}`;b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('click',()=>elegirCodigoEditor(i,true));sugerenciasCodigoEditor.append(b);}
+  sugerenciasCodigoEditor.hidden=!coincidencias.length;prodCodigo.setAttribute('aria-expanded',String(!!coincidencias.length));
+}
+prodCodigo.addEventListener('input',()=>{cerrarBusquedaCodigoEditor();temporizadorCodigoEditor=setTimeout(()=>buscarCodigoEditor(),180);});
+prodCodigo.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();buscarCodigoEditor(true);}else if(e.key==='Escape')cerrarBusquedaCodigoEditor();});
+prodCodigo.addEventListener('blur',()=>{if(temporizadorCodigoEditor){const i=productos.findIndex(p=>String(p.codigo).trim()===prodCodigo.value.trim());if(i>=0)elegirCodigoEditor(i,false);}cerrarBusquedaCodigoEditor();});
+document.addEventListener('click',e=>{if(!e.target.closest('.codigo-editor-wrap'))cerrarBusquedaCodigoEditor();});
+
 document.getElementById('btn-nuevo-registro')?.addEventListener('click',()=>{
+  cerrarBusquedaCodigoEditor();
   limpiarRegistroParaNuevo();checkProductLimitOnOpen();prodCodigo.focus();
 });
 btnAddProd.addEventListener('click', ()=>{
@@ -2615,7 +2685,7 @@ btnAddProd.addEventListener('click', ()=>{
     if(productos.find(p=> p.codigo === codigo)){ alert('El código ya existe. Usa un código diferente para mantener consistente el inventario.'); return; }
     productos.push(nuevo);
   }
-  saveProducts(); renderProducts();
+  saveProducts();
   
   // 🔊 Beep de confirmación (producto registrado)
   try {
@@ -4901,57 +4971,7 @@ function mostrarPocoStock(){
     const esc = value => String(value == null ? '' : value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
     const rows = low.map(p => '<tr><td>' + esc(p.codigo) + '</td><td>' + esc(p.nombre) + '</td><td class="number">' + esc(p.stock) + '</td></tr>').join('');
     const content = '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Artículos con poco stock</title>' +
-      '<style>body{font:13px Arial,sans-serif;color:#111;margin:24px}h1{font-size:20px;margin:0 0 8px}p{margin:0 0 16px;color:#444}table{border-collapse:collapse;width:100%}th,td{border:1px solid #bbb;padding:7px 9px;text-align:left}th{background:#eee}.number{text-align:right}@media print{@page{margin:14mm}body{margin:0}}</style>
-<style id="mitienda-cobro-fijo">
-/* Mantener visible la zona de cobro mientras la lista de artículos crece. */
-#panel-venta {
-  --sticky-panel-bg: rgba(255,255,255,.985);
-  --sticky-panel-line: rgba(15,23,42,.10);
-}
-body.dark #panel-venta {
-  --sticky-panel-bg: rgba(30,30,33,.975);
-  --sticky-panel-line: rgba(255,255,255,.10);
-}
-body.neon #panel-venta {
-  --sticky-panel-bg: rgba(11,22,36,.975);
-  --sticky-panel-line: rgba(45,212,255,.18);
-}
-body.pink #panel-venta {
-  --sticky-panel-bg: rgba(255,247,251,.98);
-  --sticky-panel-line: rgba(185,97,140,.18);
-}
-#panel-venta .cart-table-scroll {
-  max-height: clamp(180px, 34vh, 360px);
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-gutter: stable;
-}
-#panel-venta .venta-footer {
-  position: sticky;
-  bottom: 0;
-  z-index: 5;
-  margin-top: 0 !important;
-  padding-top: 14px;
-  padding-bottom: 2px;
-  border-top: 1px solid var(--sticky-panel-line);
-  background: linear-gradient(to bottom,
-    rgba(255,255,255,0) 0,
-    var(--sticky-panel-bg) 14px,
-    var(--sticky-panel-bg) 100%);
-  backdrop-filter: blur(1.5px);
-}
-#panel-venta .venta-cobro {
-  width: 100%;
-}
-@media (max-width: 920px) {
-  #panel-venta .cart-table-scroll { max-height: clamp(170px, 30vh, 300px); }
-}
-@media (max-width: 640px) {
-  #panel-venta .cart-table-scroll { max-height: clamp(155px, 28vh, 250px); }
-  #panel-venta .venta-footer { padding-top: 12px; }
-}
-</style>
-</head><body>' +
+      '<style>body{font:13px Arial,sans-serif;color:#111;margin:24px}h1{font-size:20px;margin:0 0 8px}p{margin:0 0 16px;color:#444}table{border-collapse:collapse;width:100%}th,td{border:1px solid #bbb;padding:7px 9px;text-align:left}th{background:#eee}.number{text-align:right}@media print{@page{margin:14mm}body{margin:0}}</style></head><body>' +
       '<h1>Artículos con poco stock</h1><p>Fecha: ' + esc(fechaReporte()) + ' | Artículos: ' + low.length + '</p>' +
       '<table><thead><tr><th>Código</th><th>Producto</th><th>Existencia</th></tr></thead><tbody>' + (rows || '<tr><td colspan="3">No hay artículos con poco stock</td></tr>') + '</tbody></table></body></html>';
     // Imprime desde un marco temporal para no sacar al cajero de su pantalla del POS.
