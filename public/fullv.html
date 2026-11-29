@@ -882,6 +882,16 @@ body:is(.dark,.neon) #panel-venta #cambio.change-positive {color:#ffe04b!importa
 @media(max-width:640px){#panel-venta #cambio{font-size:26px;}}
 }
 </style>
+<style id="mitienda-recordatorio-cobro">
+#panel-venta #recordatorioCobro[hidden]{display:none!important}
+#panel-venta #recordatorioCobro{order:-2;box-sizing:border-box;width:100%;margin:0 0 8px;padding:9px 12px;border:1px solid #b77906;border-radius:9px;background:#fff4cc;color:#744500;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+#panel-venta #recordatorioCobro.urgente{background:#ffe4e4;border-color:#dc2626;color:#991b1b}
+body:is(.dark,.neon) #panel-venta #recordatorioCobro{background:#302819;color:#ffe091;border-color:#d5a13b}
+body:is(.dark,.neon) #panel-venta #recordatorioCobro.urgente{background:#391d23;color:#ffb4b4;border-color:#f87171}
+#panel-venta #recordatorioCobro strong{display:block;font-size:15px}
+#panel-venta #btnFinalizar.recordatorio-activo:not(:disabled){min-height:48px;padding:10px 18px;font-size:15px;outline:2px solid #dca72b;outline-offset:2px;box-shadow:0 0 8px #dca72b66!important;animation:none!important}
+#panel-venta #btnFinalizar.recordatorio-urgente:not(:disabled){outline-color:#ef4444;box-shadow:0 0 8px #ef444466!important}
+</style>
 </head>
 <body>
 <!-- Autorización centralizada en js/guardFullv.js; sin validaciones duplicadas. -->
@@ -966,6 +976,7 @@ body:is(.dark,.neon) #panel-venta #cambio.change-positive {color:#ffe04b!importa
 </thead>
 <tbody id="cart-body"></tbody>
 </table></div>
+<div id="recordatorioCobro" role="status" aria-live="polite" hidden></div>
 <div class="venta-footer" style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:12px">
 <div class="small">Artículos: <span id="cart-count">0</span></div>
 <div class="venta-cobro" style="display:flex;flex-direction:column;align-items:flex-end">
@@ -1302,6 +1313,48 @@ function restaurarCobroEspera(valores){
 }
 // Alerta local de ventas en espera; no modifica importes ni existencias.
 const MS_ALERTA_VENTA_ESPERA=60000;
+// Recordatorio local: observa cambios reales del carrito y del cobro, nunca registra ventas.
+let recordatorioFirma=null, recordatorioDesde=0;
+function recordatorioVentasAbiertas(){
+  return [0,1,2].filter(i=>i===ventasEspera.activa?carrito.length>0:!!ventasEspera.guardadas[i]?.items?.length);
+}
+function confirmarVentasAbiertasParaCierre(){
+  const abiertas=recordatorioVentasAbiertas();
+  return !abiertas.length || confirm('Hay ventas sin finalizar: '+abiertas.map(i=>'Venta '+(i+1)).join(', ')+'.\nSe recomienda revisarlas antes de cerrar caja. ¿Continuar con el cierre sin finalizarlas?');
+}
+function actualizarRecordatorioCobro(){
+  const aviso=document.getElementById('recordatorioCobro');
+  const boton=document.getElementById('btnFinalizar');
+  if(!aviso||!boton)return;
+  const ahora=Date.now();
+  const firma=carrito.length?JSON.stringify([ventasEspera.activa,carrito,camposCobroEspera().map(el=>el.value)]):null;
+  if(firma!==recordatorioFirma){recordatorioFirma=firma;recordatorioDesde=ahora;}
+  const espera=firma?Math.max(0,ahora-recordatorioDesde):0;
+  const activa=!!firma&&espera>=60000;
+  const otras=ventasEspera.guardadas.map((g,i)=>({g,i,ms:Math.max(0,ahora-(g?.esperaDesde||ahora))})).filter(x=>x.i!==ventasEspera.activa&&x.g?.items?.length&&x.ms>=60000);
+  const urgente=(activa&&espera>=120000)||otras.some(x=>x.ms>=120000);
+  boton.classList.toggle('recordatorio-activo',activa);
+  boton.classList.toggle('recordatorio-urgente',activa&&espera>=120000);
+  aviso.hidden=!activa&&!otras.length;
+  aviso.classList.toggle('urgente',urgente);
+  if(aviso.hidden){aviso.textContent='';return;}
+  const mensajes=[];
+  if(activa){
+    const d=desgloseCobro();
+    const texto=d.valido?'No olvides finalizar tu venta':(d.pago>0?'Recuerda completar el cobro':'Venta pendiente de cobro');
+    mensajes.push('Venta '+(ventasEspera.activa+1)+': '+texto+' · '+formatMXN(d.total??currentTotal)+' · '+Math.floor(espera/60000)+' min sin actividad');
+  }
+  for(const x of otras)mensajes.push('Venta '+(x.i+1)+' pendiente de finalizar · '+formatMXN(x.g.total)+' · '+Math.floor(x.ms/60000)+' min en espera');
+  const titulo=activa&&otras.length?'Revisa tus ventas pendientes':activa?'¡No olvides finalizar tu venta!':'Tienes '+otras.length+(otras.length===1?' venta pendiente':' ventas pendientes');
+  const clave=JSON.stringify([titulo,mensajes]);
+  if(aviso.dataset.clave!==clave||!aviso.firstChild){
+    aviso.dataset.clave=clave;
+    const fuerte=document.createElement('strong');fuerte.textContent=titulo;
+    const detalle=document.createElement('div');detalle.textContent=mensajes.join(' | ');
+    aviso.replaceChildren(fuerte,detalle);
+  }
+}
+
 function actualizarAlertasVentasEspera(){
   const zona=document.getElementById('ventas-pestanas');
   if(!zona)return;
@@ -1319,7 +1372,7 @@ function actualizarAlertasVentasEspera(){
     }
   });
 }
-setInterval(actualizarAlertasVentasEspera,1000);
+setInterval(()=>{actualizarAlertasVentasEspera();actualizarRecordatorioCobro();},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)actualizarAlertasVentasEspera();});
 function pintarVentasEspera(){
   const zona=document.getElementById('ventas-pestanas');
@@ -1336,6 +1389,7 @@ function pintarVentasEspera(){
     btn.append(titulo);btn.addEventListener('click',()=>cambiarVentaEspera(i));zona.appendChild(btn);
   }
   actualizarAlertasVentasEspera();
+  actualizarRecordatorioCobro();
 }
 function cambiarVentaEspera(i){
   if(i===ventasEspera.activa||Array.from(document.querySelectorAll('.modal')).some(el=>el.getClientRects().length>0))return;
@@ -4155,6 +4209,7 @@ function seleccionarCSVDeCierre(nombreEsperado){
 async function exportHistorialCSV(){
   if(!isAdmin)return;
   if(cierreVentasActivo) return;
+  if(!confirmarVentasAbiertasParaCierre())return;
   if(localStorage.getItem('sistemacobro_venta_pendiente_v1')){alert('Recarga para recuperar la venta pendiente.');return;}
   const actual=cashDateKey().slice(0,7);
   const meses=[...new Set(historial.map(MiTiendaIntegridad.period).filter(m=>m&&m<actual))].sort();
@@ -4230,6 +4285,7 @@ document.getElementById('btnExportCSV')?.addEventListener('click', exportHistori
 function cerrarTurno(tipo){
  if(!isAdmin)return;
  if(cierreVentasActivo)return;
+ if(!confirmarVentasAbiertasParaCierre())return;
  try{
   if(document.getElementById('cashInicioInput').dataset.cashEditing){alert('Guarda primero el fondo de caja.');return;}
   const t=MiTiendaIntegridad.totals(historial,posVentaPagosNetos), start=getCashStartToday();
