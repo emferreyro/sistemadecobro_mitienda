@@ -785,6 +785,13 @@ body.dark input::placeholder,body.neon input::placeholder { color:#aab9c9; opaci
 <style id="historial-consulta-css">
 #historialConsultaBar{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:12px}
 #historialConsultaFecha{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:6px;padding:5px;max-width:100%;color-scheme:light dark}
+#exportConsultaVentas{display:none;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-bottom:10px;padding:10px 12px;border:1px solid rgba(0,0,0,.10);border-radius:12px;background:rgba(255,255,255,.72);box-shadow:0 4px 14px rgba(0,0,0,.05);backdrop-filter:blur(2px)}
+#exportConsultaVentas label{margin:0;font-weight:700}
+#exportConsultaVentas select{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:8px;padding:6px 10px;min-width:140px;max-width:100%;color-scheme:light dark}
+#exportConsultaVentas .export-ayuda{flex-basis:100%;text-align:right;margin:0}
+body.dark #exportConsultaVentas{background:#181818;border-color:#2c2c2c;box-shadow:none}
+body.neon #exportConsultaVentas{background:rgba(11,22,36,0.92);border-color:rgba(45,212,255,0.20);box-shadow:0 0 0 1px rgba(45,212,255,0.08),0 0 18px rgba(45,212,255,0.10)}
+body.pink #exportConsultaVentas{background:#fffafd;border-color:#efc5d9;box-shadow:none}
 #panel-historial.consulta-historica > .historial-header,#panel-historial.consulta-historica > .histHeaderRow,#panel-historial.consulta-historica > #history-list{display:none!important}
 #historialConsultaVista{font-size:12px;line-height:1.45}
 #historialConsultaVista .consulta-fila{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;margin:8px 0}
@@ -1278,11 +1285,11 @@ body #clasif-admin-save:disabled { opacity:.55; }
 <!-- HISTORIAL -->
 <div class="panel" id="panel-historial" style="display:none">
 <div id="historialConsultaBar"><label for="historialConsultaFecha">Consultar fecha</label><input type="date" id="historialConsultaFecha" aria-label="Consultar ventas de otra fecha"><button type="button" class="btn btn-outline btn-small" id="historialConsultaHoy" hidden>Regresar a hoy</button></div>
-<div id="exportConsultaVentas" style="display:none;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+<div id="exportConsultaVentas">
 <label for="exportPeriodoVentas" class="small">Exportar a Excel</label>
-<select id="exportPeriodoVentas" style="font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:6px;padding:6px;color-scheme:light dark"><option value="turno">Turno actual</option><option value="dia" selected>Día</option><option value="semana">Semana</option><option value="mes">Mes</option></select>
+<select id="exportPeriodoVentas"><option value="turno">Turno actual</option><option value="dia" selected>Día</option><option value="semana">Semana</option><option value="mes">Mes</option></select>
 <button class="btn btn-outline btn-small" id="btnExportConsultaVentas" type="button">Descargar CSV</button>
-<span class="small" style="flex-basis:100%;text-align:right">Según fecha consultada · Solo historial disponible · No realiza cierre</span>
+<span class="small export-ayuda">Según fecha consultada · Solo historial disponible · No realiza cierre</span>
 </div>
 <div id="historialConsultaVista" hidden aria-live="polite"></div>
 
