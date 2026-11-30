@@ -961,6 +961,20 @@ body:is(.dark,.neon) #panel-venta #recordatorioCobro.urgente{background:#391d23;
 #panel-venta #btnFinalizar.recordatorio-activo:not(:disabled){min-height:48px;padding:10px 18px;font-size:15px;outline:2px solid #dca72b;outline-offset:2px;box-shadow:0 0 8px #dca72b66!important;animation:none!important}
 #panel-venta #btnFinalizar.recordatorio-urgente:not(:disabled){outline-color:#ef4444;box-shadow:0 0 8px #ef444466!important}
 </style>
+<style id="ticket-central-compacto">
+#ticketCentralBar{--tc-text:#475569;--tc-bg:#fff;--tc-edge:#b8c7a1;margin:8px 0 10px;padding:6px 0;border:0;border-top:1px solid var(--tc-edge);background:transparent;color:var(--tc-text)}
+body.dark #ticketCentralBar{--tc-text:#c5cfdb;--tc-bg:#222;--tc-edge:#50555b}
+body.neon #ticketCentralBar{--tc-text:#b7d2e4;--tc-bg:#0a1626;--tc-edge:#244b60}
+body.pink #ticketCentralBar{--tc-text:#80536a;--tc-bg:#fffafd;--tc-edge:#d7b8db}
+#ticketCentralBar label{display:block;margin:0 0 4px;font-size:11px;font-weight:500;color:var(--tc-text)!important}
+#ticketCentralBar .ticket-central-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#ticketCentralBar #buscarTicketCentral{flex:1 1 170px;min-width:0;box-sizing:border-box;padding:6px 8px;min-height:32px;font-size:12px;border:1px solid var(--tc-edge)!important;border-radius:7px;background:var(--tc-bg)!important;color:var(--tc-text)!important}
+#ticketCentralBar #buscarTicketCentral::placeholder{color:var(--tc-text)!important;opacity:1}
+#ticketCentralBar .btn{min-height:32px;padding:5px 8px;font-size:11px;font-weight:500;background:transparent!important;color:var(--tc-text)!important;border:1px solid var(--tc-edge)!important;box-shadow:none!important;animation:none!important}
+#ticketCentralBar .btn:hover{background:var(--tc-bg)!important}
+#ticketCentralBar #resumenBusquedaTickets{margin-top:4px;font-size:11px;line-height:1.3;color:var(--tc-text)!important}
+#ticketCentralBar [hidden]{display:none!important}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1189,7 +1203,12 @@ body:is(.dark,.neon) #panel-venta #recordatorioCobro.urgente{background:#391d23;
             </div>
           </div>
 
-          <div id="history-list" style="display:flex;flex-direction:column;gap:8px"></div>
+          <div id="ticketCentralBar">
+<label for="buscarTicketCentral">Buscar ticket</label>
+<div class="ticket-central-row"><input id="buscarTicketCentral" type="search" placeholder="Folio, fecha o importe" autocomplete="off"><button type="button" class="btn btn-outline" id="limpiarBusquedaTickets">Limpiar</button></div>
+<div id="resumenBusquedaTickets" role="status" aria-live="polite" hidden></div>
+</div>
+<div id="history-list" style="display:flex;flex-direction:column;gap:8px"></div>
         </div>
       </div>
 
@@ -3093,6 +3112,30 @@ function consultaHistorialMostrar(){
   vista.innerHTML=html;
 }
 
+function ticketsWebNormalizar(s){return String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();}
+function ticketsWebCoincide(v,q){
+  const d=parseVentaDate(v), neto=posVentaEstado(v)==='consumo_interno'?(Number(v.total)||0):posVentaMontoNeto(v);
+  const fechas=d?[consultaHistorialFecha(d),d.toLocaleDateString('es-MX'),String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()]:[];
+  const montos=[v.total,neto].flatMap(n=>{const x=Number(n)||0;return [String(x),x.toFixed(2),formatMXN(x)];});
+  const texto=ticketsWebNormalizar([v.id,v.fecha,...fechas,...montos].join(' '));
+  return q.split(/\s+/).every(p=>texto.includes(p));
+}
+function ticketsWebFiltrar(){
+  const q=ticketsWebNormalizar(document.getElementById('buscarTicketCentral').value);
+  return q?historial.filter(v=>ticketsWebCoincide(v,q)):historial;
+}
+function ticketsWebResumen(lista){
+  const el=document.getElementById('resumenBusquedaTickets');
+  el.hidden=!document.getElementById('buscarTicketCentral').value.trim();
+  el.textContent=lista.length+' de '+historial.length+' registros disponibles.';
+}
+function ticketsWebBuscar(){
+  // La búsqueda abarca todo el historial disponible; no modifica datos ni cierres.
+  consultaHistorialRestaurar();renderHistorial();
+}
+document.getElementById('buscarTicketCentral').addEventListener('input',ticketsWebBuscar);
+document.getElementById('limpiarBusquedaTickets').addEventListener('click',()=>{const el=document.getElementById('buscarTicketCentral');el.value='';ticketsWebBuscar();el.focus();});
+
 function renderHistorial(){
   const consultaFecha=document.getElementById("historialConsultaFecha");
   if(consultaFecha && !consultaFecha.value) consultaHistorialRestaurar();
@@ -3101,13 +3144,15 @@ function renderHistorial(){
   if(typeof actualizarBusquedaRapida==='function') actualizarBusquedaRapida();
   historyList.innerHTML = '';
   const fragmentoHistorial=document.createDocumentFragment();
-  if(historial.length === 0){
+  const ticketsVisibles=ticketsWebFiltrar();
+  ticketsWebResumen(ticketsVisibles);
+  if(ticketsVisibles.length === 0){
     const p = document.createElement('div');
     p.className='small';
-    p.textContent='No hay ventas registradas aún.';
+    p.textContent=historial.length?'No se encontraron tickets.':'No hay ventas registradas aún.';
     historyList.appendChild(p);
   } else {
-    historial.forEach(v=>{
+    ticketsVisibles.forEach(v=>{
       const d = document.createElement('div');
       d.className = 'history-item';
       const ajuste=posVentaAjusteTotal(v);
@@ -3451,7 +3496,7 @@ document.getElementById('btnCashEdit') && document.getElementById('btnCashEdit')
 /* SHORTCUTS & NAV */
 navVenta.addEventListener('click', ()=> showPanel(panelVenta));
 navProductos.addEventListener('click', ()=> showPanel(panelProductos));
-document.getElementById('historialConsultaFecha').addEventListener('change',()=>{consultaHistorialMostrar();if(!document.getElementById('panel-historial').classList.contains('consulta-historica'))renderHistorial();});
+document.getElementById('historialConsultaFecha').addEventListener('change',()=>{document.getElementById('buscarTicketCentral').value='';document.getElementById('resumenBusquedaTickets').hidden=true;consultaHistorialMostrar();if(!document.getElementById('panel-historial').classList.contains('consulta-historica'))renderHistorial();});
 document.getElementById('historialConsultaHoy').addEventListener('click',()=>{consultaHistorialRestaurar();renderHistorial();});
 navHistorial.addEventListener('click', ()=> { showPanel(panelHistorial); renderHistorial(); });
 shortcutVenta && shortcutVenta.addEventListener('click', ()=> showPanel(panelVenta));
