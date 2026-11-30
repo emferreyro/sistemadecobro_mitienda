@@ -1,10 +1,10 @@
 /* Mi Tienda POS - Web Windows - cache offline de prueba, v1
  * Guardar documentos/scripts bajo el MISMO origen. No almacenar autorizados.json.
  */
-const CACHE = 'mitienda-windows-web-prueba-v48';
+const CACHE = 'mitienda-windows-web-prueba-v49';
 const CORE = [
   './', './index.html', './fullv.html', './fullv_demo.html',
-  './reporte.html', './gencodigo.html',
+  './reporte.html', './gencodigo.html', './recibo_mercancia.html',
   './js/acceso.js', './js/guardFullv.js', './js/fp.min.js', './js/pos_integridad.js',
   './offline_estado.html', './js/bitacora.js', './js/bitacora_vista.js', './js/conoce_datos.js', './conoce_tu_tienda.html'
 ];
