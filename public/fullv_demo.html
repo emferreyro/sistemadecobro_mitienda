@@ -962,9 +962,11 @@ document.addEventListener('DOMContentLoaded',()=>{
  const boton=document.getElementById('btn-recibo-mercancia');
  if(!boton)return;
  const dialog=document.createElement('dialog');dialog.id='reciboDialog';dialog.setAttribute('aria-labelledby','reciboTitulo');
- dialog.innerHTML='<div class="recibo-bar"><strong id="reciboTitulo">Recibo de mercancía · Prueba</strong><button type="button" class="btn btn-outline" id="reciboCerrar">✕ Cerrar</button></div><iframe title="Recibo de mercancía" id="reciboFrame"></iframe>';
+ dialog.innerHTML='<div class="recibo-bar"><strong id="reciboTitulo">Recibo de mercancía</strong><button type="button" class="btn btn-outline" id="reciboCerrar">✕ Cerrar</button></div><iframe title="Recibo de mercancía" id="reciboFrame"></iframe>';
  document.body.append(dialog);
  const frame=dialog.querySelector('iframe');
+ window.reciboAutorizarReal=function(origen){if(!dialog.open||origen!==frame.contentWindow)throw Error('Abre Recibo de mercancía desde Productos.');if(localStorage.getItem('sistemacobro_venta_pendiente_v1'))throw Error('Hay una venta pendiente de recuperación. Recarga el POS antes de recibir mercancía.');return true;};
+ window.reciboCatalogoActualizado=function(origen){if(origen!==frame.contentWindow)return;sincronizarCatalogoRecibo();};
  const cerrar=()=>{try{if(typeof frame.contentWindow?.reciboPuedeCerrar==='function'&&!frame.contentWindow.reciboPuedeCerrar())return;}catch(e){if(!confirm('¿Cerrar la pantalla de recibo?'))return;}dialog.close();};
  boton.addEventListener('click',()=>{
   if(dialog.open)return;
@@ -972,7 +974,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  });
  dialog.querySelector('#reciboCerrar').addEventListener('click',cerrar);
  dialog.addEventListener('cancel',e=>{e.preventDefault();cerrar();});
- dialog.addEventListener('close',()=>{frame.removeAttribute('src');boton.focus();});
+ dialog.addEventListener('close',()=>{sincronizarCatalogoRecibo();frame.removeAttribute('src');boton.focus();});
 });
 </script>
 </head>
@@ -1926,6 +1928,15 @@ function initCashBox(){
 
 /* PERSISTENCE helpers */
 function saveProducts(){ invalidarCacheBusquedaRapida(); localStorage.setItem(KEY_PRODUCTS, JSON.stringify(productos)); }
+function sincronizarCatalogoRecibo(){
+ const raw=localStorage.getItem(KEY_PRODUCTS);if(raw===null)return false;
+ const nuevo=JSON.parse(raw);if(!Array.isArray(nuevo))throw Error('Catálogo inválido');
+ if(JSON.stringify(productos)===JSON.stringify(nuevo))return false;
+ productos=nuevo;invalidarCacheBusquedaRapida();catalogoPendiente=true;
+ limpiarRegistroParaNuevo();renderProducts();actualizarBusquedaRapida();checkProductLimitOnOpen();return true;
+}
+window.addEventListener('storage',e=>{if(e.key===KEY_PRODUCTS){try{sincronizarCatalogoRecibo();}catch(err){console.error('No se pudo actualizar catálogo',err);}}});
+
 function saveCart(){ localStorage.setItem(KEY_CART, JSON.stringify(carrito)); }
 function saveHistory(){ invalidarCacheBusquedaRapida(); localStorage.setItem(KEY_HISTORY, JSON.stringify(historial)); }
 /* Aviso preventivo antes de llegar a 4 MB (datos locales de este navegador). */
@@ -3205,6 +3216,7 @@ cargoBancoPct.addEventListener('input',updatePaymentChange);
 pagoInput.addEventListener('input',updatePaymentChange);
 
 btnFinalizar.addEventListener('click', ()=> {
+  try{if(sincronizarCatalogoRecibo()){alert('El catálogo cambió. Revisa la venta y vuelve a finalizar.');return;}}catch(e){alert(e.message);return;}
   if(carrito.length === 0){alert('El carrito está vacío.');return;}
   if(esConsumoInterno()&&!confirm('¿Registrar consumo interno por '+formatMXN(currentTotal)+'? Se descontarán los productos del inventario y no se registrará ningún cobro.'))return;
   const cobro=desgloseCobro();
