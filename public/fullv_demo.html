@@ -1278,6 +1278,12 @@ body #clasif-admin-save:disabled { opacity:.55; }
 <!-- HISTORIAL -->
 <div class="panel" id="panel-historial" style="display:none">
 <div id="historialConsultaBar"><label for="historialConsultaFecha">Consultar fecha</label><input type="date" id="historialConsultaFecha" aria-label="Consultar ventas de otra fecha"><button type="button" class="btn btn-outline btn-small" id="historialConsultaHoy" hidden>Regresar a hoy</button></div>
+<div id="exportConsultaVentas" style="display:none;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+<label for="exportPeriodoVentas" class="small">Exportar a Excel</label>
+<select id="exportPeriodoVentas" style="font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:6px;padding:6px;color-scheme:light dark"><option value="turno">Turno actual</option><option value="dia" selected>Día</option><option value="semana">Semana</option><option value="mes">Mes</option></select>
+<button class="btn btn-outline btn-small" id="btnExportConsultaVentas" type="button">Descargar CSV</button>
+<span class="small" style="flex-basis:100%;text-align:right">Según fecha consultada · Solo historial disponible · No realiza cierre</span>
+</div>
 <div id="historialConsultaVista" hidden aria-live="polite"></div>
 
 <div class="historial-header">
@@ -2795,6 +2801,7 @@ limpiarRegistroParaNuevo();prodTipo.value='pieza';prodUnidadGranel.value='kg';[p
   isAdmin = true;
   if(adminControls) adminControls.style.display = 'block';
   if(adminHistControls) adminHistControls.style.display = 'grid';
+  document.getElementById('exportConsultaVentas').style.display='flex';
   if(btnAdminLogout) btnAdminLogout.style.display = 'inline-block';
   renderProducts();
 });
@@ -4301,11 +4308,11 @@ function actualizarResumenHistorial(){
 
 /* CIERRE DE VENTAS: exportación compatible con reporte.html y borrado verificado */
 let cierreVentasActivo = false;
-function crearArchivoCierre(ventas){
+function crearArchivoCierre(ventas, yaExpandidas=false){
   const columnas = ['Venta ID','Fecha','Total','Código','Nombre','Cant','Precio','Subtotal','Método de pago','Pago recibido','Cambio','Subtotal productos','Cargo Banco (%)','Cargo Banco $','Movimiento','Venta origen','Motivo','Detalle movimiento','Origen equipo','Fecha ISO','Registro original JSON'];
   const rows = [columnas];
   const origen=MiTiendaIntegridad.source();
-  MiTiendaIntegridad.expandirVentas(ventas).forEach(v => {
+  (yaExpandidas?ventas:MiTiendaIntegridad.expandirVentas(ventas)).forEach(v => {
     const metodo = v.metodoPago === 'Consumo interno' ? 'Consumo interno' : v.metodoPago === 'Mixto' ? ('Mixto: '+(v.pagos||[]).map(x=>x.metodo+' '+Number(x.importe).toFixed(2)).join(' + ')) : v.metodoPago === 'Tarjeta' ? 'Tarjeta' : ((v.metodoPago === 'Vales' || v.metodoPago === 'Vale') ? 'Vales' : 'Efectivo');
     const pago = (v.pago == null || v.pago === '') ? '' : v.pago;
     const cambio = (v.cambio == null || v.cambio === '') ? '' : v.cambio;
@@ -4430,6 +4437,49 @@ async function exportHistorialCSV(){
   }
 }
 document.getElementById('btnExportCSV')?.addEventListener('click', exportHistorialCSV);
+// Exportación de solo lectura: el calendario determina el periodo consultado.
+function ventasExportablesPeriodo(periodo, fecha, hasta=null){
+  const inicio=new Date(fecha+'T00:00:00');
+  const fin=new Date(inicio);
+  if(periodo==='semana') inicio.setDate(inicio.getDate()-((inicio.getDay()+6)%7));
+  if(periodo==='mes') inicio.setDate(1);
+  fin.setTime(inicio.getTime());
+  if(periodo==='semana') fin.setDate(fin.getDate()+7);
+  else if(periodo==='mes') fin.setMonth(fin.getMonth()+1);
+  else fin.setDate(fin.getDate()+1);
+  let desdeTurno=null;
+  if(periodo==='turno'){
+    const records=JSON.parse(localStorage.getItem('sistemacobro_turnos_v2')||'{}').records||[];
+    const cierres=records.filter(r=>r.fecha===fecha).map(r=>new Date(r.at||r.id).getTime()).filter(Number.isFinite).sort((a,b)=>a-b);
+    desdeTurno=cierres.length?cierres[cierres.length-1]:null;
+  }
+  const separados=new Set(historial.filter(v=>v.movimiento).map(v=>String(v.movimiento.id||v.id)));
+  return MiTiendaIntegridad.expandirVentas(historial).filter(v=>{
+    if(v.movimiento && separados.has(String(v.id)) && !historial.includes(v))return false;
+    const d=parseVentaDate(v);
+    return d && d>=inicio && d<fin && (hasta===null||d.getTime()<=hasta) && (desdeTurno===null||d.getTime()>desdeTurno);
+  });
+}
+function descargarVentasPeriodo(ventas,nombre){
+  const csv=crearArchivoCierre(ventas,true);
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download=nombre;document.body.appendChild(a);
+  try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+}
+function exportarConsultaVentas(){
+  if(!isAdmin||cierreVentasActivo)return;
+  try{
+    const periodo=document.getElementById('exportPeriodoVentas').value;
+    const fecha=document.getElementById('historialConsultaFecha').value||consultaHistorialHoy();
+    if(periodo==='turno'&&fecha!==consultaHistorialHoy()){alert('Para fechas anteriores selecciona Día, Semana o Mes. Turno corresponde al turno activo de hoy.');return;}
+    const ventas=ventasExportablesPeriodo(periodo,fecha);
+    if(!ventas.length){alert('No hay ventas disponibles para este periodo. Si ya respaldaste el mes, consulta su CSV en Reporte.');return;}
+    const archivo='Ventas_'+periodo+'_'+fecha+'.csv';
+    descargarVentasPeriodo(ventas,archivo);
+  }catch(e){alert('No se pudo solicitar la descarga: '+e.message);}
+}
+document.getElementById('btnExportConsultaVentas').addEventListener('click',exportarConsultaVentas);
+
 function cerrarTurno(tipo){
  if(!isAdmin)return;
  if(cierreVentasActivo)return;
@@ -4443,8 +4493,14 @@ function cerrarTurno(tipo){
   const contado=Number(raw);if(!raw.trim()||!Number.isFinite(contado)||contado<0){alert('Importe inválido.');return;}
   const nota=prompt('Observaciones (opcional):','');if(nota===null)return;
   if(!confirm((tipo==='dia'?'Cierre del día':'Cierre de cajero')+'\nDiferencia: '+formatMXN(contado-esperado)+'\nSe conserva todo el historial y el fondo de caja vuelve a cero. ¿Confirmar?'))return;
-  MiTiendaIntegridad.closeShift({hist:historial,net:posVentaPagosNetos,start,type:tipo,counted:contado,operator:operador.trim(),note:nota,historyKey:KEY_HISTORY});
-  actualizarResumenHistorial();alert('Cierre registrado. Captura el nuevo fondo al iniciar otra caja.');
+  const fecha=consultaHistorialHoy();
+  const ventas=ventasExportablesPeriodo(tipo==='dia'?'dia':'turno',fecha);
+  const record=MiTiendaIntegridad.closeShift({hist:historial,net:posVentaPagosNetos,start,type:tipo,counted:contado,operator:operador.trim(),note:nota,historyKey:KEY_HISTORY});
+  const nombre=(tipo==='dia'?'Ventas_Dia_':'Cierre_Cajero_')+fecha+'_'+record.at.replace(/[:.]/g,'-')+'.csv';
+  let aviso='';
+  try{descargarVentasPeriodo(ventas,nombre);aviso='\nSe solicitó la descarga de '+nombre+'. Revisa Descargas.';}
+  catch(e){aviso='\nNo se pudo solicitar el CSV. Puedes exportar el día desde Historial.';}
+  actualizarResumenHistorial();alert('Cierre registrado. Captura el nuevo fondo al iniciar otra caja.'+aviso);
  }catch(e){alert('No se completó el cierre: '+e.message);}
 }
 document.getElementById('btnCierreTurno').onclick=()=>cerrarTurno('turno');
@@ -4707,6 +4763,7 @@ function adminSignedIn(){
   isAdmin = true;
   if(adminControls) adminControls.style.display = 'block';
   if(adminHistControls) adminHistControls.style.display = 'grid';
+  document.getElementById('exportConsultaVentas').style.display='flex';
   btnAdminLogout.style.display = 'inline-block';
   renderProducts();
   alert('Reg. Modo ADMIN.');
@@ -4718,6 +4775,7 @@ function adminSignedOut(){
   posVentaActualizarAccionesDia();
   if(adminControls) adminControls.style.display = 'none';
   if(adminHistControls) adminHistControls.style.display = 'none';
+  document.getElementById('exportConsultaVentas').style.display='none';
   btnAdminLogout.style.display = 'none';
   renderProducts();
   alert('Sesión de administrador cerrada.');
