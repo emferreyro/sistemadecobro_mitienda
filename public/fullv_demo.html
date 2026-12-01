@@ -1276,13 +1276,14 @@ document.addEventListener('DOMContentLoaded',()=>{
 <div class="small" style="width:100%">Precio y costo se calculan por kg o por L según la unidad seleccionada.</div>
 </div>
 
+<div id="stock-alerta-config" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0;font-size:13px"><label style="display:inline-flex;align-items:center;gap:5px;color:inherit"><input type="checkbox" id="prod-aviso-stock" style="width:auto;min-width:0"/> Avisar poco stock</label><label for="prod-min-stock" id="prod-min-stock-label" style="color:inherit">Stock mínimo (pzas.)</label><input type="number" id="prod-min-stock" min="0" step="1" value="5" style="width:85px" title="Avisar cuando la existencia sea inferior al mínimo"/><span class="small">Aviso si la existencia es menor al mínimo.</span></div>
 <div id="clasif-admin-wrap" style="display:none">
 <button type="button" class="btn btn-outline btn-small" id="clasif-admin-toggle" aria-haspopup="dialog" aria-expanded="false">✏️ Grupos y marcas</button>
 </div>
 <button type="button" class="btn btn-outline btn-small" id="btn-recibo-mercancia" aria-haspopup="dialog">📦 Recibo de mercancía</button>
 <div class="catalogo-busqueda"><input id="buscar-catalogo" type="search" placeholder="🔎 Buscar artículo por nombre o código" aria-label="Buscar entre artículos registrados" autocomplete="off"/><span id="catalogo-resultado" class="catalogo-resultado" aria-live="polite"></span></div>
 <div class="right-controls" style="margin-bottom:8px">
-<button class="btn btn-amarillo btn-small" id="btn-low-stock" title="Ver artículos con inventario y menos de 5 piezas">⚠ Poco stock</button>
+<button class="btn btn-amarillo btn-small" id="btn-low-stock" title="Ver artículos con aviso activo y existencia inferior a su mínimo">⚠ Poco stock</button>
 
   <select id="prodExportFormat" class="select small" title="Formato de exportación" style="max-width:170px">
     <option value="pdf">PDF (Imprimir)</option>
@@ -1705,6 +1706,15 @@ const prodPesoCostal=document.getElementById('prod-peso-costal');
 const prodCostoCostal=document.getElementById('prod-costo-costal');
 const esGranel=p=>!!p && p.tipoVenta==='granel';
 function unidadGranel(p){return p && p.unidadGranel==='L'?'L':'kg';}
+
+// Configuración individual de alertas. Los catálogos anteriores conservan su regla de piezas.
+function minimoStock(p){const v=p.stockMinimo;return typeof v==='number'&&Number.isFinite(v)&&v>=0&&(esGranel(p)?Math.round(v*1000)/1000===v:Number.isSafeInteger(v))?v:5;}
+function alertaStockActiva(p){return typeof p.avisoPocoStock==='boolean'?p.avisoPocoStock:!esGranel(p);}
+function existenciaAlerta(p){if(esGranel(p)){const g=gramosInventario(p);return g===null?null:g/1000;}if(!p.inventariado||p.stock==null||p.stock==='')return null;const n=Number(p.stock);return Number.isFinite(n)&&n>=0?n:null;}
+function esPocoStock(p){if(!p||!alertaStockActiva(p))return false;const n=existenciaAlerta(p);return n!==null&&n<minimoStock(p);}
+function unidadStock(p){return esGranel(p)?unidadGranel(p):'pzas.';}
+function detallePocoStock(p){return esPocoStock(p)?' <span class="low-stock">⚠ Poco stock · mín. '+minimoStock(p)+' '+unidadStock(p)+'</span>':'';}
+
 function unidadMenorGranel(p){return unidadGranel(p)==='L'?'ml':'g';}
 function formatoGranel(cantidad,p){return Number(cantidad).toLocaleString('es-MX',{maximumFractionDigits:3})+' '+unidadGranel(p);}
 const gramosInventario=p=>{if(!p||p.stockGramos==null||p.stockGramos==='')return null;const n=Number(p.stockGramos);return Number.isFinite(n)?Math.max(0,Math.round(n)):null;};
@@ -1716,6 +1726,13 @@ for(const e of [prodCostoCostal,prodPesoCostal]) e.addEventListener('input',()=>
 const prodStock = document.getElementById('prod-stock');
 const prodInventariado = document.getElementById('prod-inventariado');
 const btnAddProd = document.getElementById('btn-add-prod');
+const prodAvisoStock=document.getElementById('prod-aviso-stock'),prodMinStock=document.getElementById('prod-min-stock');
+function actualizarCamposAlerta(){const gr=prodTipo.value==='granel';document.getElementById('prod-min-stock-label').textContent='Stock mínimo ('+(gr?prodUnidadGranel.value:'pzas.')+')';prodMinStock.step=gr?'0.001':'1';const bloqueado=!isAdmin||!!document.getElementById('btn-add-prod').disabled;prodAvisoStock.disabled=bloqueado;prodMinStock.disabled=bloqueado||!prodAvisoStock.checked;}
+function cargarAlertaStock(p){prodAvisoStock.checked=p?alertaStockActiva(p):false;prodMinStock.value=p?minimoStock(p):5;actualizarCamposAlerta();}
+prodAvisoStock.addEventListener('change',actualizarCamposAlerta);
+prodTipo.addEventListener('change',()=>{const n=Number(prodMinStock.value);if(prodTipo.value!=='granel'&&!Number.isInteger(n))prodMinStock.value=Math.ceil(n);actualizarCamposAlerta();});
+prodUnidadGranel.addEventListener('change',actualizarCamposAlerta);
+
 const btnExportCSV = document.getElementById('btnExportCSV');
 
 const btnAdminLogout = document.getElementById('btnAdminLogout');
@@ -2694,8 +2711,8 @@ function renderProducts(){
     const adminBtns = isAdmin ? `<button data-idx="${idx}" class="btn btn-outline btn-small btn-edit">✏️</button>
       <button data-idx="${idx}" class="btn btn-outline btn-small btn-del">🗑️</button>` : '';
     div.innerHTML = `${isAdmin?'<input type="checkbox" class="bulk-check" aria-label="Seleccionar producto para edición múltiple" />':''}<div><div style="font-weight:700">${p.codigo} — ${escapeHtml(p.nombre)}</div>${p.marca||p.grupo?`<div class="small" style="margin:3px 0">${p.marca?'Marca: '+escapeHtml(String(p.marca)): ''}${p.marca&&p.grupo?' · ':''}${p.grupo?'Grupo: '+escapeHtml(String(p.grupo)):''}</div>`:''}<div class="small product-meta"><span><span class="label">${esGranel(p)?"Precio/"+unidadGranel(p):"Precio"}:</span> <span class="val">${formatMXN(p.precio)}</span></span><span class="spacer"></span><span class="meta-right"><span><span class="label">${esGranel(p)?"Costo/"+unidadGranel(p):"Costo"}:</span> <span class="val">${formatMXN(esGranel(p)?(Number(p.costoKg)||0):(Number(p.costo)||0))}</span></span><span><span class="label">${esGranel(p)?"Utilidad/"+unidadGranel(p):"Utilidad"}:</span> <span class="val">${formatMXN((Number(p.precio)||0)-(esGranel(p)?(Number(p.costoKg)||0):(Number(p.costo)||0)))}</span></span></span></div></div>
-                     ${esGranel(p)?`<div class="small">⚖️ A granel · ${gramosInventario(p)===null?'Sin inventario registrado':(gramosInventario(p)/1000).toFixed(3)+' '+unidadGranel(p)+' disponibles'}</div>`:''}
-                     ${!esGranel(p)&&p.inventariado ? (()=>{ const s = (p.stock===null||p.stock===undefined) ? null : Number(p.stock); const warn = (s!==null && !isNaN(s) && s>=0 && s<5) ? ' <span class="low-stock">⚠ Poco stock</span>' : ''; return '<div class="small">📦 Inventario · Stock: ' + (s===null||isNaN(s) ? '—' : s) + warn + '</div>'; })() : ''}
+                     ${esGranel(p)?`<div class="small">⚖️ A granel · ${gramosInventario(p)===null?'Sin inventario registrado':(gramosInventario(p)/1000).toFixed(3)+' '+unidadGranel(p)+' disponibles'}${detallePocoStock(p)}</div>`:''}
+                     ${!esGranel(p)&&p.inventariado ? (()=>{ const s = (p.stock===null||p.stock===undefined) ? null : Number(p.stock); const warn = detallePocoStock(p); return '<div class="small">📦 Inventario · Stock: ' + (s===null||isNaN(s) ? '—' : s) + warn + '</div>'; })() : ''}
                      <div style="display:flex;gap:8px;align-items:center">
                        ${adminBtns}
                        <button data-codigo="${p.codigo}" class="btn btn-rojo btn-add-to-cart">Agregar</button>
@@ -2742,7 +2759,7 @@ function checkProductLimitOnOpen(){
     if(prodCosto) prodCosto.disabled = true;
     if(prodPrecio) prodPrecio.disabled = true;
     if(prodStock) prodStock.disabled = true;
-    if(prodInventariado) prodInventariado.disabled = true;
+    if(prodInventariado) prodInventariado.disabled = true; actualizarCamposAlerta();
   } else {
     if(btnAddProd) btnAddProd.disabled = false;
     if(prodCodigo) prodCodigo.disabled = false;
@@ -2750,19 +2767,19 @@ function checkProductLimitOnOpen(){
     if(prodCosto) prodCosto.disabled = false;
     if(prodPrecio) prodPrecio.disabled = false;
     if(prodStock) prodStock.disabled = false;
-    if(prodInventariado) prodInventariado.disabled = false;
+    if(prodInventariado) prodInventariado.disabled = false; actualizarCamposAlerta();
   }
 }
 
 function limpiarRegistroParaNuevo(){
   delete prodCodigo.dataset.editIndex;
   prodCodigo.value='';prodNombre.value='';prodCosto.value='';prodPrecio.value='';
-  prodStock.value='';prodInventariado.checked=false;
+  prodStock.value='';prodInventariado.checked=false;cargarAlertaStock(null);
   prodTipo.value='pieza';prodUnidadGranel.value='kg';
   [prodStockKg,prodCostoKg,prodPesoCostal,prodCostoCostal].forEach(c=>c.value='');
   prodMarca.value='';prodGrupo.value='';prodMarcaNueva.value='';prodGrupoNuevo.value='';
   prodMarcaNueva.style.display='none';prodGrupoNuevo.style.display='none';
-  actualizarTipoGranel();sincronizarBuscadoresClasificacion();
+  actualizarTipoGranel();actualizarCamposAlerta();sincronizarBuscadoresClasificacion();
   const estado=document.getElementById('estado-registro-producto');
   if(estado)estado.textContent='Nuevo registro · sin producto seleccionado';
   btnAddProd.textContent='Agregar';
@@ -2775,7 +2792,7 @@ function cargarProductoEditor(i,enfocar=false){
       prodCostoKg.value=p.costoKg??'';prodPesoCostal.value=p.pesoCostal??'';prodCostoCostal.value=p.costoCostal??'';actualizarTipoGranel();
       prodCodigo.value = p.codigo; prodNombre.value = p.nombre; seleccionarClasificacion(prodMarca,prodMarcaNueva,p.marca); seleccionarClasificacion(prodGrupo,prodGrupoNuevo,p.grupo); sincronizarBuscadoresClasificacion(); if(typeof prodCosto !== 'undefined' && prodCosto) prodCosto.value = (p.costo ?? 0); prodPrecio.value = p.precio;
       if(prodStock) prodStock.value = (p.inventariado ? (p.stock ?? '') : '');
-      if(prodInventariado) prodInventariado.checked = !!p.inventariado;
+      if(prodInventariado) prodInventariado.checked = !!p.inventariado; cargarAlertaStock(p);
       prodCodigo.dataset.editIndex = i;
       document.getElementById('estado-registro-producto').textContent='Editando: '+p.codigo+' — '+p.nombre;
       btnAddProd.textContent='Guardar cambios';
@@ -2835,6 +2852,9 @@ btnAddProd.addEventListener('click', ()=>{
   const costoKg=Number(prodCostoKg.value)||0;
   if(tipoVenta==='granel' && (!Number.isFinite(costoKg)||costoKg<0)){alert('Costo a granel inválido');return;}
   const nuevo={codigo,nombre,precio,costo:tipoVenta==='granel'?costoKg:costo,inventariado,stock,tipoVenta,marca,grupo,unidadGranel:tipoVenta==='granel'?prodUnidadGranel.value:'kg'};
+  const minAlerta=Number(prodMinStock.value);
+  if(prodMinStock.value.trim()===''||!Number.isFinite(minAlerta)||minAlerta<0||(tipoVenta==='pieza'?!Number.isSafeInteger(minAlerta):Math.round(minAlerta*1000)/1000!==minAlerta)){alert('Indica un stock mínimo válido: piezas enteras o hasta tres decimales a granel.');return;}
+  nuevo.avisoPocoStock=prodAvisoStock.checked;nuevo.stockMinimo=minAlerta;
   if(tipoVenta==='granel')Object.assign(nuevo,{costoKg,stockGramos:prodStockKg.value.trim()?Math.round(Number(prodStockKg.value)*1000):null,pesoCostal:Number(prodPesoCostal.value)||0,costoCostal:Number(prodCostoCostal.value)||0});
   if(!codigo || !nombre || precio <= 0){ alert('Completa código, nombre, costo y precio válidos'); return; }
   if(costo < 0){ alert('Costo no puede ser negativo'); return; }
@@ -4864,6 +4884,7 @@ shortcutHist && shortcutHist.addEventListener('click', ()=> { showPanel(panelHis
 
 function adminSignedIn(){
   isAdmin = true;
+  actualizarCamposAlerta();
   if(adminControls) adminControls.style.display = 'block';
   if(adminHistControls) adminHistControls.style.display = 'grid';
   document.getElementById('exportConsultaVentas').style.display='flex';
@@ -4874,6 +4895,7 @@ function adminSignedIn(){
 }
 function adminSignedOut(){
   isAdmin = false;
+  actualizarCamposAlerta();
   document.getElementById('posventa-modal')?.remove();
   posVentaActualizarAccionesDia();
   if(adminControls) adminControls.style.display = 'none';
@@ -5090,7 +5112,7 @@ function getLowStockProducts(){
   try{
     const arr = (typeof productos !== 'undefined' && Array.isArray(productos)) ? productos :
                 (Array.isArray(window.productos) ? window.productos : []);
-    return arr.filter(p => p && p.inventariado && Number(p.stock) < 5);
+    return arr.filter(esPocoStock);
   }catch(e){
     return [];
   }
@@ -5149,7 +5171,7 @@ function mostrarPocoStock(){
   body.style.cssText = 'display:flex;flex-direction:column;gap:10px;max-height:60vh;overflow:auto;padding-right:2px;';
 
   if(!low.length){
-    body.innerHTML = '<div class="small muted" style="opacity:.75">No hay artículos con inventario por debajo de 5 piezas.</div>';
+    body.innerHTML = '<div class="small muted" style="opacity:.75">No hay artículos por debajo de su mínimo con aviso activo.</div>';
   }else{
     const itemBg = isDark ? '#2a2a2a' : '#ffffff';
     const itemBorder = isDark ? 'rgba(255,255,255,.12)' : '#e5e7eb';
@@ -5159,7 +5181,7 @@ function mostrarPocoStock(){
     const badgeBorder = isDark ? 'rgba(255,255,255,.18)' : '#fecaca';
 
     body.innerHTML = low.map(p=>{
-      const st = Number(p.stock);
+      const st = existenciaAlerta(p);
       return `
       <div class="low-stock-item" style="
         border:1px solid ${itemBorder};
@@ -5173,7 +5195,7 @@ function mostrarPocoStock(){
         align-items:center;">
         <div>
           <div class="name" style="font-weight:800;color:${isDark ? '#ffffff' : '#111111'}">${escapeHtml(p.codigo)} — ${escapeHtml(p.nombre||'')}</div>
-          <div class="small muted" style="color:${muted}">Stock actual: <strong>${isNaN(st)?'—':st}</strong></div>
+          <div class="small muted" style="color:${muted}">Stock actual: <strong>${st===null?'—':st} ${unidadStock(p)}</strong> · Mínimo: ${minimoStock(p)} ${unidadStock(p)}</div>
         </div>
         <div class="small low-stock" style="background:${badgeBg};color:${badgeColor};border:1px solid ${badgeBorder};border-radius:999px;padding:4px 10px;font-weight:800">
           ⚠ Poco stock
@@ -5202,9 +5224,9 @@ function mostrarPocoStock(){
     const rows = [
       ['Reporte de artículos con poco stock'],
       ['Fecha', fechaReporte()],
-      ['Código', 'Producto', 'Existencia']
+      ['Código', 'Producto', 'Existencia', 'Unidad', 'Stock mínimo']
     ];
-    low.forEach(p => rows.push([p.codigo ?? '', p.nombre ?? '', p.stock ?? '']));
+    low.forEach(p => rows.push([p.codigo ?? '', p.nombre ?? '', existenciaAlerta(p), unidadStock(p), minimoStock(p)]));
     // BOM UTF-8 y separador explícito para Excel configurado en español.
     const csv = '\uFEFFsep=;\r\n' + rows.map(r => r.map(csvCell).join(';')).join('\r\n');
     const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
@@ -5219,11 +5241,11 @@ function mostrarPocoStock(){
   }
   function imprimirPocoStock(){
     const esc = value => String(value == null ? '' : value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-    const rows = low.map(p => '<tr><td>' + esc(p.codigo) + '</td><td>' + esc(p.nombre) + '</td><td class="number">' + esc(p.stock) + '</td></tr>').join('');
+    const rows = low.map(p => '<tr><td>' + esc(p.codigo) + '</td><td>' + esc(p.nombre) + '</td><td class="number">' + esc(existenciaAlerta(p)) + '</td><td>' + esc(unidadStock(p)) + '</td><td>' + esc(minimoStock(p)) + '</td></tr>').join('');
     const content = '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Artículos con poco stock</title>' +
       '<style>body{font:13px Arial,sans-serif;color:#111;margin:24px}h1{font-size:20px;margin:0 0 8px}p{margin:0 0 16px;color:#444}table{border-collapse:collapse;width:100%}th,td{border:1px solid #bbb;padding:7px 9px;text-align:left}th{background:#eee}.number{text-align:right}@media print{@page{margin:14mm}body{margin:0}}</style></head><body>' +
       '<h1>Artículos con poco stock</h1><p>Fecha: ' + esc(fechaReporte()) + ' | Artículos: ' + low.length + '</p>' +
-      '<table><thead><tr><th>Código</th><th>Producto</th><th>Existencia</th></tr></thead><tbody>' + (rows || '<tr><td colspan="3">No hay artículos con poco stock</td></tr>') + '</tbody></table></body></html>';
+      '<table><thead><tr><th>Código</th><th>Producto</th><th>Existencia</th><th>Unidad</th><th>Stock mínimo</th></tr></thead><tbody>' + (rows || '<tr><td colspan="5">No hay artículos con poco stock</td></tr>') + '</tbody></table></body></html>';
     // Imprime desde un marco temporal para no sacar al cajero de su pantalla del POS.
     const frame = document.createElement('iframe');
     frame.style.cssText = 'position:fixed;width:0;height:0;border:0;visibility:hidden;';
