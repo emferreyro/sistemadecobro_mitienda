@@ -1,5 +1,5 @@
 {"autorizados":[
-{"id":"a4a6e213fe3eb87b77d6c821bb40610a","user":"admin","vencimiento":"2999-12-31","cliente":"dell latitude"},
+{"id":"c46bb58c9fb656115328dbd55c0fbfd3","user":"admin","vencimiento":"2999-12-31","cliente":"dell latitude"},
 {"id":"a5a5dabc300596dfb6d2efc4067bf9a2","user":"admin","vencimiento":"2999-12-31","cliente":"Tienda Charmin"},
 {"id":"3a358693c637e01001b25a6680b18d8e","user":"admin","vencimiento":"2999-12-31","cliente":"Tienda Toño","revocado":false},
 {"id":"bdc5d2ee3ad742dfd5e0c7fc4c1952bd","user":"admin","vencimiento":"2027-12-31","cliente":"chrome dell","revocado":false},
