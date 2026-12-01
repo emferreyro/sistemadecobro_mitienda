@@ -1048,6 +1048,7 @@ body.neon #panel-productos #catalogo-resultado strong{text-shadow:0 0 7px #2dd4f
 body.dark #panel-productos #catalogo-resultado strong{text-shadow:0 0 6px #ffffff44}
 body.pink #panel-productos #catalogo-resultado strong{text-shadow:0 0 6px #a855f744}
 </style>
+<style>#gastosDialog::backdrop{background:#0009}#btnConsultarGastos[hidden],#btnExportCSV[hidden]{display:none!important}</style>
 </head>
 <body>
 <div class="app">
@@ -1267,10 +1268,11 @@ body.pink #panel-productos #catalogo-resultado strong{text-shadow:0 0 6px #a855f
                 <input id="cashStartInput" class="cashInput" type="text" value="0" readonly />
                 <button id="btnCashEdit" class="btn btn-outline btnCashEdit">Editar</button>
               </div>
-              <div class="cashFooter">Efectivo esperado en caja: <strong id="cashExpectedClose">$0.00</strong></div>
+              <div class="cashFooter"><span id="gastosTurnoTexto" style="display:block;font-size:12px"></span>Efectivo esperado en caja: <strong id="cashExpectedClose">$0.00</strong></div>
             </div>
 
             <div id="cierresCaja" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+<button class="btn btn-outline" id="btnGastosCaja" type="button">🧾 Gastos</button>
 <button class="btn btn-outline" id="btnCierreTurno" type="button">Cierre de cajero</button>
 <button class="btn btn-outline" id="btnCierreDia" type="button">Cierre del día</button>
 <button class="btn btn-outline" id="btnCierreMensual" type="button" title="Requiere clave de administrador y respaldo verificado">🔒 Cierre mensual y respaldo</button>
@@ -1336,6 +1338,7 @@ body.pink #panel-productos #catalogo-resultado strong{text-shadow:0 0 6px #a855f
 
 <script src="js/bitacora.js"></script><script>MiTiendaBitacora.install();</script>
 <script src="js/pos_integridad.js"></script>
+<script src="js/gastos_caja.js"></script>
 <script src="js/fp.min.js"></script>
 <script>
 /* CONFIG y KEYS */
@@ -1976,7 +1979,9 @@ function actualizarCaja(totalHoy){
   const inicio = getCashStartForToday();
   input.value = (Number(inicio)||0).toFixed(2).replace(/\.00$/,'');
   const cierre = inicio + MiTiendaIntegridad.totals(historial,posVentaPagosNetos).turn.Efectivo;
-  closeEl.textContent = formatMXN(cierre);
+  const gastos=MiTiendaGastos.total();
+  document.getElementById('gastosTurnoTexto').textContent=gastos===null?'Gastos: consultando…':'Gastos del turno: '+formatMXN(gastos);
+  closeEl.textContent = gastos===null?'—':formatMXN(cierre-gastos);
 }
 /* NAV */
 function showPanel(panel){
@@ -3201,7 +3206,7 @@ function consultaHistorialMostrar(){
   else if(cerrado)html+='<p>Mes respaldado. El desglose y las ventas se consultan en Reportes con el archivo mensual.</p>';
   html+='<div style="border-top:1px solid currentColor;margin-top:10px;padding-top:8px"><strong>Caja del día seleccionado</strong></div>';
   if(!records.length)html+='<p>No hay cierres de turno registrados para esta fecha.</p>';
-  records.forEach((r,i)=>{const p=r.ventas||{}, hora=new Date(r.at||r.id);html+='<div class="consulta-turno"><strong>Turno '+(i+1)+'</strong> · '+esc(r.cajero||'Cajero sin registrar')+' · '+esc(Number.isNaN(hora.getTime())?'':hora.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}))+' · '+(r.tipo==='dia'?'Cierre del día':'Cierre de cajero')+fila(p,r.ventas?sum(p):null)+'<div class="consulta-caja">'+[['Inicio de caja',r.fondo],['Cierre esperado',r.esperado],['Efectivo entregado',r.contado],['Diferencia',r.diferencia]].map(([k,v])=>'<span>'+k+': <strong>'+money(v)+'</strong></span>').join('')+'</div></div>';});
+  records.forEach((r,i)=>{const p=r.ventas||{}, hora=new Date(r.at||r.id);html+='<div class="consulta-turno"><strong>Turno '+(i+1)+'</strong> · '+esc(r.cajero||'Cajero sin registrar')+' · '+esc(Number.isNaN(hora.getTime())?'':hora.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}))+' · '+(r.tipo==='dia'?'Cierre del día':'Cierre de cajero')+fila(p,r.ventas?sum(p):null)+'<div class="consulta-caja">'+[['Inicio de caja',r.fondo],['Gastos del turno',r.gastos||0],['Gastos del día',r.gastosDia??r.gastos??0],['Cierre esperado',r.esperado],['Efectivo entregado',r.contado],['Diferencia',r.diferencia]].map(([k,v])=>'<span>'+k+': <strong>'+money(v)+'</strong></span>').join('')+'</div></div>';});
   if(records.length&&eventos.length){const diff={};for(const k of Object.keys(pagos))diff[k]=Math.round((pagos[k]-records.reduce((a,r)=>a+(Number(r.ventas?.[k])||0),0))*100)/100;if(Object.values(diff).some(n=>n!==0))html+='<div class="consulta-turno">Movimientos no conciliados con los cierres registrados'+fila(diff,sum(diff))+'<span class="small">Pueden corresponder a un turno sin cierre o a ajustes posteriores. No se infiere el fondo de caja.</span></div>';}
   if(eventos.length){html+='<strong>Movimientos del día</strong>';eventos.sort((a,b)=>(parseVentaDate(b.v)?.getTime()||0)-(parseVentaDate(a.v)?.getTime()||0));for(const e of eventos){const v=e.v;html+='<div class="consulta-venta"><div style="display:flex;justify-content:space-between;gap:8px"><span>'+esc(e.titulo)+' #'+esc(e.origen)+'<br>'+esc(v.fecha||'')+'</span><strong>'+money(sum(e.p))+'</strong></div>';if(v.items?.length)html+='<details><summary>Ver detalles</summary>'+v.items.map(it=>'<div>'+esc(it.nombre||it.codigo)+' · '+esc(it.cantidad)+' · '+money(it.subtotal)+'</div>').join('')+'</details>';html+='</div>';}}
   vista.innerHTML=html;
@@ -3492,7 +3497,8 @@ function imprimirTicket(venta, directa = false){
 html,body{margin:0;padding:0;background:#fff;color:#111}
 .ticket{box-sizing:border-box;width:80mm;margin:0;padding:3mm;white-space:pre;font:10px/1.3 monospace;text-align:left}
 @media print{html,body{margin:0;padding:0}.ticket{width:80mm}}
-</style></head><body><pre class="ticket">${safe}</pre></body></html>`;
+</style></head><body><pre class="ticket">${safe}</pre>
+</body></html>`;
   document.getElementById('mitienda-ticket-preview')?.remove();
   const overlay = document.createElement('div');
   overlay.id = 'mitienda-ticket-preview';
@@ -3619,13 +3625,15 @@ async function cerrarMesConRespaldo(){
   if(!confirmarVentasAbiertasParaCierre())return;
   if(localStorage.getItem('sistemacobro_venta_pendiente_v1')){alert('Recarga para recuperar la venta pendiente.');return;}
   const actual=getTodayKey().slice(0,7);
-  const meses=[...new Set(historial.map(MiTiendaIntegridad.period).filter(m=>m&&m<actual))].sort();
+  let gastosMeses;try{gastosMeses=(await MiTiendaGastos.all()).map(x=>x.dia.slice(0,7));}catch(e){alert('No se pudieron consultar los gastos: '+e.message);return;}
+  const meses=[...new Set([...historial.map(MiTiendaIntegridad.period),...gastosMeses].filter(m=>m&&m<actual))].sort();
   if(!meses.length){alert('No hay meses terminados para respaldar. El mes en curso permanece en el historial.');return;}
   const mes=prompt('Mes a respaldar (AAAA-MM). Disponibles: '+meses.join(', '),meses[0]);
   if(mes===null)return;
   if(!meses.includes(mes)){alert('Elige un mes terminado de la lista.');return;}
   const ventasMes=historial.filter(v=>MiTiendaIntegridad.period(v)===mes);
   const cantidadVentas=ventasMes.filter(v=>v.metodoPago!=='Consumo interno').length;
+  if(!ventasMes.length){cierreVentasActivo=true;try{await MiTiendaGastos.respaldoMes(mes,seleccionarCSVDeCierre);alert('Gastos de '+mes+' respaldados. No hay ventas activas de ese mes.');}catch(e){alert('No se completó el respaldo de gastos: '+e.message);}finally{cierreVentasActivo=false;}return;}
   if(!confirm('Respaldar '+mes+' ('+ventasMes.length+' registros). Solo se retirarán los registros de ese mes después de verificar el CSV. ¿Continuar?'))return;
   cierreVentasActivo = true;
   const btn = document.getElementById('btnCierreMensual');
@@ -3673,6 +3681,8 @@ async function cerrarMesConRespaldo(){
     // Nunca eliminar el carrito ni el catálogo de productos.
     const restantes=historial.filter(v=>MiTiendaIntegridad.period(v)!==mes);
     if(localStorage.getItem('sistemacobro_venta_pendiente_v1')||localStorage.getItem(KEY_HISTORY)!==historialOriginal)throw Error('El historial cambió antes de retirar el mes.');
+    await MiTiendaGastos.respaldoMes(mes,seleccionarCSVDeCierre);
+    if(localStorage.getItem(KEY_HISTORY)!==historialOriginal||localStorage.getItem('sistemacobro_venta_pendiente_v1'))throw Error('El historial cambió durante el respaldo de gastos.');
     MiTiendaIntegridad.guardarResumenMes(ventasMes,posVentaPagosNetos,mes);
     localStorage.setItem(KEY_HISTORY,JSON.stringify(restantes));
     historial=restantes;
@@ -3716,13 +3726,17 @@ function descargarVentasPeriodo(ventas,nombre){
   const a=document.createElement('a');a.href=url;a.download=nombre;document.body.appendChild(a);
   try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
 }
-function cerrarTurno(tipo){
+async function cerrarTurno(tipo){
  if(document.getElementById('panel-historial').classList.contains('consulta-historica')){alert('Regresa a Hoy para cerrar la caja actual.');return;}
  if(cierreVentasActivo)return;
  if(!confirmarVentasAbiertasParaCierre())return;
+ cierreVentasActivo=true;
  try{
+  await MiTiendaGastos.lock(async()=>{
+  await MiTiendaGastos.refresh();
   const t=MiTiendaIntegridad.totals(historial,posVentaPagosNetos), start=getCashStartForToday();
-  const esperado=Math.round((start+t.turn.Efectivo)*100)/100;
+  const vales=MiTiendaGastos.snapshot(), gastos=MiTiendaGastos.sum(vales);
+  const esperado=Math.round((start+t.turn.Efectivo-gastos)*100)/100;
   const operador=prompt('Nombre del cajero que entrega la caja:');if(operador===null)return;if(!operador.trim()){alert('Escribe el nombre del cajero.');return;}
   const raw=prompt('Efectivo esperado: '+formatMXN(esperado)+'\nEfectivo contado:',String(Math.max(0,esperado)));if(raw===null)return;
   const contado=Number(raw);if(!raw.trim()||!Number.isFinite(contado)||contado<0){alert('Importe inválido.');return;}
@@ -3730,13 +3744,14 @@ function cerrarTurno(tipo){
   if(!confirm((tipo==='dia'?'Cierre del día':'Cierre de cajero')+'\nDiferencia: '+formatMXN(contado-esperado)+'\nSe conserva todo el historial y el fondo de caja vuelve a cero. ¿Confirmar?'))return;
   const fecha=consultaHistorialHoy();
   const ventas=ventasExportablesPeriodo(tipo==='dia'?'dia':'turno',fecha);
-  const record=MiTiendaIntegridad.closeShift({hist:historial,net:posVentaPagosNetos,start,type:tipo,counted:contado,operator:operador.trim(),note:nota,historyKey:KEY_HISTORY});
+  const record=MiTiendaIntegridad.closeShift({hist:historial,net:posVentaPagosNetos,start,type:tipo,counted:contado,operator:operador.trim(),note:nota,historyKey:KEY_HISTORY,gastos,gastosDia:MiTiendaGastos.totalDia(),valesGastos:vales.map(x=>x.id)});
   const nombre=(tipo==='dia'?'Ventas_Dia_':'Cierre_Cajero_')+fecha+'_'+record.at.replace(/[:.]/g,'-')+'.csv';
   let aviso='';
   try{descargarVentasPeriodo(ventas,nombre);aviso='\nSe solicitó la descarga de '+nombre+'. Revisa Descargas.';}
   catch(e){aviso='\nNo se pudo solicitar el CSV. El historial se conserva; un administrador puede exportarlo desde Reporte Ventas.';}
-  actualizarResumenHistorial();alert('Cierre registrado. Captura el nuevo fondo al iniciar otra caja.'+aviso);
- }catch(e){alert('No se completó el cierre: '+e.message);}
+  actualizarResumenHistorial();MiTiendaGastos.changed();alert('Cierre registrado. Captura el nuevo fondo al iniciar otra caja.'+aviso);
+  });
+ }catch(e){alert('No se completó el cierre: '+e.message);}finally{cierreVentasActivo=false;}
 }
 document.getElementById('btnCierreTurno').onclick=()=>cerrarTurno('turno');
 document.getElementById('btnCierreDia').onclick=()=>cerrarTurno('dia');
@@ -4139,6 +4154,9 @@ btnToggleTheme.addEventListener('click', ()=>{
   bandera.addEventListener('contextmenu', evento => evento.preventDefault());
   bandera.addEventListener('dragstart', evento => evento.preventDefault());
 })();
+</script>
+<script>
+MiTiendaGastos.init({admin:()=>false,blocked:()=>cierreVentasActivo,update:()=>{actualizarCaja();}});
 </script>
 </body>
 </html>
