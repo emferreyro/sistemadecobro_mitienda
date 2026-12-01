@@ -1025,6 +1025,20 @@ body.pink .app > header {background-color:#f5c2dc!important;}
 #panel-productos .catalogo-botones-zona{margin-top:4px}
 </style>
 <style>#gastosDialog::backdrop{background:#0009}#btnConsultarGastos[hidden],#btnExportCSV[hidden]{display:none!important}</style>
+<style>
+/* Historial: resumen y caja en una fila; cierres en una fila independiente. */
+#panel-historial > .historial-header{display:grid;grid-template-columns:minmax(0,1fr) minmax(235px, 44%);gap:8px 14px;align-items:start;margin-bottom:8px}
+#panel-historial .hist-left{grid-column:1;min-width:0;width:auto}
+#panel-historial .hist-center{display:contents}
+#panel-historial .cash-card{grid-column:2;grid-row:1;justify-self:end;box-sizing:border-box;width:100%;min-width:0;max-width:355px;margin:0;padding:8px 10px}
+#panel-historial #adminHistControls{grid-column:1/-1;display:flex!important;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;width:100%}
+#panel-historial #adminHistControls .btn{width:auto;min-width:0;min-height:35px;padding:7px 10px;font-size:12px;line-height:1.25;white-space:nowrap;flex:0 0 auto}
+#panel-historial #gastosTurnoTexto{font-size:11px!important;line-height:1.3}
+#panel-historial .cash-row,#panel-historial .cashRow{justify-content:flex-end;gap:6px}
+#panel-historial .cash-title,#panel-historial .cashTitle,#panel-historial .cash-footer,#panel-historial .cashFooter{text-align:right}
+#panel-historial #cashInicioInput,#panel-historial #cashStartInput{width:100px;min-width:0;max-width:42%}
+@media(max-width:560px){#panel-historial > .historial-header{grid-template-columns:minmax(0,1fr)}#panel-historial .cash-card{grid-column:1;grid-row:auto;max-width:100%}}
+</style><style>#panel-historial #exportConsultaVentas{padding:5px 0;margin:0 0 7px;gap:6px;border:0;box-shadow:none;background:transparent;backdrop-filter:none}#panel-historial #exportConsultaVentas .export-ayuda{font-size:10px;flex-basis:auto}#panel-historial #exportConsultaVentas select{min-width:105px;padding:4px 7px;font-size:12px}#panel-historial #exportConsultaVentas .btn{font-size:12px;padding:6px 9px}#panel-historial #btnConsultarGastos[hidden]{display:none!important}</style>
 </head>
 <body>
 <!-- ===== DEMO: prueba individual 30 días (por dispositivo/navegador) ===== -->
@@ -1392,6 +1406,7 @@ body.pink .app > header {background-color:#f5c2dc!important;}
 <label for="exportPeriodoVentas" class="small">Exportar a Excel</label>
 <select id="exportPeriodoVentas"><option value="turno">Turno actual</option><option value="dia" selected>Día</option><option value="semana">Semana</option><option value="mes">Mes</option></select>
 <button class="btn btn-outline btn-small" id="btnExportConsultaVentas" type="button">Descargar CSV</button>
+<button class="btn btn-outline btn-small" id="btnConsultarGastos" type="button" hidden>Consultar gastos</button>
 <span class="small export-ayuda">Según fecha consultada · Solo historial disponible · No realiza cierre</span>
 </div>
 <div id="historialConsultaVista" hidden aria-live="polite"></div>
@@ -1431,7 +1446,7 @@ body.pink .app > header {background-color:#f5c2dc!important;}
 <button class="btn btn-outline" id="btnCierreDia" type="button">Cierre del día</button>
 <button class="btn btn-outline" id="btnExportCSV" type="button" title="Respaldar un mes terminado y retirar únicamente sus ventas verificadas">Cierre mensual y respaldo</button>
     </div>
-    <button class="btn btn-outline btn-small" id="btnConsultarGastos" type="button" hidden>Consultar gastos</button>
+    
   </div>
 </div>
 <div id="ticketCentralBar">
@@ -1692,6 +1707,7 @@ function cambiarVentaEspera(i){
 
 let historial = [];
 let isAdmin = false;
+function gastosAdminVisibilidad(){const b=document.getElementById("btnConsultarGastos");if(b)b.hidden=!isAdmin;const m=document.getElementById("btnExportCSV");if(m)m.hidden=!isAdmin;}
 let currentTotal = 0;
 
 
@@ -2946,7 +2962,7 @@ btnAddProd.addEventListener('click', ()=>{
 limpiarRegistroParaNuevo();prodTipo.value='pieza';prodUnidadGranel.value='kg';[prodStockKg,prodCostoKg,prodPesoCostal,prodCostoCostal].forEach(e=>e.value='');actualizarTipoGranel();prodCodigo.value=''; prodNombre.value=''; prodMarca.value=''; prodGrupo.value=''; prodMarcaNueva.value=''; prodGrupoNuevo.value=''; prodMarcaNueva.style.display='none'; prodGrupoNuevo.style.display='none'; sincronizarBuscadoresClasificacion(); if(typeof prodCosto!=='undefined' && prodCosto) prodCosto.value=''; prodPrecio.value=''; prodCodigo.focus();
   checkProductLimitOnOpen();
   // FULLV: modo admin siempre activo (silencioso)
-  isAdmin = true;
+  isAdmin = true; gastosAdminVisibilidad();
   if(adminControls) adminControls.style.display = 'block';
   if(adminHistControls) adminHistControls.style.display = 'grid';
   document.getElementById('exportConsultaVentas').style.display='flex';
@@ -4945,7 +4961,7 @@ shortcutProd && shortcutProd.addEventListener('click', ()=> showPanel(panelProdu
 shortcutHist && shortcutHist.addEventListener('click', ()=> { showPanel(panelHistorial); renderHistorial(); });
 
 function adminSignedIn(){
-  isAdmin = true;
+  isAdmin = true; gastosAdminVisibilidad();
   actualizarCamposAlerta();
   if(adminControls) adminControls.style.display = 'block';
   if(adminHistControls) adminHistControls.style.display = 'grid';
@@ -4956,7 +4972,7 @@ function adminSignedIn(){
   showPanel(panelProductos);
 }
 function adminSignedOut(){
-  isAdmin = false;
+  isAdmin = false; gastosAdminVisibilidad();
   actualizarCamposAlerta();
   document.getElementById('posventa-modal')?.remove();
   posVentaActualizarAccionesDia();
@@ -5345,8 +5361,7 @@ document.addEventListener('DOMContentLoaded', attach);
 
 <script>
 MiTiendaGastos.init({admin:()=>isAdmin,blocked:()=>cierreVentasActivo,update:()=>{updateCashUI();}});
-const gastosAdminVisibilidad=()=>{const b=document.getElementById('btnConsultarGastos');if(b)b.hidden=!isAdmin;const m=document.getElementById('btnExportCSV');if(m)m.hidden=!isAdmin;};
-new MutationObserver(gastosAdminVisibilidad).observe(document.getElementById('btnAdminLogout'),{attributes:true,attributeFilter:['style','hidden']});gastosAdminVisibilidad();
+gastosAdminVisibilidad();
 </script>
 </body>
 </html>

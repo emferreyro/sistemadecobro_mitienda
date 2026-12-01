@@ -1049,6 +1049,20 @@ body.dark #panel-productos #catalogo-resultado strong{text-shadow:0 0 6px #fffff
 body.pink #panel-productos #catalogo-resultado strong{text-shadow:0 0 6px #a855f744}
 </style>
 <style>#gastosDialog::backdrop{background:#0009}#btnConsultarGastos[hidden],#btnExportCSV[hidden]{display:none!important}</style>
+<style>
+/* Historial: resumen y caja en una fila; cierres en una fila independiente. */
+#panel-historial > .histHeaderRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(235px, 44%);gap:8px 14px;align-items:start;margin-bottom:8px}
+#panel-historial .histLeft{grid-column:1;min-width:0;width:auto}
+#panel-historial .histRight{display:contents}
+#panel-historial .cashBox{grid-column:2;grid-row:1;justify-self:end;box-sizing:border-box;width:100%;min-width:0;max-width:355px;margin:0;padding:8px 10px}
+#panel-historial #cierresCaja{grid-column:1/-1;display:flex!important;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;width:100%}
+#panel-historial #cierresCaja .btn{width:auto;min-width:0;min-height:35px;padding:7px 10px;font-size:12px;line-height:1.25;white-space:nowrap;flex:0 0 auto}
+#panel-historial #gastosTurnoTexto{font-size:11px!important;line-height:1.3}
+#panel-historial .cash-row,#panel-historial .cashRow{justify-content:flex-end;gap:6px}
+#panel-historial .cash-title,#panel-historial .cashTitle,#panel-historial .cash-footer,#panel-historial .cashFooter{text-align:right}
+#panel-historial #cashInicioInput,#panel-historial #cashStartInput{width:100px;min-width:0;max-width:42%}
+@media(max-width:560px){#panel-historial > .histHeaderRow{grid-template-columns:minmax(0,1fr)}#panel-historial .cashBox{grid-column:1;grid-row:auto;max-width:100%}}
+</style><style>#panel-historial .histRight #adminHistControls{grid-column:1/-1;justify-self:end}</style>
 </head>
 <body>
 <div class="app">
