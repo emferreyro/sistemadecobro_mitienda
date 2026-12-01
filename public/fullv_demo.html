@@ -1039,6 +1039,7 @@ body.pink .app > header {background-color:#f5c2dc!important;}
 #panel-historial #cashInicioInput,#panel-historial #cashStartInput{width:100px;min-width:0;max-width:42%}
 @media(max-width:560px){#panel-historial > .historial-header{grid-template-columns:minmax(0,1fr)}#panel-historial .cash-card{grid-column:1;grid-row:auto;max-width:100%}}
 </style><style>#panel-historial #exportConsultaVentas{padding:5px 0;margin:0 0 7px;gap:6px;border:0;box-shadow:none;background:transparent;backdrop-filter:none}#panel-historial #exportConsultaVentas .export-ayuda{font-size:10px;flex-basis:auto}#panel-historial #exportConsultaVentas select{min-width:105px;padding:4px 7px;font-size:12px}#panel-historial #exportConsultaVentas .btn{font-size:12px;padding:6px 9px}#panel-historial #btnConsultarGastos[hidden]{display:none!important}</style>
+<style>#panel-historial #exportConsultaVentas{display:none!important}</style>
 </head>
 <body>
 <!-- ===== DEMO: prueba individual 30 días (por dispositivo/navegador) ===== -->
@@ -1406,7 +1407,6 @@ body.pink .app > header {background-color:#f5c2dc!important;}
 <label for="exportPeriodoVentas" class="small">Exportar a Excel</label>
 <select id="exportPeriodoVentas"><option value="turno">Turno actual</option><option value="dia" selected>Día</option><option value="semana">Semana</option><option value="mes">Mes</option></select>
 <button class="btn btn-outline btn-small" id="btnExportConsultaVentas" type="button">Descargar CSV</button>
-<button class="btn btn-outline btn-small" id="btnConsultarGastos" type="button" hidden>Consultar gastos</button>
 <span class="small export-ayuda">Según fecha consultada · Solo historial disponible · No realiza cierre</span>
 </div>
 <div id="historialConsultaVista" hidden aria-live="polite"></div>
@@ -1707,7 +1707,7 @@ function cambiarVentaEspera(i){
 
 let historial = [];
 let isAdmin = false;
-function gastosAdminVisibilidad(){const b=document.getElementById("btnConsultarGastos");if(b)b.hidden=!isAdmin;const m=document.getElementById("btnExportCSV");if(m)m.hidden=!isAdmin;}
+function gastosAdminVisibilidad(){const m=document.getElementById("btnExportCSV");if(m)m.hidden=!isAdmin;}
 let currentTotal = 0;
 
 
