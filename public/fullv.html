@@ -4433,7 +4433,7 @@ async function exportHistorialCSV(){
   if(!confirmarVentasAbiertasParaCierre())return;
   if(localStorage.getItem('sistemacobro_venta_pendiente_v1')){alert('Recarga para recuperar la venta pendiente.');return;}
   const actual=cashDateKey().slice(0,7);
-  let gastosMeses;try{gastosMeses=(await MiTiendaGastos.all()).map(x=>x.dia.slice(0,7));}catch(e){alert('No se pudieron consultar los gastos: '+e.message);return;}
+  let gastosMeses;try{gastosMeses=(await MiTiendaGastos.all()).filter(x=>!x.archivadoMes).map(x=>x.dia.slice(0,7));}catch(e){alert('No se pudieron consultar los gastos: '+e.message);return;}
   const meses=[...new Set([...historial.map(MiTiendaIntegridad.period),...gastosMeses].filter(m=>m&&m<actual))].sort();
   if(!meses.length){alert('No hay meses terminados para respaldar. El mes en curso permanece en el historial.');return;}
   const mes=prompt('Mes a respaldar (AAAA-MM). Disponibles: '+meses.join(', '),meses[0]);
@@ -4441,7 +4441,7 @@ async function exportHistorialCSV(){
   if(!meses.includes(mes)){alert('Elige un mes terminado de la lista.');return;}
   const ventasMes=historial.filter(v=>MiTiendaIntegridad.period(v)===mes);
   const cantidadVentas=ventasMes.filter(v=>v.metodoPago!=='Consumo interno').length;
-  if(!ventasMes.length){cierreVentasActivo=true;try{await MiTiendaGastos.respaldoMes(mes,seleccionarCSVDeCierre);alert('Gastos de '+mes+' respaldados. No hay ventas activas de ese mes.');}catch(e){alert('No se completó el respaldo de gastos: '+e.message);}finally{cierreVentasActivo=false;}return;}
+  if(!ventasMes.length){cierreVentasActivo=true;try{const respaldo=await MiTiendaGastos.respaldoMes(mes,seleccionarCSVDeCierre);await MiTiendaGastos.archivarMes(mes,respaldo);alert('Gastos de '+mes+' respaldados y archivados. No hay ventas activas de ese mes.');}catch(e){alert('No se completó el respaldo de gastos: '+e.message);}finally{cierreVentasActivo=false;}return;}
   if(!confirm('Respaldar '+mes+' ('+ventasMes.length+' registros). Solo se retirarán los registros de ese mes después de verificar el CSV. ¿Continuar?'))return;
   cierreVentasActivo = true;
   const btn = document.getElementById('btnExportCSV');
@@ -4489,8 +4489,10 @@ async function exportHistorialCSV(){
     // Nunca eliminar el carrito ni el catálogo de productos.
     const restantes=historial.filter(v=>MiTiendaIntegridad.period(v)!==mes);
     if(localStorage.getItem('sistemacobro_venta_pendiente_v1')||localStorage.getItem(KEY_HISTORY)!==historialOriginal)throw Error('El historial cambió antes de retirar el mes.');
-    await MiTiendaGastos.respaldoMes(mes,seleccionarCSVDeCierre);
+    const respaldoGastos=await MiTiendaGastos.respaldoMes(mes,seleccionarCSVDeCierre);
     if(localStorage.getItem(KEY_HISTORY)!==historialOriginal||localStorage.getItem('sistemacobro_venta_pendiente_v1'))throw Error('El historial cambió durante el respaldo de gastos.');
+    await MiTiendaGastos.archivarMes(mes,respaldoGastos);
+    if(localStorage.getItem(KEY_HISTORY)!==historialOriginal||localStorage.getItem('sistemacobro_venta_pendiente_v1'))throw Error('Las ventas cambiaron. Los gastos respaldados quedaron archivados; vuelve a intentar el cierre de ventas.');
     MiTiendaIntegridad.guardarResumenMes(ventasMes,posVentaPagosNetos,mes);
     localStorage.setItem(KEY_HISTORY,JSON.stringify(restantes));
     historial=restantes;
