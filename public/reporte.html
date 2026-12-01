@@ -372,6 +372,7 @@ body.pink #cashInicioInput {background:#fff!important;color:#622341!important}
         <div class="small">Este reporte combina el historial local y los CSV cargados. Los cierres nuevos identifican el equipo para evitar duplicados; no cargues CSV antiguos con periodos superpuestos.</div>
       </div>
 
+    <div class="hint" id="rotationHint" style="margin-top:8px">Rotación: existencias actuales y últimos 30 días, según historial disponible. No usa el filtro de fechas del reporte; respeta marca, grupo y tipo.</div>
     <hr style="border:none;border-top:1px solid #f3f4f6;margin:14px 0">
 
     <label style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" id="includeLocalHistory" checked style="width:auto"> Incluir historial de este equipo</label>
@@ -440,8 +441,10 @@ body.pink #cashInicioInput {background:#fff!important;color:#622341!important}
       <div class="summary-mini"><div class="summary-mini-label">Total de ventas sin código</div><div class="summary-mini-value" id="kMAmount">—</div></div>
       <div class="summary-mini"><div class="summary-mini-label">Registros de ventas a granel</div><div class="summary-mini-value" id="kBulkRecords">—</div></div>
       <div class="summary-mini"><div class="summary-mini-label">Total de ventas a granel</div><div class="summary-mini-value" id="kBulkAmount">—</div></div>
-      <div class="summary-mini"><div class="summary-mini-label">Artículo más vendido</div><div class="summary-mini-value" id="kTop">—</div></div>
-      <div class="summary-mini"><div class="summary-mini-label">Artículo menos vendido</div><div class="summary-mini-value" id="kLow">—</div></div>
+      <div class="summary-mini"><div class="summary-mini-label">Artículo más vendido (por importe)</div><div class="summary-mini-value" id="kTop">—</div></div>
+      <div class="summary-mini"><div class="summary-mini-label">Artículo con menor rotación</div><div class="summary-mini-value" id="kLow">—</div><div class="small" id="kLowDetail"></div></div>
+      <div class="summary-mini"><div class="summary-mini-label">Mayor tiempo sin venderse</div><div class="summary-mini-value" id="kIdle">—</div><div class="small" id="kIdleDetail"></div></div>
+      <div class="summary-mini"><div class="summary-mini-label">Capital sin movimiento (30 días)</div><div class="summary-mini-value" id="kIdleCapital">—</div><div class="small" id="kIdleCapitalDetail"></div></div>
     </div>
 
     <hr style="border:none;border-top:1px solid #f3f4f6;margin:14px 0">
@@ -704,7 +707,7 @@ body.pink #cashInicioInput {background:#fff!important;color:#622341!important}
     $("kProfit").textContent = "—";
     $("kTx").textContent = "—";
     $("kTop").textContent = "—";
-    $("kLow").textContent = "—";
+    resetRotation();
     $("kMPieces").textContent = "—";
     $("kMAmount").textContent = "—";
     for(const id of ["kBulkRecords","kBulkAmount"]) $(id).textContent="—";
@@ -897,6 +900,86 @@ body.pink #cashInicioInput {background:#fff!important;color:#622341!important}
     setFilterOptions('filterMarca',[...catalog.map(p=>p.marca),...RAW.map(x=>x.marca)],'Todas las marcas');
     setFilterOptions('filterGrupo',[...catalog.map(p=>p.grupo),...RAW.map(x=>x.grupo)],'Todos los grupos');
   }
+  let rotationVersion=0;
+  const ROT_DAY=86400000;
+  function resetRotation(){
+    rotationVersion++;
+    for(const id of ['kLow','kIdle','kIdleCapital']) $(id).textContent='—';
+    for(const id of ['kLowDetail','kIdleDetail','kIdleCapitalDetail']) $(id).textContent='';
+  }
+  // Solo lectura. Si todavía no existe la BD de recibos, no crearla desde Reporte.
+  function readRotationReceipts(){return new Promise(resolve=>{
+    if(!window.indexedDB){resolve([]);return;}
+    try{
+      const req=indexedDB.open('mitienda_recibo_mercancia_v1');
+      req.onupgradeneeded=()=>{req.transaction.abort();resolve([]);};
+      req.onerror=req.onblocked=()=>resolve([]);
+      req.onsuccess=()=>{const db=req.result;try{
+        if(!db.objectStoreNames.contains('recibos')){db.close();resolve([]);return;}
+        const r=db.transaction('recibos','readonly').objectStore('recibos').getAll();
+        r.onsuccess=()=>{db.close();resolve(r.result||[]);};r.onerror=()=>{db.close();resolve([]);};
+      }catch(e){db.close();resolve([]);}};
+    }catch(e){resolve([]);}
+  });}
+  function rotationMetrics(catalog,rows,receipts,now,options){
+    const start=new Date(now);start.setDate(start.getDate()-29);start.setHours(0,0,0,0);
+    const num=x=>x===null||x===undefined||String(x).trim()===''?null:Number.isFinite(Number(x))?Number(x):null;
+    const unit=p=>p.tipoVenta==='granel'?(p.unidadGranel==='L'?'L':'kg'):'pza';
+    const matches=(v,f)=>!f||(f==='__sin_clasificar__'?!v:String(v||'').trim()===f);
+    const fmtDate=x=>{const d=new Date(x);return Number.isFinite(+d)?+d:null;};
+    const data=new Map();let oldest=Infinity;
+    const entry=c=>{if(!data.has(c))data.set(c,{first:Infinity,last:null,receipt:null,qty:0,units:new Set(),unknownUnit:false});return data.get(c);};
+    for(const r of rows){
+      if(normalizarMetodoPago(r.metodoPago)==='Consumo interno')continue;
+      const d=r.dt??parseMXDateTime(r.fechaRaw)??(r.fechaISO?new Date(r.fechaISO):null), t=d?+d:NaN;
+      if(!Number.isFinite(t)||t>+now)continue;
+      // El historial debe alcanzar el inicio de la ventana; no implica ausencia de huecos.
+      oldest=Math.min(oldest,t);
+      const c=normalizeCatalogCode(r.codigo);if(!c||c.startsWith('M-'))continue;
+      const q=num(r.cant);if(q===null||q===0)continue;
+      if(options.excludeZero&&(r.subtotal===0||r.precio<=0.01))continue;
+      const x=entry(c);let u=r.unidad|| (r.tipoVenta==='pieza'?'pza':null);
+      if(['pieza','pzas','pzas.','piezas'].includes(u))u='pza';
+      if(u&&String(u).toLowerCase()==='l')u='L';
+      if(u&&String(u).toLowerCase()==='kg')u='kg';
+      if(q>0){x.first=Math.min(x.first,t);x.last=Math.max(x.last??0,t);}
+      if(t>=+start){x.qty+=q;if(u)x.units.add(u);else x.unknownUnit=true;}
+    }
+    for(const r of receipts){if(r.test!==false||r.estado!=='confirmado'||!r.fecha)continue;const t=fmtDate(r.fecha);if(t===null||t>+now)continue;
+      for(const l of r.lineas||[]){const c=normalizeCatalogCode(l.codigo);if(!c)continue;const x=entry(c);x.first=Math.min(x.first,t);x.receipt=Math.max(x.receipt??0,t);}
+    }
+    const sufficient=oldest<=+start, candidates=[];let unknown=0,observing=0;
+    for(const p of catalog){const c=normalizeCatalogCode(p.codigo);if(!c||c.startsWith('M-'))continue;
+      if(!matches(p.marca,options.marca)||!matches(p.grupo,options.grupo)|| (options.tipo&&options.tipo!==(p.tipoVenta==='granel'?'granel':'pieza')))continue;
+      const u=unit(p),raw=u==='pza'?(p.inventariado?p.stock:null):p.stockGramos, n=num(raw),stock=n===null?null:u==='pza'?n:n/1000;
+      if(stock===null||stock<=0)continue;
+      const x=data.get(c);if(!x||!Number.isFinite(x.first)){unknown++;continue;}if(x.first>+start){observing++;continue;}
+      if(x.units.size>1||[...x.units].some(v=>v!==u)||(x.unknownUnit&&u!=='pza')){unknown++;continue;}
+      const qty=Math.max(0,x.qty),days=Math.max(0,Math.floor((+now-(x.last??x.first))/ROT_DAY));
+      const cost=num(u==='pza'?p.costo:p.costoKg??p.costo);
+      candidates.push({name:String(p.nombre||c),stock,unit:u,qty,days,never:x.last===null,receipt:x.receipt,coverage:qty>0?30*stock/qty:Infinity,capital:cost!==null&&cost>0?stock*cost:null});
+    }
+    const idle=sufficient?candidates.filter(x=>x.days>=30).sort((a,b)=>b.days-a.days||(b.capital??0)-(a.capital??0)):[];
+    const low=sufficient?candidates.filter(x=>x.qty>0).sort((a,b)=>b.coverage-a.coverage||(b.capital??0)-(a.capital??0))[0]:null;
+    return {sufficient,low,idle,unknown,observing,capital:idle.reduce((s,x)=>s+(x.capital??0),0),missingCost:idle.filter(x=>x.capital===null).length};
+  }
+  async function renderRotation(catalog,rows,marca,grupo,tipo,excludeZero){
+    resetRotation();const version=rotationVersion;
+    $('kLow').textContent='Calculando…';
+    const receipts=await readRotationReceipts();if(version!==rotationVersion)return;
+    const m=rotationMetrics(catalog,rows,receipts,new Date(),{marca,grupo,tipo,excludeZero});
+    const fmt=n=>n.toLocaleString('es-MX',{maximumFractionDigits:3});
+    const note=x=>x.receipt?' · Últ. recibo: '+new Date(x.receipt).toLocaleDateString('es-MX'):'';
+    $('rotationHint').textContent='Rotación actual: últimos 30 días y existencias actuales (independiente del filtro de fechas). Usa el historial local y CSV seleccionados; carga respaldos anteriores si faltan ventas. '+m.observing+' en observación · '+m.unknown+' sin referencia suficiente o unidad compatible.';
+    if(!m.sufficient){for(const id of ['kLow','kIdle','kIdleCapital'])$(id).textContent='Historial insuficiente';return;}
+    const low=m.low,idle=m.idle[0];
+    $('kLow').textContent=low?low.name:'Sin candidatos con ventas';
+    if(low)$('kLowDetail').textContent=fmt(low.stock)+' '+low.unit+' disponibles · '+fmt(low.qty)+' vendidos · '+fmt(Math.ceil(low.coverage))+' días de cobertura'+note(low);
+    $('kIdle').textContent=idle?idle.name:'Sin alertas identificadas';
+    if(idle)$('kIdleDetail').textContent=(idle.never?'Sin venta registrada · al menos ':'Última venta hace ')+idle.days+' días · '+fmt(idle.stock)+' '+idle.unit+note(idle);
+    $('kIdleCapital').textContent=m.idle.length&&m.missingCost===m.idle.length?'Sin costo conocido':money(m.capital);
+    $('kIdleCapitalDetail').textContent=m.idle.length+' productos identificados'+(m.missingCost?' · '+m.missingCost+' sin costo conocido (no incluidos)':'')+' · al costo actual';
+  }
   function generateReports(){
     if(!RAW.length){ setStatus("No hay datos cargados."); return; }
 
@@ -1071,8 +1154,7 @@ body.pink #cashInicioInput {background:#fff!important;color:#622341!important}
     $("kTx").textContent = TX.filter(x=>!x.movimiento).length.toLocaleString("es-MX");
     const byAmount=ITEMS.slice().sort((a,b)=>b.amount-a.amount);
     $("kTop").textContent = byAmount.length ? `${byAmount[0].item} (${money(byAmount[0].amount)})` : "—";
-    const low = byAmount.filter(x=>x.amount>0).sort((a,b)=>a.amount-b.amount)[0];
-    $("kLow").textContent = low ? `${low.item} (${money(low.amount)})` : "—";
+    renderRotation(productosCatalogo, RAW, marcaFilter, grupoFilter, tipoFilter, excludeZero);
     $("kMPieces").textContent = M_TOTAL.records.toLocaleString("es-MX");
     $("kMAmount").textContent = money(M_TOTAL.amount);
 
