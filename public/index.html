@@ -379,20 +379,36 @@ body.neon{
 #panel-productos .catalogo-sin-resultados{padding:12px;opacity:.8;font-size:13px}
 #panel-productos .product-item{gap:10px}
 #panel-productos .product-item>div:first-child{min-width:0;overflow-wrap:anywhere}
-#panel-productos .catalogo-form-principal{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
-#panel-productos .catalogo-form-principal #prod-codigo{width:145px;box-sizing:border-box}
-#panel-productos .catalogo-form-principal #prod-nombre{flex:1 1 185px;min-width:140px;box-sizing:border-box}
-#panel-productos .catalogo-form-principal .field-float input{width:92px;box-sizing:border-box}
-#panel-productos .catalogo-form-principal #prod-stock{width:105px!important;box-sizing:border-box}
-#panel-productos .mg-product-fields{display:flex!important;gap:8px!important;align-items:flex-end;flex-wrap:wrap;margin:6px 0 8px!important}
-#panel-productos .mg-product-fields>div{flex:1 1 125px!important;min-width:115px!important;max-width:210px}
-#panel-productos .mg-product-fields select{padding:8px!important;min-height:37px}
+#panel-productos .catalogo-form-principal{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap;margin:6px 0}
+#panel-productos .catalogo-form-principal #prod-codigo{width:132px;box-sizing:border-box}
+#panel-productos .catalogo-form-principal #prod-nombre{flex:1 1 170px;min-width:130px;box-sizing:border-box}
+#panel-productos .catalogo-form-principal .field-float input{width:86px;box-sizing:border-box}
+#panel-productos .catalogo-form-principal #prod-stock{width:92px!important;box-sizing:border-box}
+#panel-productos .mg-product-fields{display:flex!important;gap:6px!important;align-items:flex-end;flex-wrap:wrap;margin:4px 0 6px!important}
+#panel-productos .mg-product-fields>div{flex:1 1 112px!important;min-width:105px!important;max-width:180px}
+#panel-productos .mg-product-fields select{padding:7px!important;min-height:35px}
 #panel-productos .mg-product-fields label{margin-bottom:3px}
 #panel-productos .catalogo-tipo-celda{flex:0 1 135px!important;min-width:115px!important}
 #panel-productos .catalogo-tipo-celda select{width:100%;box-sizing:border-box;min-height:37px;padding:7px}
 #panel-productos .catalogo-agregar-celda{flex:0 0 auto!important;min-width:0!important}
 #panel-productos .catalogo-agregar-celda button{min-height:37px}
 @media(max-width:650px){#panel-productos .catalogo-form-principal #prod-nombre{flex-basis:200px}#panel-productos .mg-product-fields>div{max-width:none}}
+#panel-productos .catalogo-agregar-celda{display:none!important}
+#panel-productos .catalogo-botones-zona{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:8px 0 6px;padding:8px 0;border-top:1px solid rgba(148,163,184,.22);border-bottom:1px solid rgba(148,163,184,.18)}
+#panel-productos .catalogo-botones-zona .linea-botones{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-start}
+#panel-productos .catalogo-botones-zona .linea-botones .btn{min-height:34px;padding:7px 12px;font-size:13px}
+#panel-productos .catalogo-admin-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin:4px 0 0}
+#panel-productos .catalogo-admin-row #stock-alerta-config{flex:1 1 360px;margin:0}
+#panel-productos .catalogo-admin-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#panel-productos .catalogo-admin-actions>*{margin:0!important}
+#panel-productos #stock-alerta-config{font-size:12px!important}
+#panel-productos #stock-alerta-config .small{font-size:10.5px!important}
+#panel-productos #prod-min-stock{width:76px!important}
+#panel-productos #btn-recibo-mercancia{white-space:normal;max-width:100%;margin:0}
+#panel-productos .catalogo-busqueda{margin-top:8px}
+#panel-productos .catalogo-resultado{font-size:12px}
+@media(max-width:650px){#panel-productos .catalogo-botones-zona{gap:6px}#panel-productos .catalogo-botones-zona .linea-botones{width:100%}#panel-productos .catalogo-botones-zona .linea-botones .btn{flex:1 1 auto}}
+
 
 /* Controles táctiles de cantidad: visibles también en Android. */
 .qty-stepper{display:flex;align-items:center;gap:4px;white-space:nowrap}
@@ -1174,18 +1190,16 @@ document.addEventListener('DOMContentLoaded',()=>{
             <div id="adminControls" style="display:none"></div>
           </div>
 
-          <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">
-            <div style="display:flex;gap:8px;align-items:center">
-              <div class="codigo-editor-wrap"><input id="prod-codigo" placeholder="Código o buscar" autocomplete="off" aria-controls="sugerencias-codigo-editor" aria-expanded="false" /><div id="sugerencias-codigo-editor" hidden></div></div>
-            </div>
+          <div class="catalogo-form-principal">
+            <div class="codigo-editor-wrap"><input id="prod-codigo" placeholder="Código o buscar" autocomplete="off" aria-controls="sugerencias-codigo-editor" aria-expanded="false" /><div id="sugerencias-codigo-editor" hidden></div></div>
             <input id="prod-nombre" placeholder="Nombre del producto" style="flex:1" />
-            <input id="prod-precio" placeholder="Precio" type="number" step="0.01" style="width:120px" />
-            <button id="btn-add-prod" class="btn btn-rojo">Agregar</button><button type="button" id="btn-nuevo-registro" class="btn btn-outline" title="Limpiar formulario e iniciar un producto nuevo">Nuevo registro</button>
+            <input id="prod-precio" placeholder="Precio" type="number" step="0.01" style="width:110px" />
+            <div class="catalogo-agregar-celda" aria-hidden="true"><button id="btn-add-prod" class="btn btn-rojo">Agregar</button><button type="button" id="btn-nuevo-registro" class="btn btn-outline" title="Limpiar formulario e iniciar un producto nuevo">Nuevo registro</button></div>
           </div>
 
           <div id="estado-registro-producto" class="small" aria-live="polite" style="margin:5px 0 8px;font-weight:600">Nuevo registro · sin producto seleccionado</div>
           <div class="granel-control"><label for="prod-tipo">Tipo de venta</label><select id="prod-tipo"><option value="pieza">Por pieza</option><option value="granel">A granel</option></select><label for="prod-unidad-granel">Unidad granel</label><select id="prod-unidad-granel" disabled><option value="kg">kg</option><option value="L">L</option></select><span id="total-productos-registrados" class="total-productos-registrados" aria-live="polite">Artículos registrados: <strong>0</strong></span></div>
-          <button type="button" class="btn btn-outline btn-small" id="btn-recibo-mercancia" aria-haspopup="dialog">📦 Recibo de mercancía</button>
+          <div class="catalogo-botones-zona"><div class="linea-botones"><button id="btn-add-prod-bottom" class="btn btn-rojo">Agregar</button><button type="button" id="btn-nuevo-registro-bottom" class="btn btn-outline" title="Limpiar formulario e iniciar un producto nuevo">Nuevo registro</button></div><div class="linea-botones"><button type="button" class="btn btn-outline btn-small" id="btn-recibo-mercancia" aria-haspopup="dialog">📦 Recibo de mercancía</button></div></div>
 <div class="catalogo-busqueda"><input id="buscar-catalogo" type="search" placeholder="🔎 Buscar artículo por nombre o código" aria-label="Buscar entre artículos registrados" autocomplete="off"/><span id="catalogo-resultado" class="catalogo-resultado" aria-live="polite"></span></div>
           <div id="granel-campos" class="granel-campos">
 
@@ -1676,7 +1690,10 @@ prodUnidadGranel.addEventListener('change',actualizarCamposGranel);
 actualizarCamposGranel();
 void 0 && prodPesoCostal.addEventListener('input',()=>{const peso=Number(prodPesoCostal.value),costo=Number(prodCostoCostal.value);if(peso>0&&costo>0)prodCostoKg.value=(costo/peso).toFixed(4);});
 void 0 && prodCostoCostal.addEventListener('input',()=>{const peso=Number(prodPesoCostal.value),costo=Number(prodCostoCostal.value);if(peso>0&&costo>0)prodCostoKg.value=(costo/peso).toFixed(4);});
+const btnAddProdBottom=document.getElementById('btn-add-prod-bottom'),btnNuevoRegistroBottom=document.getElementById('btn-nuevo-registro-bottom');
 const btnAddProd = document.getElementById('btn-add-prod');
+if(btnAddProdBottom&&btnAddProd)btnAddProdBottom.addEventListener('click',()=>btnAddProd.click());
+if(btnNuevoRegistroBottom){btnNuevoRegistroBottom.addEventListener('click',()=>document.getElementById('btn-nuevo-registro')?.click())}
 const btnClearAll = null; // El borrado solo se realiza mediante cierre mensual autorizado y respaldo verificado.
 const btnExportCSV = document.getElementById('btnExportCSV');
 const btnAdminLogout = document.getElementById('btnAdminLogout');
