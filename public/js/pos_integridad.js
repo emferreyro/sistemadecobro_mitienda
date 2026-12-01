@@ -127,12 +127,12 @@ function totals(hist,net,now=new Date()){
 }
 function fondo(original){const s=state();return s.date===fechaClave(new Date())?Number(s.start)||0:original;}
 function setFondo(amount){const s=state();if(s.date!==fechaClave(new Date()))return false;s.start=amount;localStorage.setItem(TURN,JSON.stringify(s));return true;}
-function closeShift({hist,net,start,type,counted,operator,note,historyKey}){
+function closeShift({hist,net,start,type,counted,operator,note,historyKey,gastos=0,gastosDia=0,valesGastos=[]}){
  if(localStorage.getItem(PENDING))throw Error('Hay una venta pendiente. Recarga antes de cerrar.');
  if(JSON.stringify(hist)!==(localStorage.getItem(historyKey)||'[]'))throw Error('El historial cambió. Recarga antes de cerrar.');
  const now=new Date(), date=fechaClave(now), s=state(), t=totals(hist,net,now);
- const same=s.date===date, expected=round(start+t.turn.Efectivo);
- const record={id:now.toISOString(),tipo:type,fecha:date,at:now.toISOString(),cajero:operator,observaciones:note,fondo:start,ventas:t.turn,esperado:expected,contado:counted,diferencia:round(counted-expected),acumuladoDia:t.day};
+ const same=s.date===date, expected=round(start+t.turn.Efectivo-gastos);
+ const record={id:now.toISOString(),tipo:type,fecha:date,at:now.toISOString(),cajero:operator,observaciones:note,fondo:start,ventas:t.turn,gastos,gastosDia,valesGastos,esperado:expected,contado:counted,diferencia:round(counted-expected),acumuladoDia:t.day};
  const next={date,turn:t.actual,day:type==='dia'?t.actual:(same?s.day:zero()),start:0,records:[...(s.records||[]),record]};
  localStorage.setItem(TURN,JSON.stringify(next));return record;
 }
