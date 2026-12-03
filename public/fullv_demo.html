@@ -1040,7 +1040,19 @@ body.pink .app > header {background-color:#f5c2dc!important;}
 @media(max-width:560px){#panel-historial > .historial-header{grid-template-columns:minmax(0,1fr)}#panel-historial .cash-card{grid-column:1;grid-row:auto;max-width:100%}}
 </style><style>#panel-historial #exportConsultaVentas{padding:5px 0;margin:0 0 7px;gap:6px;border:0;box-shadow:none;background:transparent;backdrop-filter:none}#panel-historial #exportConsultaVentas .export-ayuda{font-size:10px;flex-basis:auto}#panel-historial #exportConsultaVentas select{min-width:105px;padding:4px 7px;font-size:12px}#panel-historial #exportConsultaVentas .btn{font-size:12px;padding:6px 9px}#panel-historial #btnConsultarGastos[hidden]{display:none!important}</style>
 <style>#panel-historial #exportConsultaVentas{display:none!important}</style>
-</head>
+<style>
+#btn-lista-faltantes{white-space:normal;max-width:100%;margin:0 0 6px}
+#faltantesDialog{--rm-bg:#fffefa;--rm-ink:#262626;--rm-edge:#8db52b;--rm-halo:#a4ce2830;color:var(--rm-ink);background:var(--rm-bg);border:1px solid var(--rm-edge);border-radius:14px;padding:0;width:min(1120px,96vw);height: min(90vh,900px);height:min(90dvh,900px);max-width:96vw;max-height:94vh;box-shadow:0 0 18px var(--rm-halo),0 20px 65px #0006;overflow:hidden}
+body.pink #faltantesDialog{--rm-bg:#fff7fc;--rm-ink:#622341;--rm-edge:#a855f7;--rm-halo:#a855f740}
+body.dark #faltantesDialog{--rm-bg:#191919;--rm-ink:#f1f5f9;--rm-edge:#aebac5;--rm-halo:#dce5f130}
+body.neon #faltantesDialog{--rm-bg:#0b1624;--rm-ink:#e8f4ff;--rm-edge:#257d95;--rm-halo:#2dd4ff40}
+#faltantesDialog::backdrop{background:#0008}
+#faltantesDialog[open]{display:flex;flex-direction:column}
+#faltantesDialog .recibo-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 14px;border-bottom:1px solid var(--rm-edge);flex:none}
+#faltantesDialog .recibo-bar button{background:var(--rm-bg)!important;color:var(--rm-ink)!important;border:1px solid var(--rm-edge)!important;box-shadow:none!important}
+#faltantesDialog iframe{display:block;width:100%;flex:1;min-height:0;border:0;background:var(--rm-bg)}
+@media(max-width:600px){#faltantesDialog{width:96vw;height:94vh;height:94dvh}#faltantesDialog .recibo-bar{padding:6px 9px}}
+</style><script id="mitienda-faltantes-acceso">document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('btn-lista-faltantes');if(!b)return;const d=document.createElement('dialog');d.id='faltantesDialog';d.setAttribute('aria-label','Lista de faltantes');d.innerHTML='<div class="recibo-bar"><strong>Lista de faltantes</strong><button type="button" class="btn btn-outline">✕ Cerrar</button></div><iframe title="Lista de faltantes"></iframe>';document.body.append(d);const frame=d.querySelector('iframe');const close=()=>{try{if(frame.contentWindow?.faltantesPuedeCerrar&&!frame.contentWindow.faltantesPuedeCerrar())return;}catch(e){if(!confirm('¿Cerrar lista?'))return;}d.close();};b.addEventListener('click',()=>{if(d.open)return;frame.src='lista_faltantes.html';d.showModal();});d.querySelector('button').onclick=close;d.addEventListener('cancel',e=>{e.preventDefault();close();});d.addEventListener('close',()=>{frame.removeAttribute('src');b.focus();});});</script></head>
 <body>
 <!-- ===== DEMO: prueba individual 30 días (por dispositivo/navegador) ===== -->
 <style id="demo-trial-style">
@@ -1342,7 +1354,7 @@ body.pink .app > header {background-color:#f5c2dc!important;}
 <div class="catalogo-admin-row"><div id="stock-alerta-config" style="display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;margin:6px 0;font-size:13px"><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><label style="display:inline-flex;align-items:center;gap:5px;color:inherit;margin:0"><input type="checkbox" id="prod-aviso-stock" style="width:auto;min-width:0;margin:0" aria-describedby="prod-aviso-stock-ayuda"/> Avisar poco stock</label><span id="prod-aviso-stock-ayuda" class="small" style="margin-left:19px;font-size:11px;line-height:1.3">Aviso si la existencia es menor al mínimo.</span></div><div class="stock-min-par"><label for="prod-min-stock" id="prod-min-stock-label" style="color:inherit;margin:0">Stock mínimo (pzas.)</label><input type="number" id="prod-min-stock" min="0" step="1" value="5" style="width:85px" title="Avisar cuando la existencia sea inferior al mínimo"/></div></div></div><div class="catalogo-registro-acciones"><button class="btn btn-rojo" id="btn-add-prod">Agregar</button><button type="button" id="btn-nuevo-registro" class="btn btn-outline" title="Limpiar formulario e iniciar un producto nuevo">Nuevo registro</button></div><div class="catalogo-botones-zona"><div class="linea-botones"><div id="clasif-admin-wrap" style="display:none">
 <button type="button" class="btn btn-outline btn-small" id="clasif-admin-toggle" aria-haspopup="dialog" aria-expanded="false">✏️ Grupos y marcas</button>
 </div>
-<button type="button" class="btn btn-outline btn-small" id="btn-recibo-mercancia" aria-haspopup="dialog">📦 Recibo de mercancía</button></div></div>
+<button type="button" class="btn btn-outline btn-small" id="btn-recibo-mercancia" aria-haspopup="dialog">📦 Recibo de mercancía</button><button type="button" class="btn btn-outline btn-small" id="btn-lista-faltantes" aria-haspopup="dialog">📋 Lista de faltantes</button></div></div>
 <div class="catalogo-busqueda"><input id="buscar-catalogo" type="search" placeholder="🔎 Buscar artículo por nombre o código" aria-label="Buscar entre artículos registrados" autocomplete="off"/><span id="catalogo-resultado" class="catalogo-resultado" aria-live="polite"></span></div>
 <div class="right-controls" style="margin-bottom:8px">
 <button class="btn btn-amarillo btn-small" id="btn-low-stock" title="Ver artículos con aviso activo y existencia inferior a su mínimo">⚠ Poco stock</button>
