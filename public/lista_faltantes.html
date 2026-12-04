@@ -49,20 +49,32 @@ function textList(){return 'MI TIENDA POS — '+$('activeName').textContent+'\n'
 // PDF autónomo, sin dependencias externas ni escrituras al catálogo.
 function checklistPDF(entries,date,title){
  const objects=[null];const add=s=>(objects.push(s),objects.length-1);const put=(id,s)=>objects[id]=s;
- const latin=s=>Array.from(String(s??'').normalize('NFC'),c=>{const n=c.codePointAt(0);return n>=32&&n<=255?c:c==='–'||c==='—'?'-':c==='’'?"'":'?';}).join('');
+ const latin=s=>Array.from(String(s??'').normalize('NFC'),c=>{const n=c.codePointAt(0);return n>=32&&n<=255?c:c==='–'||c==='—'?'-':c==='’'?'\'':'?';}).join('');
  const literal=s=>'('+latin(s).replace(/[\\()]/g,'\\$&')+')';
  const stream=s=>'<< /Length '+s.length+' >>\nstream\n'+s+'\nendstream';
  const root=add(''),pages=add(''),font=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'),bold=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
- const appearance=s=>add('<< /Type /XObject /Subtype /Form /BBox [0 0 16 16] /Resources << >> /Length '+s.length+' >>\nstream\n'+s+'\nendstream');
- const off=appearance('1 g 0 0 16 16 re f 0 G 1 w 0.7 0.7 14.6 14.6 re S');
- const on=appearance('1 g 0 0 16 16 re f 0 G 1 w 0.7 0.7 14.6 14.6 re S 1.8 w 3 8 m 6.5 4.5 l 13 12 l S');
+ const appearance=s=>add('<< /Type /XObject /Subtype /Form /BBox [0 0 18 18] /Resources << >> /Length '+s.length+' >>\nstream\n'+s+'\nendstream');
+ const off=appearance('1 g 0 0 18 18 re f 0 G 1 w 0.8 0.8 16.4 16.4 re S');
+ const on=appearance('1 g 0 0 18 18 re f 0 G 1 w 0.8 0.8 16.4 16.4 re S 2 w 3.2 9.2 m 7.4 4.8 l 14.2 13.2 l S');
  const pageIds=[],fields=[];let commands=[],annots=[],page=0,y=0;
+ const left=26,right=569,checkSize=18,colGap=8;
+ const qtyStrings=entries.map(({p,qty})=>qty?qty+' '+unit(p):'________');
+ const longestQty=Math.max('Cantidad'.length,...qtyStrings.map(s=>latin(s).length));
+ const qtyWidth=Math.max(58,Math.min(90,Math.round(longestQty*5.1+16)));
+ const checkX=right-checkSize;
+ const qtyX=checkX-colGap-qtyWidth;
+ const qtyCenter=qtyX+qtyWidth/2;
+ const checkCenter=checkX+checkSize/2;
+ const productRight=qtyX-12;
+ const titleChars=Math.max(24,Math.floor((productRight-left)/6.2));
+ const detailChars=Math.max(32,Math.floor((productRight-left)/5.7));
  const txt=(x,y,s,size=10,f='F1')=>commands.push('BT /'+f+' '+size+' Tf 1 0 0 1 '+x+' '+y+' Tm '+literal(s)+' Tj ET');
+ const ctxt=(cx,y,s,size=10,f='F1')=>{const text=latin(s);const w=Math.min(220,text.length*size*0.52);txt(Math.max(left,cx-w/2),y,text,size,f);};
  const line=(x,y,x2)=>commands.push('0.7 G 0.5 w '+x+' '+y+' m '+x2+' '+y+' l S 0 G');
  const wrap=(s,max)=>{const out=[];let t='';for(const word of latin(s).split(/\s+/)){let w=word;while(w.length>max){if(t){out.push(t);t='';}out.push(w.slice(0,max));w=w.slice(max);}if(t&&t.length+1+w.length>max){out.push(t);t='';}t+=(t?' ':'')+w;}if(t)out.push(t);return out.length?out:[''];};
- function start(){page=add('');pageIds.push(page);commands=[];annots=[];txt(38,802,'MI TIENDA POS',12,'F2');txt(38,778,latin(title).slice(0,80),latin(title).length>45?11:17,'F2');txt(38,758,date+'   |   '+entries.length+' productos',10);txt(38,739,'Marca cada casilla cuando hayas comprado el producto.',10);line(38,725,557);txt(38,710,'Producto',10,'F2');txt(393,710,'Cantidad',10,'F2');txt(502,710,'Comprado',9,'F2');line(38,701,557);y=687;}
- function finish(){txt(38,30,'Mi Tienda POS - Lista de compras',9);txt(505,30,'Pág. '+pageIds.length,9);const content=add(stream(commands.join('\n')));put(page,'<< /Type /Page /Parent '+pages+' 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 '+font+' 0 R /F2 '+bold+' 0 R >> >> /Contents '+content+' 0 R /Annots ['+annots.map(i=>i+' 0 R').join(' ')+'] >>');}
- start();entries.forEach(({p,qty},i)=>{const title=wrap(p.nombre,48),detail=wrap([p.marca,code(p)].filter(Boolean).join(' | '),62),height=title.length*13+detail.length*11+13;if(y-height<55){finish();start();}title.forEach((t,j)=>txt(38,y-j*13,t,11,'F2'));detail.forEach((t,j)=>txt(38,y-title.length*13-j*11,t,9));txt(393,y,qty?qty+' '+unit(p):'________',11);const cy=y-7;const field=add('<< /Type /Annot /Subtype /Widget /FT /Btn /T '+literal('comprado_'+(i+1))+' /TU '+literal('Comprado: '+p.nombre)+' /Rect [525 '+cy+' 541 '+(cy+16)+'] /P '+page+' 0 R /F 4 /V /Off /AS /Off /AP << /N << /Off '+off+' 0 R /Yes '+on+' 0 R >> >> >>');annots.push(field);fields.push(field);line(38,y-height+12,557);y-=height;});finish();
+ function start(){page=add('');pageIds.push(page);commands=[];annots=[];txt(left,802,'MI TIENDA POS',12,'F2');txt(left,778,latin(title).slice(0,80),latin(title).length>45?11:17,'F2');txt(left,758,date+'   |   '+entries.length+' productos',10);txt(left,739,'Marca cada casilla cuando hayas comprado el producto.',10);line(left,725,right);txt(left,710,'Producto',10,'F2');ctxt(qtyCenter,710,'Cantidad',10,'F2');ctxt(checkCenter,710,'Comprado',9,'F2');line(left,701,right);y=687;}
+ function finish(){txt(left,30,'Mi Tienda POS - Lista de compras',9);txt(right-42,30,'Pág. '+pageIds.length,9);const content=add(stream(commands.join('\n')));put(page,'<< /Type /Page /Parent '+pages+' 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 '+font+' 0 R /F2 '+bold+' 0 R >> >> /Contents '+content+' 0 R /Annots ['+annots.map(i=>i+' 0 R').join(' ')+'] >>');}
+ start();entries.forEach(({p,qty},i)=>{const title=wrap(p.nombre,titleChars),detail=wrap([p.marca,code(p)].filter(Boolean).join(' | '),detailChars),height=title.length*13+detail.length*11+13;if(y-height<55){finish();start();}title.forEach((t,j)=>txt(left,y-j*13,t,11,'F2'));detail.forEach((t,j)=>txt(left,y-title.length*13-j*11,t,9));ctxt(qtyCenter,y,qty?qty+' '+unit(p):'________',11);const cy=y-8;const field=add('<< /Type /Annot /Subtype /Widget /FT /Btn /T '+literal('comprado_'+(i+1))+' /TU '+literal('Comprado: '+p.nombre)+' /Rect ['+checkX+' '+cy+' '+(checkX+checkSize)+' '+(cy+checkSize)+'] /P '+page+' 0 R /F 4 /V /Off /AS /Off /AP << /N << /Off '+off+' 0 R /Yes '+on+' 0 R >> >> >>');annots.push(field);fields.push(field);line(left,y-height+12,right);y-=height;});finish();
  put(pages,'<< /Type /Pages /Count '+pageIds.length+' /Kids ['+pageIds.map(i=>i+' 0 R').join(' ')+'] >>');put(root,'<< /Type /Catalog /Pages '+pages+' 0 R /AcroForm << /Fields ['+fields.map(i=>i+' 0 R').join(' ')+'] /NeedAppearances false >> >>');
  let pdf='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n',offsets=[0];for(let i=1;i<objects.length;i++){offsets.push(pdf.length);pdf+=i+' 0 obj\n'+objects[i]+'\nendobj\n';}const xref=pdf.length;pdf+='xref\n0 '+objects.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+objects.length+' /Root '+root+' 0 R >>\nstartxref\n'+xref+'\n%%EOF\n';return Uint8Array.from(pdf,c=>c.charCodeAt(0));
 }
