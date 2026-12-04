@@ -1052,7 +1052,23 @@ body.neon #faltantesDialog{--rm-bg:#0b1624;--rm-ink:#e8f4ff;--rm-edge:#257d95;--
 #faltantesDialog .recibo-bar button{background:var(--rm-bg)!important;color:var(--rm-ink)!important;border:1px solid var(--rm-edge)!important;box-shadow:none!important}
 #faltantesDialog iframe{display:block;width:100%;flex:1;min-height:0;border:0;background:var(--rm-bg)}
 @media(max-width:600px){#faltantesDialog{width:96vw;height:94vh;height:94dvh}#faltantesDialog .recibo-bar{padding:6px 9px}}
-</style><script id="mitienda-faltantes-acceso">document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('btn-lista-faltantes');if(!b)return;const d=document.createElement('dialog');d.id='faltantesDialog';d.setAttribute('aria-label','Lista de faltantes');d.innerHTML='<div class="recibo-bar"><strong>Lista de faltantes</strong><button type="button" class="btn btn-outline">✕ Cerrar</button></div><iframe title="Lista de faltantes"></iframe>';document.body.append(d);const frame=d.querySelector('iframe');const close=()=>{try{if(frame.contentWindow?.faltantesPuedeCerrar&&!frame.contentWindow.faltantesPuedeCerrar())return;}catch(e){if(!confirm('¿Cerrar lista?'))return;}d.close();};b.addEventListener('click',()=>{if(d.open)return;frame.src='lista_faltantes.html';d.showModal();});d.querySelector('button').onclick=close;d.addEventListener('cancel',e=>{e.preventDefault();close();});d.addEventListener('close',()=>{frame.removeAttribute('src');b.focus();});});</script></head>
+</style><script id="mitienda-faltantes-acceso">document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('btn-lista-faltantes');if(!b)return;const d=document.createElement('dialog');d.id='faltantesDialog';d.setAttribute('aria-label','Lista de faltantes');d.innerHTML='<div class="recibo-bar"><strong>Lista de faltantes</strong><button type="button" class="btn btn-outline">✕ Cerrar</button></div><iframe title="Lista de faltantes"></iframe>';document.body.append(d);const frame=d.querySelector('iframe');const close=()=>{try{if(frame.contentWindow?.faltantesPuedeCerrar&&!frame.contentWindow.faltantesPuedeCerrar())return;}catch(e){if(!confirm('¿Cerrar lista?'))return;}d.close();};b.addEventListener('click',()=>{if(d.open)return;frame.src='lista_faltantes.html';d.showModal();});d.querySelector('button').onclick=close;d.addEventListener('cancel',e=>{e.preventDefault();close();});d.addEventListener('close',()=>{frame.removeAttribute('src');b.focus();});});</script><style id="mitienda-controles-cobro-tablet-v92">
+@media screen and (pointer:coarse), screen and (any-pointer:coarse) {
+ #panel-venta .acciones-cobro-tablet {display:flex!important; flex-wrap:wrap!important; justify-content:flex-end; align-items:center!important; gap:8px!important; width:100%; min-width:0; overflow:visible;}
+ body #panel-venta .acciones-cobro-tablet > :is(button,select) {box-sizing:border-box; flex:0 0 auto!important; width:auto!important; max-width:100%!important; min-height:40px; padding:8px 12px; font:600 14px/1.3 Arial,Roboto,sans-serif!important; white-space:nowrap; opacity:1!important; visibility:visible!important; -webkit-text-fill-color:currentColor!important; text-shadow:none!important; animation:none!important; transition:none!important; filter:none!important; box-shadow:none!important; background-image:none!important; contain:none; content-visibility:visible;}
+ body #panel-venta #btnCancelar, body #panel-venta #modoImpresionVenta {background:#fff!important;color:#27311b!important;border:1px solid #82935d!important;}
+ body #panel-venta #btnFinalizar {background:#d9ef80!important;color:#27311b!important;border:1px solid #82935d!important;}
+ body.pink #panel-venta :is(#btnCancelar,#modoImpresionVenta) {background:#fff7fb!important;color:#78254e!important;border-color:#ad79b0!important;}
+ body.pink #panel-venta #btnFinalizar {background:#f6b8d4!important;color:#622341!important;border-color:#ad79b0!important;}
+ body:is(.dark,.neon) #panel-venta :is(#btnCancelar,#modoImpresionVenta) {background:#172330!important;color:#f1f5f9!important;border-color:#8296aa!important;color-scheme:dark;}
+ body.dark #panel-venta #btnFinalizar {background:#f5e131!important;color:#111!important;}
+ body.neon #panel-venta #btnFinalizar {background:#34e879!important;color:#06110a!important;}
+ body #panel-venta .acciones-cobro-tablet > :disabled {border-style:dashed!important; cursor:default;}
+ #panel-venta .acciones-cobro-tablet {outline:1px solid transparent;outline-offset:2px;}
+ #panel-venta.repintar-venta .acciones-cobro-tablet {outline-color:rgba(127,127,127,.04);}
+}
+</style>
+</head>
 <body>
 <!-- ===== DEMO: prueba individual 30 días (por dispositivo/navegador) ===== -->
 <style id="demo-trial-style">
@@ -1310,7 +1326,7 @@ body.neon #faltantesDialog{--rm-bg:#0b1624;--rm-ink:#e8f4ff;--rm-edge:#257d95;--
 </div>
 </div>
 </div>
-<div style="display:flex;gap:12px;align-items:center;margin-top:8px;flex-wrap:wrap">
+<div class="acciones-cobro-tablet" style="display:flex;gap:12px;align-items:center;margin-top:8px;flex-wrap:wrap">
 <button class="btn btn-outline" id="btnCancelar">Cancelar</button>
 <select id="modoImpresionVenta" aria-label="Impresión al finalizar venta" style="width:auto;max-width:100%;flex:0 1 auto"><option value="no">Sin impresión</option><option value="si">Con impresión</option></select>
 <button class="btn btn-amarillo" id="btnFinalizar">Finalizar venta</button>
