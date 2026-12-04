@@ -1293,7 +1293,7 @@ body.pink #cashInicioInput {background:#fff!important;color:#622341!important}
         const missing=required.filter(col=>idx[col]===undefined);
         if(missing.length){errors.push(file.name+": faltan "+missing.join(", "));continue;}
         const fileId="cierre:"+key+":";
-        const parsed=rows.filter(r=>r.some(c=>String(c||"").trim())).map(r=>({
+        const parsed=rows.filter(r=>r.some(c=>String(c||"").trim()) && !(idx["Movimiento"]!==undefined && ["gasto_caja","cierre_operativo"].includes(r[idx["Movimiento"]]))).map(r=>({
           ventaId:(idx["Origen equipo"]!==undefined&&r[idx["Origen equipo"]]?r[idx["Origen equipo"]]+":":fileId)+String(r[idx["Venta ID"]]??""),
           movimiento:idx["Movimiento"]===undefined?'':String(r[idx["Movimiento"]]||''),
           fechaRaw:r[idx["Fecha"]],

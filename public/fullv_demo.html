@@ -1572,6 +1572,7 @@ body.neon #faltantesDialog{--rm-bg:#0b1624;--rm-ink:#e8f4ff;--rm-edge:#257d95;--
 <script src="js/bitacora.js"></script><script>MiTiendaBitacora.install();</script>
 <script src="js/pos_integridad.js"></script>
 <script src="js/gastos_caja.js"></script>
+<script src="js/cierre_mensual.js"></script>
 <script>
 /* CONFIG y KEYS */
 const ADMIN_PASSWORD_DEFAULT = 'admin'; // solo instalaciones nuevas; se respetan las claves locales existentes
@@ -1744,7 +1745,7 @@ function cambiarVentaEspera(i){
 
 let historial = [];
 let isAdmin = false;
-function gastosAdminVisibilidad(){const m=document.getElementById("btnExportCSV");if(m)m.hidden=!isAdmin;}
+function gastosAdminVisibilidad(){const m=document.getElementById("btnExportCSV");if(m)m.hidden=false;}
 let currentTotal = 0;
 
 
@@ -4551,125 +4552,44 @@ function crearArchivoCierre(ventas, yaExpandidas=false){
   });
   return '\uFEFF' + rows.map(r => r.map(c => '"' + String(c ?? '').replace(/"/g,'""') + '"').join(',')).join('\r\n');
 }
-function seleccionarCSVDeCierre(nombreEsperado){
-  // En Android, abrir el selector automáticamente después de alert/confirm
-  // puede fallar por falta de activación del usuario. Usamos un control visible.
-  return new Promise(resolve => {
-    const overlay = document.createElement('div');
-    overlay.className = 'modal';
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:10020;background:rgba(0,0,0,.7);display:flex;justify-content:center;align-items:center;padding:16px;box-sizing:border-box';
-    const panel = document.createElement('div');
-    panel.className = 'modal-box';
-    panel.style.cssText = 'max-width:470px;width:100%;box-sizing:border-box;color:#1f2937;background:#fff;padding:22px;border-radius:14px';
-    const titulo = document.createElement('h3');
-    titulo.textContent = 'Verificar respaldo del cierre';
-    titulo.style.marginTop = '0';
-    const instrucciones = document.createElement('p');
-    instrucciones.textContent = 'Abre Descargas y selecciona el archivo ' + nombreEsperado + '. Compararemos su contenido antes de borrar las ventas.';
-    instrucciones.style.cssText = 'font-size:14px;line-height:1.5;overflow-wrap:anywhere';
-    const selector = document.createElement('input');
-    selector.type = 'file';
-    selector.accept = '.csv,text/csv';
-    selector.setAttribute('aria-label', 'Seleccionar CSV descargado');
-    selector.style.cssText = 'display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:15px;margin:16px 0';
-    const cancelar = document.createElement('button');
-    cancelar.className = 'btn btn-outline';
-    cancelar.textContent = 'Cancelar cierre (conservar ventas)';
-    cancelar.style.cssText = 'width:100%;min-height:44px';
-    let terminado = false;
-    const finalizar = archivo => {
-      if(terminado) return;
-      terminado = true;
-      overlay.remove();
-      resolve(archivo);
-    };
-    selector.addEventListener('change', () => finalizar(selector.files && selector.files[0] || null), {once:true});
-    cancelar.addEventListener('click', () => finalizar(null), {once:true});
-    panel.append(titulo,instrucciones,selector,cancelar);
-    overlay.append(panel);
-    document.body.append(overlay);
-  });
-}
 async function exportHistorialCSV(){
-  if(!isAdmin)return;
-  if(cierreVentasActivo) return;
+  if(cierreVentasActivo)return;
   if(!confirmarVentasAbiertasParaCierre())return;
-  if(localStorage.getItem('sistemacobro_venta_pendiente_v1')){alert('Recarga para recuperar la venta pendiente.');return;}
-  const actual=cashDateKey().slice(0,7);
-  let gastosMeses;try{gastosMeses=(await MiTiendaGastos.all()).filter(x=>!x.archivadoMes).map(x=>x.dia.slice(0,7));}catch(e){alert('No se pudieron consultar los gastos: '+e.message);return;}
-  const meses=[...new Set([...historial.map(MiTiendaIntegridad.period),...gastosMeses].filter(m=>m&&m<actual))].sort();
-  if(!meses.length){alert('No hay meses terminados para respaldar. El mes en curso permanece en el historial.');return;}
-  const mes=prompt('Mes a respaldar (AAAA-MM). Disponibles: '+meses.join(', '),meses[0]);
-  if(mes===null)return;
-  if(!meses.includes(mes)){alert('Elige un mes terminado de la lista.');return;}
-  const ventasMes=historial.filter(v=>MiTiendaIntegridad.period(v)===mes);
-  const cantidadVentas=ventasMes.filter(v=>v.metodoPago!=='Consumo interno').length;
-  if(!ventasMes.length){cierreVentasActivo=true;try{const respaldo=await MiTiendaGastos.respaldoMes(mes,seleccionarCSVDeCierre);await MiTiendaGastos.archivarMes(mes,respaldo);alert('Gastos de '+mes+' respaldados y archivados. No hay ventas activas de ese mes.');}catch(e){alert('No se completó el respaldo de gastos: '+e.message);}finally{cierreVentasActivo=false;}return;}
-  if(!confirm('Respaldar '+mes+' ('+ventasMes.length+' registros). Solo se retirarán los registros de ese mes después de verificar el CSV. ¿Continuar?'))return;
-  cierreVentasActivo = true;
-  const btn = document.getElementById('btnExportCSV');
-  if(btn) btn.disabled=true;
+  const btn=document.getElementById('btnExportCSV');
+  cierreVentasActivo=true;if(btn)btn.disabled=true;
+  let retirado=false;
   try{
-    // Una copia inmutable para comparar el historial justo antes de borrarlo.
-    const historialOriginal = JSON.stringify(historial);
-    const csv = crearArchivoCierre(ventasMes);
-    const ts = new Date();
-    const stamp = ts.getFullYear()+'-'+String(ts.getMonth()+1).padStart(2,'0')+'-'+String(ts.getDate()).padStart(2,'0')+'_'+String(ts.getHours()).padStart(2,'0')+'-'+String(ts.getMinutes()).padStart(2,'0')+'-'+String(ts.getSeconds()).padStart(2,'0');
-    const fname = 'Ventas_'+mes+'_'+stamp+'.csv';
-    let respaldado = false;
-    if('showSaveFilePicker' in window){
-      try{
-        const handle = await window.showSaveFilePicker({ suggestedName: fname, types:[{ description:'CSV de ventas', accept:{'text/csv':['.csv']} }] });
-        const w = await handle.createWritable();
-        await w.write(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-        await w.close();
-        // Verificar los bytes escritos antes de habilitar el borrado.
-        const guardado = await (await handle.getFile()).text();
-        respaldado = guardado.replace(/^\uFEFF/, '') === csv.replace(/^\uFEFF/, '');
-        if(!respaldado) throw new Error('El archivo guardado no coincide con el respaldo.');
-      }catch(e){
-        if(e && e.name === 'AbortError'){ alert('Operación cancelada. No se borró ninguna venta.'); return; }
-        throw e;
-      }
-    }else{
-      const blob = new Blob([csv],{type:'text/csv;charset=utf-8'});
-      const url = URL.createObjectURL(blob);
-      const a=document.createElement('a'); a.href=url; a.download=fname;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(()=>URL.revokeObjectURL(url),60000);
-      alert('Se solicitó la descarga de '+fname+'.\n\nAntes de borrar las ventas, verifica que realmente se haya guardado. En el siguiente paso selecciona ese mismo CSV para comprobarlo.');
-      const archivo = await seleccionarCSVDeCierre(fname);
-      if(!archivo){ alert('No se eligió un archivo. Las ventas se conservan.'); return; }
-      respaldado = (await archivo.text()).replace(/^\uFEFF/, '') === csv.replace(/^\uFEFF/, '');
-      if(!respaldado) throw new Error('El CSV elegido no coincide con las ventas actuales; no se borró nada.');
-    }
-    if(!respaldado) throw new Error('No se pudo confirmar el respaldo.');
-    if(JSON.stringify(historial) !== historialOriginal || localStorage.getItem(KEY_HISTORY) !== historialOriginal){
-      alert('El historial cambió durante el cierre. No se borró ninguna venta; vuelve a intentarlo.'); return;
-    }
-    if(!isAdmin)return;
-    if(!confirm('RESPALDO VERIFICADO\n\n'+cantidadVentas+' ventas respaldadas correctamente.\n\n¿Confirmas que deseas borrar estas ventas del historial activo?\n\nPodrás consultarlas después importando el CSV en Reporte.')) return;
-    // Nunca eliminar el carrito ni el catálogo de productos.
-    const restantes=historial.filter(v=>MiTiendaIntegridad.period(v)!==mes);
-    if(localStorage.getItem('sistemacobro_venta_pendiente_v1')||localStorage.getItem(KEY_HISTORY)!==historialOriginal)throw Error('El historial cambió antes de retirar el mes.');
-    const respaldoGastos=await MiTiendaGastos.respaldoMes(mes,seleccionarCSVDeCierre);
-    if(localStorage.getItem(KEY_HISTORY)!==historialOriginal||localStorage.getItem('sistemacobro_venta_pendiente_v1'))throw Error('El historial cambió durante el respaldo de gastos.');
-    await MiTiendaGastos.archivarMes(mes,respaldoGastos);
-    if(localStorage.getItem(KEY_HISTORY)!==historialOriginal||localStorage.getItem('sistemacobro_venta_pendiente_v1'))throw Error('Las ventas cambiaron. Los gastos respaldados quedaron archivados; vuelve a intentar el cierre de ventas.');
-    MiTiendaIntegridad.guardarResumenMes(ventasMes,posVentaPagosNetos,mes);
-    localStorage.setItem(KEY_HISTORY,JSON.stringify(restantes));
-    historial=restantes;
-    renderHistorial();
-    actualizarResumenHistorial();
-    updateCashUI();
-    alert('Mes respaldado. Los demás periodos permanecen en el historial. Conserva tu archivo '+fname+' en un lugar seguro.');
-  }catch(err){
-    console.error('Error al guardar y borrar acumulado:',err);
-    alert('No se completó la operación: '+(err && err.message ? err.message : String(err))+ '\n\nNo se borraron las ventas.');
-  }finally{
-    cierreVentasActivo=false;
-    if(btn) btn.disabled=false;
-  }
+    const pendiente=()=>localStorage.getItem('sistemacobro_venta_pendiente_v1');
+    const raw=localStorage.getItem(KEY_HISTORY);
+    const original=JSON.stringify(historial);
+    const estable=()=>!pendiente()&&JSON.stringify(historial)===original&&localStorage.getItem(KEY_HISTORY)===raw;
+    if(!estable()||JSON.stringify(JSON.parse(raw||'[]'))!==original)throw Error('Hay una venta pendiente o el historial cambió. Recarga antes de cerrar.');
+    const plan=MiTiendaCierreMensual.preparar(historial,await MiTiendaGastos.all(),cashDateKey().slice(0,7));
+    if(!plan){alert('No hay meses terminados pendientes de cierre. El mes actual no se puede cerrar.');return;}
+    const [year,month]=plan.mes.split('-').map(Number);
+    const fin=new Date(year,month,0).getDate();
+    const nombre='Ventas_'+plan.mes+'.csv';
+    if(!confirm('Cierre mensual completo: '+plan.mes+'\nDel 1 al '+fin+' de ese mes.\n'+plan.ventas.length+' registros de ventas, '+plan.todosGastos.length+' gastos y '+plan.cierres.length+' cierres operativos.\n\nSe guardará un solo archivo: '+nombre+'.\nEl mes actual y los demás meses no se modificarán. ¿Continuar?'))return;
+    const contenido=MiTiendaCierreMensual.csv(plan,crearArchivoCierre);
+    if(!await MiTiendaCierreMensual.verificar(nombre,contenido))return;
+    if(!estable())throw Error('El historial cambió durante el respaldo. Recarga y vuelve a intentar.');
+    const ahoraGastos=(await MiTiendaGastos.all()).filter(g=>String(g.dia).startsWith(plan.mes+'-'));
+    if(JSON.stringify(ahoraGastos)!==JSON.stringify(plan.todosGastos))throw Error('Los gastos del mes cambiaron durante el respaldo.');
+    const ahoraCierres=(JSON.parse(localStorage.getItem('sistemacobro_turnos_v2')||'{}').records||[]).filter(c=>String(c.fecha).startsWith(plan.mes+'-'));
+    if(JSON.stringify(ahoraCierres)!==JSON.stringify(plan.cierres))throw Error('Los cierres operativos del mes cambiaron durante el respaldo.');
+    if(!estable())throw Error('El historial cambió antes de cerrar.');
+    await MiTiendaGastos.archivarMes(plan.mes,plan.pendientes);
+    if(!estable())throw Error('El historial cambió. Las ventas se conservan; los gastos verificados pueden haber quedado archivados.');
+    if(plan.ventas.length)MiTiendaIntegridad.guardarResumenMes(plan.ventas,posVentaPagosNetos,plan.mes);
+    localStorage.setItem(KEY_HISTORY,JSON.stringify(plan.restantes));
+    historial=plan.restantes;retirado=true;
+    invalidarCacheBusquedaRapida();
+    consultaHistorialRestaurar();
+    document.getElementById('buscarTicketCentral').value='';
+    renderHistorial();actualizarResumenHistorial();
+    alert('Cierre de '+plan.mes+' completado.\nArchivo verificado: '+nombre+'\nSe retiraron '+plan.ventas.length+' registros de ese mes. El mes actual permanece intacto.');
+  }catch(e){console.error(e);alert((retirado?'El mes se guardó y retiró, pero hubo un error al actualizar la pantalla. Recarga.':'No se completó el cierre de ventas. Los registros no se retiraron.')+'\n'+e.message);}
+  finally{cierreVentasActivo=false;if(btn)btn.disabled=false;}
 }
 document.getElementById('btnExportCSV')?.addEventListener('click', exportHistorialCSV);
 // Exportación de solo lectura: el calendario determina el periodo consultado.
