@@ -1050,31 +1050,31 @@ body.neon #faltantesDialog{--rm-bg:#0b1624;--rm-ink:#e8f4ff;--rm-edge:#257d95;--
 #faltantesDialog .recibo-bar button{background:var(--rm-bg)!important;color:var(--rm-ink)!important;border:1px solid var(--rm-edge)!important;box-shadow:none!important}
 #faltantesDialog iframe{display:block;width:100%;flex:1;min-height:0;border:0;background:var(--rm-bg)}
 @media(max-width:600px){#faltantesDialog{width:96vw;height:94vh;height:94dvh}#faltantesDialog .recibo-bar{padding:6px 9px}}
-</style><script id="mitienda-faltantes-acceso">document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('btn-lista-faltantes');if(!b)return;const d=document.createElement('dialog');d.id='faltantesDialog';d.setAttribute('aria-label','Lista de faltantes');d.innerHTML='<div class="recibo-bar"><strong>Lista de faltantes</strong><button type="button" class="btn btn-outline">✕ Cerrar</button></div><iframe title="Lista de faltantes"></iframe>';document.body.append(d);const frame=d.querySelector('iframe');const close=()=>{try{if(frame.contentWindow?.faltantesPuedeCerrar&&!frame.contentWindow.faltantesPuedeCerrar())return;}catch(e){if(!confirm('¿Cerrar lista?'))return;}d.close();};b.addEventListener('click',()=>{if(d.open)return;frame.src='lista_faltantes.html';d.showModal();});d.querySelector('button').onclick=close;d.addEventListener('cancel',e=>{e.preventDefault();close();});d.addEventListener('close',()=>{frame.removeAttribute('src');b.focus();});});</script><style id="mitienda-controles-cobro-tablet-v93">
+</style><script id="mitienda-faltantes-acceso">document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('btn-lista-faltantes');if(!b)return;const d=document.createElement('dialog');d.id='faltantesDialog';d.setAttribute('aria-label','Lista de faltantes');d.innerHTML='<div class="recibo-bar"><strong>Lista de faltantes</strong><button type="button" class="btn btn-outline">✕ Cerrar</button></div><iframe title="Lista de faltantes"></iframe>';document.body.append(d);const frame=d.querySelector('iframe');const close=()=>{try{if(frame.contentWindow?.faltantesPuedeCerrar&&!frame.contentWindow.faltantesPuedeCerrar())return;}catch(e){if(!confirm('¿Cerrar lista?'))return;}d.close();};b.addEventListener('click',()=>{if(d.open)return;frame.src='lista_faltantes.html';d.showModal();});d.querySelector('button').onclick=close;d.addEventListener('cancel',e=>{e.preventDefault();close();});d.addEventListener('close',()=>{frame.removeAttribute('src');b.focus();});});</script><script>if(/Android/i.test(navigator.userAgent)||navigator.userAgentData?.platform==="Android")document.documentElement.classList.add("mitienda-android");</script><style id="mitienda-controles-cobro-tablet-v94">
 @media screen and (max-width:1600px), screen and (pointer:coarse), screen and (any-pointer:coarse) {
- #panel-venta .venta-footer {display:block!important; width:100%; min-width:0;}
- #panel-venta .venta-cobro {display:block!important; width:100%; min-width:0; max-width:100%;}
- #panel-venta .total-wrap {display:flex!important; flex-wrap:wrap!important; align-items:flex-end!important; justify-content:flex-start!important;}
- #panel-venta .pay-change-row {display:flex!important; flex-wrap:wrap!important; flex:1 1 260px!important; min-width:0!important; margin-left:0!important;}
- #panel-venta .pay-field {flex:1 1 115px; min-width:0!important;}
- #panel-venta .acciones-cobro-tablet {display:grid!important; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px!important; width:100%; min-width:0; margin-top:10px!important; overflow:visible!important; align-items:stretch!important;}
- body #panel-venta .acciones-cobro-tablet > button, body #panel-venta .acciones-cobro-tablet > select {display:block!important; box-sizing:border-box!important; width:100%!important; min-width:0!important; max-width:100%!important; height:auto!important; min-height:46px!important; padding:8px 4px!important; font:600 14px/1.3 Arial,sans-serif!important; text-align:center; white-space:normal!important; opacity:1!important; visibility:visible!important; -webkit-text-fill-color:currentColor!important; text-shadow:none!important; animation:none!important; transition:none!important; filter:none!important; box-shadow:none!important; background-image:none!important; contain:none!important; content-visibility:visible!important; transform:none!important; position:relative;}
- body #panel-venta #btnCancelar, body #panel-venta #modoImpresionVenta {background:#fff!important;color:#27311b!important;border:1px solid #82935d!important;}
- body #panel-venta #btnFinalizar {background:#d9ef80!important;color:#27311b!important;border:1px solid #82935d!important;}
- body.pink #panel-venta #btnCancelar, body.pink #panel-venta #modoImpresionVenta {background:#fff7fb!important;color:#78254e!important;border-color:#ad79b0!important;}
- body.pink #panel-venta #btnFinalizar {background:#f6b8d4!important;color:#622341!important;border-color:#ad79b0!important;}
- body.dark #panel-venta #btnCancelar, body.dark #panel-venta #modoImpresionVenta, body.neon #panel-venta #btnCancelar, body.neon #panel-venta #modoImpresionVenta {background:#172330!important;color:#f1f5f9!important;border-color:#8296aa!important;color-scheme:dark;}
- body.dark #panel-venta #btnFinalizar {background:#f5e131!important;color:#111!important;}
- body.neon #panel-venta #btnFinalizar {background:#34e879!important;color:#06110a!important;}
- #panel-venta .acciones-cobro-tablet > :disabled {border-style:dashed!important;cursor:default;}
- #panel-venta .acciones-cobro-tablet > :focus-visible {outline:2px solid currentColor!important;outline-offset:1px;}
- #panel-venta .venta-cobro, #panel-venta .venta-footer, #panel-venta .venta-operacion-orden, #panel-venta, #products-list > .product-item:not([hidden]), #right-products .product-item {content-visibility:visible!important;contain:none!important;}
- #panel-venta input, #panel-venta select, #panel-venta button {animation:none!important;transition:none!important;}
- #panel-venta.repintar-venta .acciones-cobro-tablet {outline:1px solid rgba(127,127,127,.06);outline-offset:1px;}
+ html.mitienda-android #panel-venta .venta-footer {display:block!important; width:100%; min-width:0;}
+ html.mitienda-android #panel-venta .venta-cobro {display:block!important; width:100%; min-width:0; max-width:100%;}
+ html.mitienda-android #panel-venta .total-wrap {display:flex!important; flex-wrap:wrap!important; align-items:flex-end!important; justify-content:flex-start!important;}
+ html.mitienda-android #panel-venta .pay-change-row {display:flex!important; flex-wrap:wrap!important; flex:1 1 260px!important; min-width:0!important; margin-left:0!important;}
+ html.mitienda-android #panel-venta .pay-field {flex:1 1 115px; min-width:0!important;}
+ html.mitienda-android #panel-venta .acciones-cobro-tablet {display:grid!important; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px!important; width:100%; min-width:0; margin-top:10px!important; overflow:visible!important; align-items:stretch!important;}
+ html.mitienda-android body #panel-venta .acciones-cobro-tablet > button, html.mitienda-android body #panel-venta .acciones-cobro-tablet > select {display:block!important; box-sizing:border-box!important; width:100%!important; min-width:0!important; max-width:100%!important; height:auto!important; min-height:46px!important; padding:8px 4px!important; font:600 14px/1.3 Arial,sans-serif!important; text-align:center; white-space:normal!important; opacity:1!important; visibility:visible!important; -webkit-text-fill-color:currentColor!important; text-shadow:none!important; animation:none!important; transition:none!important; filter:none!important; box-shadow:none!important; background-image:none!important; contain:none!important; content-visibility:visible!important; transform:none!important; position:relative;}
+ html.mitienda-android body #panel-venta #btnCancelar, html.mitienda-android body #panel-venta #modoImpresionVenta {background:#fff!important;color:#27311b!important;border:1px solid #82935d!important;}
+ html.mitienda-android body #panel-venta #btnFinalizar {background:#d9ef80!important;color:#27311b!important;border:1px solid #82935d!important;}
+ html.mitienda-android body.pink #panel-venta #btnCancelar, html.mitienda-android body.pink #panel-venta #modoImpresionVenta {background:#fff7fb!important;color:#78254e!important;border-color:#ad79b0!important;}
+ html.mitienda-android body.pink #panel-venta #btnFinalizar {background:#f6b8d4!important;color:#622341!important;border-color:#ad79b0!important;}
+ html.mitienda-android body.dark #panel-venta #btnCancelar, html.mitienda-android body.dark #panel-venta #modoImpresionVenta, html.mitienda-android body.neon #panel-venta #btnCancelar, html.mitienda-android body.neon #panel-venta #modoImpresionVenta {background:#172330!important;color:#f1f5f9!important;border-color:#8296aa!important;color-scheme:dark;}
+ html.mitienda-android body.dark #panel-venta #btnFinalizar {background:#f5e131!important;color:#111!important;}
+ html.mitienda-android body.neon #panel-venta #btnFinalizar {background:#34e879!important;color:#06110a!important;}
+ html.mitienda-android #panel-venta .acciones-cobro-tablet > :disabled {border-style:dashed!important;cursor:default;}
+ html.mitienda-android #panel-venta .acciones-cobro-tablet > :focus-visible {outline:2px solid currentColor!important;outline-offset:1px;}
+ html.mitienda-android #panel-venta .venta-cobro, html.mitienda-android #panel-venta .venta-footer, html.mitienda-android #panel-venta .venta-operacion-orden, html.mitienda-android #panel-venta, html.mitienda-android #products-list > .product-item:not([hidden]), html.mitienda-android #right-products .product-item {content-visibility:visible!important;contain:none!important;}
+ html.mitienda-android #panel-venta input, html.mitienda-android #panel-venta select, html.mitienda-android #panel-venta button {animation:none!important;transition:none!important;}
+ html.mitienda-android #panel-venta.repintar-venta .acciones-cobro-tablet {outline:1px solid rgba(127,127,127,.06);outline-offset:1px;}
 }
-@media screen and (max-width:400px) {#panel-venta .acciones-cobro-tablet {grid-template-columns:1fr 1fr;} #panel-venta #btnFinalizar {grid-column:1/-1;}}
+@media screen and (max-width:400px) {html.mitienda-android #panel-venta .acciones-cobro-tablet {grid-template-columns:1fr 1fr;} html.mitienda-android #panel-venta #btnFinalizar {grid-column:1/-1;}}
 </style>
-<script id="mitienda-tablet-repaint-v93">(function(){function redraw(){if(typeof solicitarRepintadoVenta==='function')solicitarRepintadoVenta();}function refreshPaint(){requestAnimationFrame(redraw);setTimeout(redraw,250);setTimeout(redraw,900);}window.addEventListener('load',refreshPaint);window.addEventListener('pageshow',refreshPaint);window.addEventListener('resize',redraw);document.addEventListener('visibilitychange',function(){if(!document.hidden)refreshPaint();});})();</script></head>
+<script id="mitienda-tablet-repaint-v93">(function(){function redraw(){if(!document.documentElement.classList.contains('mitienda-android'))return;if(typeof solicitarRepintadoVenta==='function')solicitarRepintadoVenta();}function refreshPaint(){requestAnimationFrame(redraw);setTimeout(redraw,250);setTimeout(redraw,900);}window.addEventListener('load',refreshPaint);window.addEventListener('pageshow',refreshPaint);window.addEventListener('resize',redraw);document.addEventListener('visibilitychange',function(){if(!document.hidden)refreshPaint();});})();</script></head>
 <body>
 <!-- Autorización centralizada en js/guardFullv.js; sin validaciones duplicadas. -->
 
@@ -2068,7 +2068,7 @@ function enfocarBuscadorVenta(){
 // Redibujado localizado para dispositivos táctiles. No reconstruye el carrito
 // ni altera los importes, el foco o las ventas guardadas.
 function solicitarRepintadoVenta(){
-  if (!window.matchMedia('(max-width: 1600px), (pointer: coarse), (any-pointer: coarse)').matches ||
+  if (!document.documentElement.classList.contains('mitienda-android') || !window.matchMedia('(max-width: 1600px), (pointer: coarse), (any-pointer: coarse)').matches ||
       panelVenta.style.display === 'none' || solicitarRepintadoVenta.pendiente) return;
   solicitarRepintadoVenta.pendiente = requestAnimationFrame(function(){
     solicitarRepintadoVenta.pendiente = 0;
