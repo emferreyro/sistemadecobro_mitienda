@@ -3,13 +3,15 @@
     "codigo": "75066413",
     "nombre": "MARLBORO CRAFTED 25PZ",
     "precio": 100,
-    "costo": 0,
+    "costo": 85.63,
+    "inventariado": true,
+    "stock": 0,
+    "tipoVenta": "pieza",
     "marca": "GENERAL",
     "grupo": "CIGARROS",
-    "tipoVenta": "pieza",
     "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": null
+    "avisoPocoStock": true,
+    "stockMinimo": 5
   },
   {
     "codigo": "7501086106899",
@@ -48,7 +50,7 @@
   {
     "codigo": "7501005110242",
     "nombre": "MAIZENA 95g",
-    "precio": 22,
+    "precio": 23,
     "costo": 0,
     "marca": "MAIZENA",
     "grupo": "HARINAS",
@@ -60,24 +62,26 @@
   {
     "codigo": "7501000912612",
     "nombre": "NEZCAFE CLASICO 28g",
-    "precio": 32,
+    "precio": 36,
     "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "NEZCAFE",
     "grupo": "CAFE",
-    "tipoVenta": "pieza",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7501017006014",
     "nombre": "RAJAS JALAPEÑO 58g LA COSTEÑA",
-    "precio": 22,
-    "costo": 0,
+    "precio": 12,
+    "costo": 8.84,
+    "inventariado": true,
+    "stock": 6,
+    "tipoVenta": "pieza",
     "marca": "LA COSTEÑA",
     "grupo": "CHILES EN LATA",
-    "tipoVenta": "pieza",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7501017006021",
@@ -162,13 +166,14 @@
   {
     "codigo": "75007614",
     "nombre": "COCA-COLA CLASICA 600ml",
-    "precio": 22,
+    "precio": 24,
     "costo": 0,
     "marca": "COCA",
     "grupo": "REFRESCOS",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": null
+    "stock": null,
+    "unidadGranel": "kg"
   },
   {
     "codigo": "AGAZU",
@@ -564,14 +569,15 @@
   },
   {
     "codigo": "7501011155008",
-    "nombre": "PAKETAXO QUEDO 208g",
+    "nombre": "PAKETAXO QUEXO 208g",
     "precio": 61,
     "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "SABRITAS",
     "grupo": "BOTANAS",
-    "tipoVenta": "pieza",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7501011164512",
@@ -1755,14 +1761,15 @@
   },
   {
     "codigo": "758104007943",
-    "nombre": "BONAFONT GUAYABA 1.4L",
-    "precio": 27,
+    "nombre": "BONAFONT GUAYABA 1.5L",
+    "precio": 28,
     "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "BONAFONT",
     "grupo": "BEBIDAS",
-    "tipoVenta": "pieza",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7501086801046",
@@ -1788,14 +1795,15 @@
   },
   {
     "codigo": "758104008759",
-    "nombre": "BONAFONT MANGO 1.4L",
-    "precio": 27,
+    "nombre": "BONAFONT MANGO 1.5L",
+    "precio": 28,
     "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "BONAFONT",
     "grupo": "BEBIDAS",
-    "tipoVenta": "pieza",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg"
   },
   {
     "codigo": "036731326003",
@@ -2022,24 +2030,30 @@
   {
     "codigo": "7501022015445",
     "nombre": "MANZANITA SOL 3L",
-    "precio": 38,
+    "precio": 42,
     "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "PEPSI",
     "grupo": "BEBIDAS",
-    "tipoVenta": "pieza",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg",
+    "avisoPocoStock": true,
+    "stockMinimo": 5
   },
   {
     "codigo": "7501022015704",
     "nombre": "MIRINDA 3L",
-    "precio": 38,
+    "precio": 42,
     "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "PEPSI",
     "grupo": "BEBIDAS",
-    "tipoVenta": "pieza",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg",
+    "avisoPocoStock": true,
+    "stockMinimo": 5
   },
   {
     "codigo": "7501071122118",
@@ -2055,13 +2069,16 @@
   {
     "codigo": "7501071120305",
     "nombre": "SQUIRT 3L",
-    "precio": 42,
+    "precio": 44,
     "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "PEPSI",
     "grupo": "BEBIDAS",
-    "tipoVenta": "pieza",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg",
+    "avisoPocoStock": true,
+    "stockMinimo": 5
   },
   {
     "codigo": "7501008021439",
@@ -3591,13 +3608,13 @@
     "codigo": "758104100422",
     "nombre": "BONAFONT 1L",
     "precio": 13,
-    "costo": 0,
+    "costo": 6.83,
+    "inventariado": true,
+    "stock": 3,
+    "tipoVenta": "pieza",
     "marca": "BONAFONT",
     "grupo": "AGUA",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7501073830028",
@@ -3973,15 +3990,15 @@
   },
   {
     "codigo": "7503006897191",
-    "nombre": "JARRITO MANZANA 6ml",
+    "nombre": "JARRITO MANZANA 600ml",
     "precio": 16,
     "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "JARRITOS",
     "grupo": "REFRESCOS",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg"
   },
   {
     "codigo": "744886298822",
@@ -4417,7 +4434,7 @@
   },
   {
     "codigo": "7501020548440",
-    "nombre": "LALA 100 FRESCA +PRO 1L",
+    "nombre": "LALA 100 TAPA PLATEADA",
     "precio": 50,
     "costo": 0,
     "marca": "LALA",
@@ -4669,15 +4686,17 @@
   },
   {
     "codigo": "7501020526066",
-    "nombre": "LECHE ENTERA 1L",
-    "precio": 32,
+    "nombre": "LALA ENTERA 1LT",
+    "precio": 33,
     "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "LALA",
     "grupo": "LACTEOS",
-    "tipoVenta": "pieza",
     "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": null
+    "avisoPocoStock": true,
+    "stockMinimo": 5
   },
   {
     "codigo": "7501049967062",
@@ -5031,13 +5050,13 @@
     "codigo": "756702000328",
     "nombre": "TOSTADAS CHARRAS 280g",
     "precio": 40,
-    "costo": 0,
+    "costo": 30.3,
+    "inventariado": true,
+    "stock": 5,
+    "tipoVenta": "pieza",
     "marca": "CHARRAS",
     "grupo": "TORTILLA",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7501000106936",
@@ -5213,15 +5232,15 @@
   },
   {
     "codigo": "7500478047161",
-    "nombre": "RUJENTE PREPARADAS CON SALSA 57g",
+    "nombre": "CRUJIENTE PREPARADAS CON SALSA 57g",
     "precio": 22,
     "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "SABRITAS",
     "grupo": "BOTANAS",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg"
   },
   {
     "codigo": "757528044121",
@@ -5297,15 +5316,15 @@
   },
   {
     "codigo": "7501003300652",
-    "nombre": "Mayonesa Mc Cormick 105 gr",
-    "precio": 22,
+    "nombre": "MAYONESA MC CORMICK 105g",
+    "precio": 23,
     "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "MCCORMICK",
     "grupo": "ABARROTES",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7502226815114",
@@ -5429,15 +5448,15 @@
   },
   {
     "codigo": "CIGSUE-09",
-    "nombre": "CIGARRO SUELTO CAPSULA",
+    "nombre": "CIGARRO SUELTO CAPSULA MARLORO",
     "precio": 9,
     "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "",
     "grupo": "CIGARRO SUELTO",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg"
   },
   {
     "codigo": "80969143",
@@ -5731,13 +5750,13 @@
     "codigo": "75003173",
     "nombre": "BOING NAANJA 500ml",
     "precio": 19,
-    "costo": 0,
+    "costo": 12.03,
+    "inventariado": true,
+    "stock": 8,
+    "tipoVenta": "pieza",
     "marca": "BOING",
     "grupo": "BEBIDAS",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg"
   },
   {
     "codigo": "75003180",
@@ -5777,7 +5796,7 @@
   },
   {
     "codigo": "75009083",
-    "nombre": "GELATINA DANY 125g",
+    "nombre": "GELATINA DANY UVA 125g",
     "precio": 11,
     "costo": 0,
     "marca": "DANONE",
@@ -5982,14 +6001,14 @@
   {
     "codigo": "75012533",
     "nombre": "FLAN DANETTE  VAINILLA 200g",
-    "precio": 14,
+    "precio": 15,
     "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "DANONE",
     "grupo": "GELATINAS",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg"
   },
   {
     "codigo": "YAKULT",
@@ -6295,13 +6314,13 @@
     "codigo": "650240032271",
     "nombre": "SUEROX UVA 630ml",
     "precio": 26,
-    "costo": 0,
-    "marca": "",
-    "grupo": "BEBIDAS",
+    "costo": 14.83,
+    "inventariado": true,
+    "stock": 3,
     "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": null
+    "marca": "SUEROX",
+    "grupo": "BEBIDAS",
+    "unidadGranel": "kg"
   },
   {
     "codigo": "650240032257",
@@ -6682,7 +6701,7 @@
   {
     "codigo": "7501039400821",
     "nombre": "BOING UVA 1L",
-    "precio": 34,
+    "precio": 36,
     "costo": 0,
     "marca": "BOING",
     "grupo": "BEBIDAS",
@@ -6694,7 +6713,7 @@
   {
     "codigo": "7501039400845",
     "nombre": "BOING FRESA 1L",
-    "precio": 34,
+    "precio": 36,
     "costo": 0,
     "marca": "BOING",
     "grupo": "BEBIDAS",
@@ -6706,7 +6725,7 @@
   {
     "codigo": "7501039400876",
     "nombre": "BOING NARANJA 1L",
-    "precio": 34,
+    "precio": 36,
     "costo": 0,
     "marca": "BOING",
     "grupo": "BEBIDAS",
@@ -6718,7 +6737,7 @@
   {
     "codigo": "7501039400814",
     "nombre": "BOING GUAYABA 1L",
-    "precio": 34,
+    "precio": 36,
     "costo": 0,
     "marca": "BOING",
     "grupo": "BEBIDAS",
@@ -6730,14 +6749,14 @@
   {
     "codigo": "7501039400807",
     "nombre": "BOING MANGO 1L",
-    "precio": 34,
+    "precio": 36,
     "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "BOING",
     "grupo": "BEBIDAS",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg"
   },
   {
     "codigo": "041789002977",
@@ -6755,18 +6774,18 @@
     "codigo": "041789002960",
     "nombre": "RAMEN HABANERO 85g",
     "precio": 10,
-    "costo": 0,
+    "costo": 6.11,
+    "inventariado": true,
+    "stock": 4,
+    "tipoVenta": "pieza",
     "marca": "MARUCHAN",
     "grupo": "SOPAS",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7501006559026",
     "nombre": "ACT2 EXTRA MANTEQUILLA 80g",
-    "precio": 15,
+    "precio": 16,
     "costo": 0,
     "marca": "",
     "grupo": "ABARROTES",
@@ -6778,7 +6797,7 @@
   {
     "codigo": "7501006559002",
     "nombre": "ACT2 NATURAL 80g",
-    "precio": 15,
+    "precio": 16,
     "costo": 0,
     "marca": "",
     "grupo": "ABARROTES",
@@ -6790,7 +6809,7 @@
   {
     "codigo": "7501006559019",
     "nombre": "ACT2 MANTEQUILLA 80g",
-    "precio": 15,
+    "precio": 16,
     "costo": 0,
     "marca": "",
     "grupo": "ABARROTES",
@@ -7162,14 +7181,14 @@
   {
     "codigo": "7501003336125",
     "nombre": "MERMELADA DE FRESA MC 270g",
-    "precio": 34,
+    "precio": 36,
     "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "MCCORMICK",
     "grupo": "ABARROTES",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7501017005611",
@@ -7426,14 +7445,14 @@
   {
     "codigo": "7501059297289",
     "nombre": "MEDIA CREMA 190g",
-    "precio": 20,
+    "precio": 22,
     "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "NESTLE",
     "grupo": "ABARROTES",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7506475102469",
@@ -7607,25 +7626,25 @@
     "codigo": "75074746",
     "nombre": "MARLBORO CHICLE 20C",
     "precio": 100,
-    "costo": 0,
+    "costo": 87.33,
+    "inventariado": true,
+    "stock": 5,
+    "tipoVenta": "pieza",
     "marca": "MARLBORO",
     "grupo": "CIGARROS",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg"
   },
   {
     "codigo": "75068783",
     "nombre": "MARLBORO RUBY 20C",
     "precio": 108,
-    "costo": 0,
+    "costo": 86.72,
+    "inventariado": true,
+    "stock": 7,
+    "tipoVenta": "pieza",
     "marca": "MARLBORO",
     "grupo": "CIGARROS",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg"
   },
   {
     "codigo": "75044916",
@@ -7713,15 +7732,15 @@
   },
   {
     "codigo": "75078843",
-    "nombre": "SHOTS ROJOS 25PZ",
+    "nombre": "SHOTS ROJOS  CLASSICS 25PZ",
     "precio": 82,
-    "costo": 0,
-    "marca": "",
-    "grupo": "CIGARROS",
+    "costo": 73.66,
+    "inventariado": true,
+    "stock": 1,
     "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": null
+    "marca": "MONTANA",
+    "grupo": "CIGARROS",
+    "unidadGranel": "kg"
   },
   {
     "codigo": "75076405",
@@ -7763,25 +7782,25 @@
     "codigo": "75071295",
     "nombre": "PALL MALL ALASKA",
     "precio": 100,
-    "costo": 0,
+    "costo": 84.8,
+    "inventariado": true,
+    "stock": 3,
+    "tipoVenta": "pieza",
     "marca": "PALL MALL",
     "grupo": "CIGARROS",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg"
   },
   {
     "codigo": "75064648",
     "nombre": "PALL MALL PEPINO",
     "precio": 100,
-    "costo": 0,
+    "costo": 78,
+    "inventariado": true,
+    "stock": 5,
+    "tipoVenta": "pieza",
     "marca": "PALL MALL",
     "grupo": "CIGARROS",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7503040150092",
@@ -7835,13 +7854,13 @@
     "codigo": "75003159",
     "nombre": "BOING DE MANZANA 500ml",
     "precio": 19,
-    "costo": 0,
+    "costo": 12.03,
+    "inventariado": true,
+    "stock": 5,
+    "tipoVenta": "pieza",
     "marca": "BOING",
     "grupo": "BEBIDAS",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg"
   },
   {
     "codigo": "75002343",
@@ -7884,12 +7903,12 @@
     "nombre": "KLEENBEBE ABSORSEC 140PZ",
     "precio": 30,
     "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "KLEENBEBE",
     "grupo": "HOGAR",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7500435160988",
@@ -7990,18 +8009,18 @@
   {
     "codigo": "G-HUEVO",
     "nombre": "HUEVO BLANCO",
-    "precio": 50,
-    "costo": 0,
-    "marca": "",
-    "grupo": "ABARROTES",
-    "tipoVenta": "granel",
-    "unidadGranel": "kg",
+    "precio": 48,
+    "costo": 38,
     "inventariado": false,
     "stock": null,
-    "stockGramos": null,
-    "costoKg": 0,
-    "pesoCostal": 0,
-    "costoCostal": 0
+    "tipoVenta": "granel",
+    "marca": "",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg",
+    "costoKg": 38,
+    "stockGramos": 3344,
+    "pesoCostal": 22.24,
+    "costoCostal": 845.12
   },
   {
     "codigo": "AG-DCREMA",
@@ -8022,16 +8041,18 @@
   {
     "codigo": "AG-CANASTO",
     "nombre": "QUESO CANASTA",
-    "precio": 144,
+    "precio": 148,
     "costo": 0,
-    "marca": "",
-    "grupo": "LACTEOS",
-    "tipoVenta": "granel",
-    "unidadGranel": "kg",
     "inventariado": false,
     "stock": null,
-    "stockGramos": null,
+    "tipoVenta": "granel",
+    "marca": "",
+    "grupo": "LACTEOS",
+    "unidadGranel": "kg",
+    "avisoPocoStock": false,
+    "stockMinimo": 5,
     "costoKg": 0,
+    "stockGramos": null,
     "pesoCostal": 0,
     "costoCostal": 0
   },
@@ -8070,7 +8091,7 @@
   {
     "codigo": "AG-QPUERCO",
     "nombre": "QUESO DE PUERCO",
-    "precio": 110,
+    "precio": 118,
     "costo": 0,
     "marca": "",
     "grupo": "EMBUTIDOS",
@@ -8177,7 +8198,7 @@
   },
   {
     "codigo": "AG-PAPEL",
-    "nombre": "PAPEL IGIENICO VOGUE",
+    "nombre": "PAPEL HIGIENICO VOGUE",
     "precio": 14,
     "costo": 0,
     "marca": "",
@@ -8189,17 +8210,17 @@
   },
   {
     "codigo": "AG-MAYONES",
-    "nombre": "MAYONESA MKC",
-    "precio": 114,
+    "nombre": "MAYONESA SUELTA",
+    "precio": 116,
     "costo": 0,
-    "marca": "",
-    "grupo": "ABARROTES",
-    "tipoVenta": "granel",
-    "unidadGranel": "kg",
     "inventariado": false,
     "stock": null,
-    "stockGramos": null,
+    "tipoVenta": "granel",
+    "marca": "",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg",
     "costoKg": 0,
+    "stockGramos": null,
     "pesoCostal": 0,
     "costoCostal": 0
   },
@@ -8805,15 +8826,15 @@
   },
   {
     "codigo": "7501014511023",
-    "nombre": "PLUMA BIC NEGRA",
+    "nombre": "PLUMA LAPICERO",
     "precio": 8,
     "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "BIC",
     "grupo": "PAPELERIA",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7501005180306",
@@ -9191,25 +9212,25 @@
     "codigo": "75003104",
     "nombre": "BOING DE 500ml MANGO",
     "precio": 19,
-    "costo": 0,
+    "costo": 14.83,
+    "inventariado": true,
+    "stock": 3,
     "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": null,
     "marca": "BOING",
-    "grupo": "BEBIDAS"
+    "grupo": "BEBIDAS",
+    "unidadGranel": "kg"
   },
   {
     "codigo": "706460249279",
     "nombre": "SOBRE PEDIGREE 100g",
     "precio": 13,
-    "costo": 0,
+    "costo": 9.6,
+    "inventariado": true,
+    "stock": 5,
     "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": null,
     "marca": "",
-    "grupo": "ABARROTES"
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg"
   },
   {
     "codigo": "6933506093198",
@@ -9693,15 +9714,15 @@
   },
   {
     "codigo": "gnparace",
-    "nombre": "PARACEAMOL",
+    "nombre": "PARACETAMOL",
     "precio": 5,
     "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "",
     "grupo": "FARMACIA",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg"
   },
   {
     "codigo": "gnxl3x",
@@ -9923,13 +9944,13 @@
     "codigo": "7506425605330",
     "nombre": "VOUGE 4PACK",
     "precio": 46,
-    "costo": 0,
+    "costo": 32.1,
+    "inventariado": true,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "",
     "grupo": "FARMACIA",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": null
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7501136700565",
@@ -10185,29 +10206,18 @@
     "codigo": "7506306246652",
     "nombre": "JABON  DOVE 90g",
     "precio": 25,
-    "costo": 20,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "",
     "grupo": "JABONES",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": 7
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7501026006340",
     "nombre": "JABON TEPEYAC 400g",
     "precio": 26,
-    "costo": 0,
-    "marca": "",
-    "grupo": "JABONES",
-    "tipoVenta": "pieza",
-    "inventariado": false,
-    "stock": 3
-  },
-  {
-    "codigo": "75063062459907506306245990",
-    "nombre": "JABON ZEST 125g",
-    "precio": 18,
     "costo": 0,
     "marca": "",
     "grupo": "JABONES",
@@ -10225,7 +10235,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 7
+    "stock": null
   },
   {
     "codigo": "7501048100248",
@@ -10237,7 +10247,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 6
+    "stock": null
   },
   {
     "codigo": "7501039121993",
@@ -10260,7 +10270,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7500435153331",
@@ -10272,7 +10282,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7501007445557",
@@ -10283,7 +10293,7 @@
     "grupo": "DETERGENTE",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 31
+    "stock": null
   },
   {
     "codigo": "7501026005329",
@@ -10295,7 +10305,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7509546689487",
@@ -10307,7 +10317,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7500435108256",
@@ -10319,7 +10329,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 0
+    "stock": null
   },
   {
     "codigo": "7501035904071",
@@ -10331,7 +10341,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "012388003290",
@@ -10342,7 +10352,7 @@
     "grupo": "DETERGENTE",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "012388003931",
@@ -10354,7 +10364,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7706800227007",
@@ -10366,7 +10376,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 7
+    "stock": null
   },
   {
     "codigo": "7503051868252",
@@ -10378,7 +10388,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 5
+    "stock": null
   },
   {
     "codigo": "7501032902087",
@@ -10390,7 +10400,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 4
+    "stock": null
   },
   {
     "codigo": "7500435122719",
@@ -10401,7 +10411,7 @@
     "grupo": "JABONES",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7503002319529",
@@ -10413,7 +10423,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 5
+    "stock": null
   },
   {
     "codigo": "7501058715364",
@@ -10425,7 +10435,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 4
+    "stock": null
   },
   {
     "codigo": "7501058757463",
@@ -10437,7 +10447,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7506195169995",
@@ -10449,7 +10459,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 7
+    "stock": null
   },
   {
     "codigo": "7500435161299",
@@ -10461,7 +10471,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 17
+    "stock": null
   },
   {
     "codigo": "7501026027727",
@@ -10473,7 +10483,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 4
+    "stock": null
   },
   {
     "codigo": "7501026004537",
@@ -10485,7 +10495,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 5
+    "stock": null
   },
   {
     "codigo": "7509546658186",
@@ -10497,7 +10507,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7501268200803",
@@ -10509,7 +10519,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 9
+    "stock": null
   },
   {
     "codigo": "7506306238640",
@@ -10520,18 +10530,19 @@
     "grupo": "FARMACIA",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 8
+    "stock": null
   },
   {
     "codigo": "7506306245990",
     "nombre": "ZEST 135g",
-    "precio": 18,
+    "precio": 21,
     "costo": 0,
-    "tipoVenta": "pieza",
     "inventariado": false,
     "stock": null,
+    "tipoVenta": "pieza",
     "marca": "UNILEVER",
-    "grupo": "FARMACIA"
+    "grupo": "FARMACIA",
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7501026011405",
@@ -10543,7 +10554,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 5
+    "stock": null
   },
   {
     "codigo": "7501026000607",
@@ -10555,7 +10566,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 8
+    "stock": null
   },
   {
     "codigo": "7501039126370",
@@ -10566,7 +10577,7 @@
     "grupo": "ACEITE",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 0
+    "stock": null
   },
   {
     "codigo": "017499013060",
@@ -10578,43 +10589,43 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7501026026560",
     "nombre": "FOCA 500g",
-    "precio": 25,
-    "costo": 19,
+    "precio": 28,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "FOCA",
     "grupo": "DETERGENTE",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": 10
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7501026004612",
     "nombre": "ROMA 500g",
-    "precio": 24,
-    "costo": 20,
+    "precio": 26,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "ROMA",
     "grupo": "JABONES",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": 9
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7501026004629",
     "nombre": "ROMA 250g",
-    "precio": 12,
-    "costo": 7,
+    "precio": 13,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "ROMA",
     "grupo": "JABONES",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": 16
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7501199414416",
@@ -10625,7 +10636,7 @@
     "grupo": "JABONES",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501026005343",
@@ -10637,7 +10648,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7501050411790",
@@ -10649,7 +10660,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7506425654758",
@@ -10660,7 +10671,7 @@
     "grupo": "PAPEL HIGIENICO",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 12
+    "stock": null
   },
   {
     "codigo": "7506425654178",
@@ -10671,7 +10682,7 @@
     "grupo": "PAPEL HIGIENICO",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7500533002753",
@@ -10683,7 +10694,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7509546669786",
@@ -10695,7 +10706,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7503003953005",
@@ -10722,7 +10733,7 @@
     "grupo": "JABONES",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 0
+    "stock": null
   },
   {
     "codigo": "7509546690094",
@@ -10734,7 +10745,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 7
+    "stock": null
   },
   {
     "codigo": "7506425600397",
@@ -10746,7 +10757,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 10
+    "stock": null
   },
   {
     "codigo": "7509546680132",
@@ -10757,7 +10768,7 @@
     "grupo": "SUAVIZANTE",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 6
+    "stock": null
   },
   {
     "codigo": "7509546704678",
@@ -10768,7 +10779,7 @@
     "grupo": "SUAVIZANTE",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 5
+    "stock": null
   },
   {
     "codigo": "7509546680163",
@@ -10779,7 +10790,7 @@
     "grupo": "SUAVIZANTE",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7503026029152",
@@ -10791,7 +10802,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 6
+    "stock": null
   },
   {
     "codigo": "7501032925956",
@@ -10803,7 +10814,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 5
+    "stock": null
   },
   {
     "codigo": "7501032938215",
@@ -10815,7 +10826,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "067238891190",
@@ -10827,7 +10838,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7501059224827",
@@ -10839,7 +10850,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501016801320",
@@ -10850,7 +10861,7 @@
     "grupo": "",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "037836051562",
@@ -10862,7 +10873,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 7
+    "stock": null
   },
   {
     "codigo": "7501026006852",
@@ -10874,7 +10885,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501052417448",
@@ -10886,7 +10897,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7501052417608",
@@ -10898,7 +10909,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501052417387",
@@ -10910,7 +10921,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501058617866",
@@ -10922,7 +10933,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 7
+    "stock": null
   },
   {
     "codigo": "7501058624635",
@@ -10934,7 +10945,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7500435129374",
@@ -10946,7 +10957,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7501001163983",
@@ -10958,7 +10969,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 9
+    "stock": null
   },
   {
     "codigo": "7501000912803",
@@ -10969,7 +10980,7 @@
     "grupo": "CAFE",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7501268200025",
@@ -10981,19 +10992,19 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 14
+    "stock": null
   },
   {
     "codigo": "75000615",
     "nombre": "CLORALEX 950ml",
-    "precio": 20,
-    "costo": 15,
+    "precio": 21,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "",
     "grupo": "LIMPIADORES",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": 12
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7501035905368",
@@ -11005,7 +11016,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7509546693163",
@@ -11017,7 +11028,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501025405151",
@@ -11029,7 +11040,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501026005527",
@@ -11040,7 +11051,7 @@
     "grupo": "SUAVIZANTE",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7706800148203",
@@ -11052,7 +11063,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7501083101828",
@@ -11064,7 +11075,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501032903909",
@@ -11076,7 +11087,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7501052414447",
@@ -11088,7 +11099,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 11
+    "stock": null
   },
   {
     "codigo": "7501052414478",
@@ -11100,7 +11111,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501052415628",
@@ -11112,7 +11123,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7506475103855",
@@ -11123,7 +11134,7 @@
     "grupo": "CAFE",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501058620101",
@@ -11135,7 +11146,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 8
+    "stock": null
   },
   {
     "codigo": "7509546000350",
@@ -11147,7 +11158,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7706800790594",
@@ -11159,7 +11170,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 8
+    "stock": null
   },
   {
     "codigo": "7501268200384",
@@ -11171,7 +11182,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7509546693330",
@@ -11183,7 +11194,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501026005510",
@@ -11195,7 +11206,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 13
+    "stock": null
   },
   {
     "codigo": "7501268201138",
@@ -11206,7 +11217,7 @@
     "grupo": "JABONES",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 5
+    "stock": null
   },
   {
     "codigo": "8809568749985",
@@ -11217,7 +11228,7 @@
     "grupo": "FARMACIA",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7500435159395",
@@ -11228,7 +11239,7 @@
     "grupo": "DETERGENTE",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 0
+    "stock": null
   },
   {
     "codigo": "7500435258050",
@@ -11239,7 +11250,7 @@
     "grupo": "DETERGENTE",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7500435222297",
@@ -11251,7 +11262,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 6
+    "stock": null
   },
   {
     "codigo": "7506309859774",
@@ -11263,7 +11274,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 9
+    "stock": null
   },
   {
     "codigo": "7501083101811",
@@ -11274,7 +11285,7 @@
     "grupo": "LIMPIADORES",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501008057292",
@@ -11286,7 +11297,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 5
+    "stock": null
   },
   {
     "codigo": "7502001166066",
@@ -11298,7 +11309,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 4
+    "stock": null
   },
   {
     "codigo": "7501102212528",
@@ -11309,7 +11320,7 @@
     "grupo": "VELADORAS",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 7
+    "stock": null
   },
   {
     "codigo": "7501026023033",
@@ -11321,7 +11332,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7509546668871",
@@ -11333,7 +11344,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7509546080529",
@@ -11345,7 +11356,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7501199406671",
@@ -11357,7 +11368,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7501008073735",
@@ -11369,7 +11380,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 10
+    "stock": null
   },
   {
     "codigo": "7501005117180",
@@ -11381,7 +11392,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 80
+    "stock": null
   },
   {
     "codigo": "7506339394719",
@@ -11392,7 +11403,7 @@
     "grupo": "FARMACIA",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 12
+    "stock": null
   },
   {
     "codigo": "7501019050664",
@@ -11403,7 +11414,7 @@
     "grupo": "FARMACIA",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 16
+    "stock": null
   },
   {
     "codigo": "7506425649495",
@@ -11415,7 +11426,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7506475113113",
@@ -11427,7 +11438,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7501058620200",
@@ -11439,7 +11450,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 5
+    "stock": null
   },
   {
     "codigo": "7501019064524",
@@ -11451,7 +11462,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 5
+    "stock": null
   },
   {
     "codigo": "7501056330569",
@@ -11463,7 +11474,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7899706194273",
@@ -11475,7 +11486,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 5
+    "stock": null
   },
   {
     "codigo": "78923454",
@@ -11487,7 +11498,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "650240013805",
@@ -11498,7 +11509,7 @@
     "grupo": "FARMACIA",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 7
+    "stock": null
   },
   {
     "codigo": "7501008491966",
@@ -11509,7 +11520,7 @@
     "grupo": "FARMACIA",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 13
+    "stock": null
   },
   {
     "codigo": "7506306207677",
@@ -11520,7 +11531,7 @@
     "grupo": "FARMACIA",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 0
+    "stock": null
   },
   {
     "codigo": "7506306210967",
@@ -11531,7 +11542,7 @@
     "grupo": "FARMACIA",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 0
+    "stock": null
   },
   {
     "codigo": "7506306225022",
@@ -11543,7 +11554,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7503022217348",
@@ -11555,19 +11566,19 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 7
+    "stock": null
   },
   {
     "codigo": "7501026004605",
     "nombre": "ROMA 1kg",
-    "precio": 45,
-    "costo": 39,
+    "precio": 47,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "ROMA",
     "grupo": "JABONES",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": 1
+    "unidadGranel": "kg"
   },
   {
     "codigo": "041594206607",
@@ -11578,7 +11589,7 @@
     "grupo": "ABARROTES",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 0
+    "stock": null
   },
   {
     "codigo": "7506306224926",
@@ -11590,7 +11601,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7506306251939",
@@ -11602,7 +11613,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7500435222822",
@@ -11613,7 +11624,7 @@
     "grupo": "FARMACIA",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "650240003974",
@@ -11624,7 +11635,7 @@
     "grupo": "FARMACIA",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "3614225109003",
@@ -11635,7 +11646,7 @@
     "grupo": "FARMACIA",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "3614225108761",
@@ -11647,7 +11658,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "3614228298964",
@@ -11659,7 +11670,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "4064666714868",
@@ -11670,7 +11681,7 @@
     "grupo": "FARMACIA",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "4064666897257",
@@ -11681,7 +11692,7 @@
     "grupo": "",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 0
+    "stock": null
   },
   {
     "codigo": "7501003313287",
@@ -11692,7 +11703,7 @@
     "grupo": "ABARROTES",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 0
+    "stock": null
   },
   {
     "codigo": "7502218213027",
@@ -11703,7 +11714,7 @@
     "grupo": "ACEITE",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 0
+    "stock": null
   },
   {
     "codigo": "7501052410142",
@@ -11715,7 +11726,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 68
+    "stock": null
   },
   {
     "codigo": "7501003300300",
@@ -11726,7 +11737,7 @@
     "grupo": "ABARROTES",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 0
+    "stock": null
   },
   {
     "codigo": "7501003340139",
@@ -11738,7 +11749,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 9
+    "stock": null
   },
   {
     "codigo": "7501052414027",
@@ -11749,7 +11760,7 @@
     "grupo": "CAFE",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501791610254",
@@ -11761,7 +11772,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "026169042125",
@@ -11773,7 +11784,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7501044217483",
@@ -11785,7 +11796,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7506306215511",
@@ -11797,7 +11808,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7506192506601",
@@ -11809,7 +11820,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 6
+    "stock": null
   },
   {
     "codigo": "7501044212624",
@@ -11821,7 +11832,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501023318033",
@@ -11832,7 +11843,7 @@
     "grupo": "ABARROTES",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 0
+    "stock": null
   },
   {
     "codigo": "7501039122228",
@@ -11844,7 +11855,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501039122907",
@@ -11856,7 +11867,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7501039127285",
@@ -11867,7 +11878,7 @@
     "grupo": "ACEITE",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7503019018125",
@@ -11878,7 +11889,7 @@
     "grupo": "ACEITE",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 7
+    "stock": null
   },
   {
     "codigo": "8410179307145",
@@ -11890,7 +11901,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7503026026144",
@@ -11902,7 +11913,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "AGARBOL",
@@ -11930,7 +11941,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 10
+    "stock": null
   },
   {
     "codigo": "037836084775",
@@ -11942,7 +11953,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7702031244509",
@@ -11954,18 +11965,19 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7622202843877",
     "nombre": "TANG TAMARINDO",
-    "precio": 8,
+    "precio": 10,
     "costo": 0,
-    "marca": "",
-    "grupo": "ABARROTES",
-    "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 5
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "TANG",
+    "grupo": "BEBIDAS",
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7622202841972",
@@ -11976,7 +11988,7 @@
     "grupo": "ABARROTES",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7622202842894",
@@ -11987,7 +11999,7 @@
     "grupo": "ABARROTES",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 6
+    "stock": null
   },
   {
     "codigo": "8585002432315",
@@ -11998,7 +12010,7 @@
     "grupo": "ABARROTES",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7613037005554",
@@ -12009,7 +12021,7 @@
     "grupo": "ABARROTES",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501065000842",
@@ -12021,7 +12033,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7501065000835",
@@ -12033,7 +12045,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 4
+    "stock": null
   },
   {
     "codigo": "7501007455761",
@@ -12045,7 +12057,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 8
+    "stock": null
   },
   {
     "codigo": "7509546704692",
@@ -12056,7 +12068,7 @@
     "grupo": "SUAVIZANTE",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 8
+    "stock": null
   },
   {
     "codigo": "7501019067457",
@@ -12067,7 +12079,7 @@
     "grupo": "FARMACIA",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 7
+    "stock": null
   },
   {
     "codigo": "7501017003341",
@@ -12079,7 +12091,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 8
+    "stock": null
   },
   {
     "codigo": "7501017003358",
@@ -12091,7 +12103,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7801800107875",
@@ -12103,7 +12115,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7501052477206",
@@ -12115,7 +12127,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 11
+    "stock": null
   },
   {
     "codigo": "789742895050",
@@ -12127,7 +12139,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "80051671",
@@ -12139,7 +12151,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 8
+    "stock": null
   },
   {
     "codigo": "7501069210223",
@@ -12151,7 +12163,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7501006584028",
@@ -12163,7 +12175,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 5
+    "stock": null
   },
   {
     "codigo": "7500478030460",
@@ -12175,7 +12187,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7501200483127",
@@ -12187,7 +12199,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 10
+    "stock": null
   },
   {
     "codigo": "7506475110983",
@@ -12199,7 +12211,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7506475111027",
@@ -12210,7 +12222,7 @@
     "grupo": "CAFE",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501059233072",
@@ -12222,7 +12234,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 10
+    "stock": null
   },
   {
     "codigo": "7501045400167",
@@ -12234,7 +12246,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7622202301186",
@@ -12246,7 +12258,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 5
+    "stock": null
   },
   {
     "codigo": "735257007143",
@@ -12258,7 +12270,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "017479831011",
@@ -12269,19 +12281,19 @@
     "grupo": "ABARROTES",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 4
+    "stock": null
   },
   {
     "codigo": "7501058628664",
     "nombre": "SALSA INGLESA 50ml",
     "precio": 22,
     "costo": 19,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "",
     "grupo": "ABARROTES",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": 2
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7501011361492",
@@ -12293,7 +12305,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 5
+    "stock": null
   },
   {
     "codigo": "7501011312623",
@@ -12305,7 +12317,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7501003184078",
@@ -12317,7 +12329,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 4
+    "stock": null
   },
   {
     "codigo": "7502007295227",
@@ -12329,7 +12341,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7501006523966",
@@ -12340,7 +12352,7 @@
     "grupo": "ABARROTES",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 6
+    "stock": null
   },
   {
     "codigo": "7501006585100",
@@ -12351,7 +12363,7 @@
     "grupo": "ABARROTES",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 5
+    "stock": null
   },
   {
     "codigo": "7501006523973",
@@ -12362,7 +12374,7 @@
     "grupo": "ABARROTES",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 7
+    "stock": null
   },
   {
     "codigo": "7501006523959",
@@ -12373,7 +12385,7 @@
     "grupo": "ABARROTES",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501006582949",
@@ -12384,7 +12396,7 @@
     "grupo": "ABARROTES",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 5
+    "stock": null
   },
   {
     "codigo": "058897020687",
@@ -12396,11 +12408,11 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 9
+    "stock": null
   },
   {
     "codigo": "7501058628503",
-    "nombre": "SALSA DE SOYA",
+    "nombre": "SALSA DE SOYA 140ml",
     "precio": 30,
     "costo": 24,
     "marca": "",
@@ -12408,7 +12420,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 8
+    "stock": null
   },
   {
     "codigo": "7501018311476",
@@ -12420,7 +12432,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 16
+    "stock": null
   },
   {
     "codigo": "7501018314026",
@@ -12432,7 +12444,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 9
+    "stock": null
   },
   {
     "codigo": "7501059240681",
@@ -12444,7 +12456,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7501052474083",
@@ -12456,7 +12468,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7501052486345",
@@ -12468,7 +12480,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7501052486338",
@@ -12480,7 +12492,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501052474342",
@@ -12492,7 +12504,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 4
+    "stock": null
   },
   {
     "codigo": "7501052474144",
@@ -12503,7 +12515,7 @@
     "grupo": "ABARROTES",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 4
+    "stock": null
   },
   {
     "codigo": "7501052474236",
@@ -12515,7 +12527,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7501003308306",
@@ -12527,7 +12539,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 4
+    "stock": null
   },
   {
     "codigo": "7506306313057",
@@ -12539,7 +12551,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 6
+    "stock": null
   },
   {
     "codigo": "633148100556",
@@ -12551,7 +12563,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 7
+    "stock": null
   },
   {
     "codigo": "7501077400050",
@@ -12562,7 +12574,7 @@
     "grupo": "ABARROTES",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 5
+    "stock": null
   },
   {
     "codigo": "7501052470016",
@@ -12574,7 +12586,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 7
+    "stock": null
   },
   {
     "codigo": "7501052470047",
@@ -12586,7 +12598,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501052470078",
@@ -12598,7 +12610,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7501052470023",
@@ -12610,7 +12622,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 5
+    "stock": null
   },
   {
     "codigo": "7501052470092",
@@ -12621,7 +12633,7 @@
     "grupo": "ABARROTES",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501058618924",
@@ -12633,7 +12645,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7501017003716",
@@ -12645,7 +12657,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 8
+    "stock": null
   },
   {
     "codigo": "7501018311414",
@@ -12657,7 +12669,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "738545020626",
@@ -12669,7 +12681,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 5
+    "stock": null
   },
   {
     "codigo": "7501001600426",
@@ -12680,7 +12692,7 @@
     "grupo": "ABARROTES",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501003150233",
@@ -12692,7 +12704,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7501003340122",
@@ -12704,7 +12716,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 31
+    "stock": null
   },
   {
     "codigo": "7501017003020",
@@ -12715,7 +12727,7 @@
     "grupo": "ABARROTES",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7501017005000",
@@ -12727,7 +12739,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 11
+    "stock": null
   },
   {
     "codigo": "7501017005765",
@@ -12739,7 +12751,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 12
+    "stock": null
   },
   {
     "codigo": "7501017005079",
@@ -12751,7 +12763,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 21
+    "stock": null
   },
   {
     "codigo": "7501017041008",
@@ -12762,7 +12774,7 @@
     "grupo": "ABARROTES",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 6
+    "stock": null
   },
   {
     "codigo": "7501017005345",
@@ -12774,7 +12786,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501003101631",
@@ -12786,7 +12798,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 6
+    "stock": null
   },
   {
     "codigo": "7501044300192",
@@ -12798,7 +12810,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "839908000931",
@@ -12810,7 +12822,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7501044300475",
@@ -12822,7 +12834,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501764801078",
@@ -12834,7 +12846,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7501764801153",
@@ -12846,7 +12858,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7501764801061",
@@ -12857,7 +12869,7 @@
     "grupo": "ABARROTES",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 0
+    "stock": null
   },
   {
     "codigo": "AGARZSIN",
@@ -12870,7 +12882,7 @@
     "unidadGranel": "kg",
     "inventariado": false,
     "stock": null,
-    "stockGramos": 27480,
+    "stockGramos": 26904,
     "costoKg": 17,
     "pesoCostal": 25,
     "costoCostal": 425
@@ -12884,7 +12896,7 @@
     "grupo": "ABARROTES",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 34
+    "stock": null
   },
   {
     "codigo": "735257002568",
@@ -12895,7 +12907,7 @@
     "grupo": "GELATINA",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "735257002711",
@@ -12906,7 +12918,7 @@
     "grupo": "GELATINA",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "735257002469",
@@ -12917,7 +12929,7 @@
     "grupo": "GELATINA",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "735257002667",
@@ -12928,7 +12940,7 @@
     "grupo": "GELATINA",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 5
+    "stock": null
   },
   {
     "codigo": "735257002643",
@@ -12939,7 +12951,7 @@
     "grupo": "GELATINA",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 5
+    "stock": null
   },
   {
     "codigo": "735257002704",
@@ -12950,7 +12962,7 @@
     "grupo": "GELATINA",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "735257002520",
@@ -12961,7 +12973,7 @@
     "grupo": "GELATINA",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "735257002537",
@@ -12972,7 +12984,7 @@
     "grupo": "GELATINA",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "735257002582",
@@ -12983,7 +12995,7 @@
     "grupo": "GELATINA",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "735257002605",
@@ -12994,7 +13006,7 @@
     "grupo": "GELATINA",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7501200484087",
@@ -13006,18 +13018,19 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 5
+    "stock": null
   },
   {
     "codigo": "7501017004362",
     "nombre": "BAYOS ENTEROS",
-    "precio": 19,
-    "costo": 14,
+    "precio": 20,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "LA COSTEÑA",
     "grupo": "ABARROTES",
-    "tipoVenta": "pieza",
-    "inventariado": false,
-    "stock": 7
+    "unidadGranel": "kg"
   },
   {
     "codigo": "010900003216",
@@ -13029,7 +13042,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 7
+    "stock": null
   },
   {
     "codigo": "738545010016",
@@ -13041,7 +13054,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "097339000047",
@@ -13053,7 +13066,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7501001604004",
@@ -13065,7 +13078,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7501052482422",
@@ -13077,7 +13090,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7508304689820",
@@ -13089,7 +13102,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7501017362950",
@@ -13101,7 +13114,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 40
+    "stock": null
   },
   {
     "codigo": "7501295600157",
@@ -13113,7 +13126,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 7
+    "stock": null
   },
   {
     "codigo": "706460249316",
@@ -13124,18 +13137,19 @@
     "grupo": "ALIMENTO MASCOTAS",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 21
+    "stock": null
   },
   {
     "codigo": "706460249361",
     "nombre": "SOBRE PEDIGREE CACHO POLLO",
-    "precio": 12,
-    "costo": 10,
+    "precio": 13,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "",
     "grupo": "ALIMENTO MASCOTAS",
-    "tipoVenta": "pieza",
-    "inventariado": false,
-    "stock": 4
+    "unidadGranel": "kg"
   },
   {
     "codigo": "706460249286",
@@ -13146,7 +13160,7 @@
     "grupo": "ALIMENTO MASCOTAS",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 15
+    "stock": null
   },
   {
     "codigo": "7501943444928",
@@ -13157,18 +13171,19 @@
     "grupo": "PAÑAL",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 4
+    "stock": null
   },
   {
     "codigo": "706460000658",
-    "nombre": "SOBRE WHISKAS POLLO",
+    "nombre": "WHISKAS POLLO 85g",
     "precio": 13,
     "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "",
     "grupo": "ALIMENTO MASCOTAS",
-    "tipoVenta": "pieza",
-    "inventariado": false,
-    "stock": 4
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7501008057032",
@@ -13180,7 +13195,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 8
+    "stock": null
   },
   {
     "codigo": "7500478010592",
@@ -13191,7 +13206,7 @@
     "grupo": "ABARROTES",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 21
+    "stock": null
   },
   {
     "codigo": "7501069210032",
@@ -13203,7 +13218,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 8
+    "stock": null
   },
   {
     "codigo": "7501071307782",
@@ -13215,18 +13230,19 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 15
+    "stock": null
   },
   {
     "codigo": "752216031094",
     "nombre": "VASO JAGUAR 8",
-    "precio": 25,
-    "costo": 18,
+    "precio": 20,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "",
     "grupo": "DESECHABLE",
-    "tipoVenta": "pieza",
-    "inventariado": false,
-    "stock": 12
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7503545100219",
@@ -13237,18 +13253,19 @@
     "grupo": "DESECHABLE",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 10
+    "stock": null
   },
   {
     "codigo": "706460249231",
     "nombre": "SOBRE PEDIGREE ADULT POLLO",
     "precio": 12,
-    "costo": 10,
+    "costo": 9.6,
+    "inventariado": true,
+    "stock": 3,
+    "tipoVenta": "pieza",
     "marca": "",
     "grupo": "ALIMENTO MASCOTAS",
-    "tipoVenta": "pieza",
-    "inventariado": false,
-    "stock": 20
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7501052474335",
@@ -13260,19 +13277,19 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "097339000054",
     "nombre": "VALENTINA AMARILLA",
     "precio": 20,
-    "costo": 14,
+    "costo": 14.51,
+    "inventariado": true,
+    "stock": 5,
+    "tipoVenta": "pieza",
     "marca": "",
     "grupo": "ABARROTES",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": 1
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7502247336025",
@@ -13284,7 +13301,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 4
+    "stock": null
   },
   {
     "codigo": "7501017004157",
@@ -13296,7 +13313,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 7
+    "stock": null
   },
   {
     "codigo": "7501017043132",
@@ -13308,7 +13325,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "028000743079",
@@ -13320,7 +13337,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7501019006074",
@@ -13332,7 +13349,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7501943424562",
@@ -13344,7 +13361,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 6
+    "stock": null
   },
   {
     "codigo": "013117029284",
@@ -13355,7 +13372,7 @@
     "grupo": "PAÑAL",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501943444942",
@@ -13366,7 +13383,7 @@
     "grupo": "PAÑAL",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7506425631049",
@@ -13377,7 +13394,7 @@
     "grupo": "PAÑAL",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7506425607297",
@@ -13388,7 +13405,7 @@
     "grupo": "PAÑAL",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7501943444966",
@@ -13399,7 +13416,7 @@
     "grupo": "PAÑAL",
     "tipoVenta": "pieza",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7501111105675",
@@ -13411,7 +13428,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 10
+    "stock": null
   },
   {
     "codigo": "7503017898002",
@@ -13423,7 +13440,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 10
+    "stock": null
   },
   {
     "codigo": "7501111105002",
@@ -13435,7 +13452,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 10
+    "stock": null
   },
   {
     "codigo": "7501003305831",
@@ -13447,31 +13464,31 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 5
+    "stock": null
   },
   {
     "codigo": "034587030013",
     "nombre": "SAL LA FINA",
-    "precio": 22,
+    "precio": 26,
     "costo": 17.77,
     "marca": "",
     "grupo": "ABARROTES",
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 15
+    "stock": null
   },
   {
     "codigo": "7501021900063",
     "nombre": "SAL ELEFANTE",
-    "precio": 20,
-    "costo": 15,
+    "precio": 23,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "",
     "grupo": "ABARROTES",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": 16
+    "unidadGranel": "kg"
   },
   {
     "codigo": "AMMINIPLUS",
@@ -13499,19 +13516,19 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 0
+    "stock": null
   },
   {
     "codigo": "7506425602780",
-    "nombre": "VOGUE CHICA 100",
-    "precio": 17,
-    "costo": 13,
+    "nombre": "VOGUE CHICA 100H",
+    "precio": 20,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "",
     "grupo": "SERVILLETAS",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": 12
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7509546072449",
@@ -13523,7 +13540,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7500435215749",
@@ -13535,7 +13552,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "650240010736",
@@ -13547,7 +13564,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "650240023422",
@@ -13559,7 +13576,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7500435210348",
@@ -13571,7 +13588,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7500435210355",
@@ -13583,7 +13600,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7501026028007",
@@ -13595,7 +13612,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 6
+    "stock": null
   },
   {
     "codigo": "7509546072425",
@@ -13607,7 +13624,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7509552876635",
@@ -13619,7 +13636,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7509546058979",
@@ -13631,7 +13648,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7506306253599",
@@ -13643,7 +13660,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501943471962",
@@ -13655,7 +13672,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 5
+    "stock": null
   },
   {
     "codigo": "7501943454743",
@@ -13667,7 +13684,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 12
+    "stock": null
   },
   {
     "codigo": "7501943474895",
@@ -13679,7 +13696,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 7
+    "stock": null
   },
   {
     "codigo": "7501943416611",
@@ -13691,7 +13708,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 5
+    "stock": null
   },
   {
     "codigo": "7501943414235",
@@ -13703,7 +13720,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 6
+    "stock": null
   },
   {
     "codigo": "7501943416703",
@@ -13715,7 +13732,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 4
+    "stock": null
   },
   {
     "codigo": "7501943416598",
@@ -13727,7 +13744,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7501019064449",
@@ -13739,7 +13756,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 4
+    "stock": null
   },
   {
     "codigo": "7501019051043",
@@ -13751,7 +13768,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 8
+    "stock": null
   },
   {
     "codigo": "7502281120987",
@@ -13763,7 +13780,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7501072209788",
@@ -13775,7 +13792,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 6
+    "stock": null
   },
   {
     "codigo": "7501072209801",
@@ -13787,7 +13804,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 6
+    "stock": null
   },
   {
     "codigo": "7501072209849",
@@ -13799,7 +13816,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 6
+    "stock": null
   },
   {
     "codigo": "7501072209795",
@@ -13811,7 +13828,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 6
+    "stock": null
   },
   {
     "codigo": "7506425606047",
@@ -13823,7 +13840,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 12
+    "stock": null
   },
   {
     "codigo": "087665M",
@@ -13835,7 +13852,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 25
+    "stock": null
   },
   {
     "codigo": "7500478043958",
@@ -13847,7 +13864,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 5
+    "stock": null
   },
   {
     "codigo": "7500478044092",
@@ -13859,7 +13876,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7509546669007",
@@ -13871,19 +13888,19 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 11
+    "stock": null
   },
   {
     "codigo": "7509546007083",
     "nombre": "COLGATE TOTAL 50ml",
-    "precio": 28,
-    "costo": 23,
+    "precio": 26,
+    "costo": 20.13,
+    "inventariado": true,
+    "stock": 3,
+    "tipoVenta": "pieza",
     "marca": "",
     "grupo": "FARMACIA",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": 1
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7500459000246",
@@ -13895,7 +13912,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7500459001847",
@@ -13907,7 +13924,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7501035910089",
@@ -13919,7 +13936,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 4
+    "stock": null
   },
   {
     "codigo": "7501199416106",
@@ -13931,7 +13948,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7501199413280",
@@ -13943,7 +13960,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7503027332022",
@@ -13955,7 +13972,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 4
+    "stock": null
   },
   {
     "codigo": "7501000111879",
@@ -13983,7 +14000,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501025400156",
@@ -13995,19 +14012,19 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501025403485",
     "nombre": "PINOL ORIGINAL 828ml",
-    "precio": 27,
-    "costo": 21,
+    "precio": 32,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "",
     "grupo": "LIMPIADORES",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": 4
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7501071902086",
@@ -14019,7 +14036,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7509546659145",
@@ -14031,7 +14048,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501268200568",
@@ -14043,7 +14060,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501268200407",
@@ -14055,7 +14072,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501268200070",
@@ -14067,7 +14084,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 4
+    "stock": null
   },
   {
     "codigo": "7501026010002",
@@ -14079,7 +14096,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 4
+    "stock": null
   },
   {
     "codigo": "7501026028045",
@@ -14091,7 +14108,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 5
+    "stock": null
   },
   {
     "codigo": "7500435161275",
@@ -14103,7 +14120,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 10
+    "stock": null
   },
   {
     "codigo": "7501268200728",
@@ -14115,19 +14132,19 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "75000608",
     "nombre": "CLORALEX 500ml",
-    "precio": 16,
+    "precio": 13,
     "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "",
     "grupo": "LIMPIADORES",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": 1
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7502247335226",
@@ -14139,7 +14156,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501026028304",
@@ -14151,7 +14168,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 8
+    "stock": null
   },
   {
     "codigo": "7501026023040",
@@ -14163,7 +14180,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 4
+    "stock": null
   },
   {
     "codigo": "7500435245739",
@@ -14175,19 +14192,19 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7500435264891",
     "nombre": "ARIEL BLANQUEADOR 850g",
     "precio": 42,
     "costo": 37,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
     "marca": "",
     "grupo": "DETERGENTE",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
-    "inventariado": false,
-    "stock": 1
+    "unidadGranel": "kg"
   },
   {
     "codigo": "7500478040568",
@@ -14199,7 +14216,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501071304217",
@@ -14211,7 +14228,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 9
+    "stock": null
   },
   {
     "codigo": "7501005110389",
@@ -14223,7 +14240,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7501003393050",
@@ -14235,7 +14252,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7503019018118",
@@ -14247,7 +14264,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 5
+    "stock": null
   },
   {
     "codigo": "7503019018040",
@@ -14259,7 +14276,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 6
+    "stock": null
   },
   {
     "codigo": "7501052470498",
@@ -14271,7 +14288,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "8076809579957",
@@ -14283,7 +14300,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 1
+    "stock": null
   },
   {
     "codigo": "7501018311452",
@@ -14295,7 +14312,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 2
+    "stock": null
   },
   {
     "codigo": "7501001604318",
@@ -14307,7 +14324,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 8
+    "stock": null
   },
   {
     "codigo": "7501017004683",
@@ -14319,7 +14336,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 4
+    "stock": null
   },
   {
     "codigo": "7501017004706",
@@ -14331,7 +14348,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7501052410531",
@@ -14343,7 +14360,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7501052411323",
@@ -14355,7 +14372,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7501018203849",
@@ -14367,7 +14384,7 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 3
+    "stock": null
   },
   {
     "codigo": "7506306312814",
@@ -14379,18 +14396,1560 @@
     "tipoVenta": "pieza",
     "unidadGranel": "kg",
     "inventariado": false,
-    "stock": 38
+    "stock": null
   },
   {
     "codigo": "7591066701015",
     "nombre": "RASTRILLO",
-    "precio": 20,
-    "costo": 17,
+    "precio": 22,
+    "costo": 14,
+    "inventariado": true,
+    "stock": 13,
+    "tipoVenta": "pieza",
     "marca": "",
     "grupo": "FARMACIA",
-    "tipoVenta": "pieza",
-    "unidadGranel": "kg",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "606110023924",
+    "nombre": "AGUA SKARCH 10L",
+    "precio": 38,
+    "costo": 0,
     "inventariado": false,
-    "stock": 10
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "JARRITOS",
+    "grupo": "AGUA",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501026005688",
+    "nombre": "JABON ZOTE ROSA 200g",
+    "precio": 16,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "ZOTE",
+    "grupo": "JABONES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501026005381",
+    "nombre": "JABON ZOTE BLANCO 200g",
+    "precio": 16,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "ZOTE",
+    "grupo": "JABONES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501065908841",
+    "nombre": "JABON ARIEL 250g",
+    "precio": 16,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "ARIEL",
+    "grupo": "DETERGENTE",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501007455730",
+    "nombre": "JABON ARIEL 500g",
+    "precio": 28,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "ARIEL",
+    "grupo": "DETERGENTE",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7500435120852",
+    "nombre": "JABON ARIEL 850g",
+    "precio": 48,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "ARIEL",
+    "grupo": "DETERGENTE",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "012388003177",
+    "nombre": "JABON BOLD 3 935g",
+    "precio": 38,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "DETERGENTE",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501026027550",
+    "nombre": "JABON BLANCA NIEVES 250g",
+    "precio": 14,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "DETERGENTE",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "012388003351",
+    "nombre": "JABON BOLD 3 500g",
+    "precio": 25,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "DETERGENTE",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "041789001864",
+    "nombre": "MARUCHAN LIMON HABANERO",
+    "precio": 20,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "SOPAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "GNPAPE",
+    "nombre": "PAPEL SUELTO PETALO",
+    "precio": 12,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "GNPAPE1",
+    "nombre": "PAPEL SUELTO FLORENCIA",
+    "precio": 10,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7622202837050",
+    "nombre": "PANDITA CHOCO SNOW 20g",
+    "precio": 7,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "RICOLINO",
+    "grupo": "DULCERIA",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7500435161008",
+    "nombre": "SLAVO MULTIUSOS 3POD 250g",
+    "precio": 16,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "SALVO",
+    "grupo": "DETERGENTE",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7500435160902",
+    "nombre": "SALVO MULTIUSOS 3POD 500g",
+    "precio": 26,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "SALVO",
+    "grupo": "DETERGENTE",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501071900129",
+    "nombre": "CLOROX 930ml",
+    "precio": 20,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "JABONES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501026026577",
+    "nombre": "JABON FOCA",
+    "precio": 15,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "JABONES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501039400838",
+    "nombre": "BOING MANZANA 1L",
+    "precio": 36,
+    "costo": 25.48,
+    "inventariado": true,
+    "stock": 4,
+    "tipoVenta": "pieza",
+    "marca": "BOING",
+    "grupo": "BEBIDAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501025403027",
+    "nombre": "PINO ORIGINAL 500ml",
+    "precio": 23,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "JABONES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "75001162",
+    "nombre": "FABULOSO LAVANDA 500ml",
+    "precio": 26,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "JABONES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7509546008295",
+    "nombre": "FABULOSO PASION DE FRUTAS 1L",
+    "precio": 32,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "JABONES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7509546663357",
+    "nombre": "AXION 640ml",
+    "precio": 39,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "JABONES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7622202840999",
+    "nombre": "TANG NARANJA",
+    "precio": 10,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "TANG",
+    "grupo": "BEBIDAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7622210572509",
+    "nombre": "TANG MANDARINA",
+    "precio": 10,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "TANG",
+    "grupo": "BEBIDAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7622202841828",
+    "nombre": "TANG MANGO",
+    "precio": 10,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "TANG",
+    "grupo": "BEBIDAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7622202841736",
+    "nombre": "TANG HORCHATA",
+    "precio": 10,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "TANG",
+    "grupo": "BEBIDAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7622202841798",
+    "nombre": "TANG UVA",
+    "precio": 10,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "TANG",
+    "grupo": "BEBIDAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7622202841767",
+    "nombre": "TANG JAMAICA",
+    "precio": 10,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "TANG",
+    "grupo": "BEBIDAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7509546682471",
+    "nombre": "PALMOLIVE NATURLS 120g",
+    "precio": 26,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "PALMOLIVE",
+    "grupo": "JABONES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501026027062",
+    "nombre": "ROSA VENUS AVENA",
+    "precio": 20,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "JABONES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "706460000665",
+    "nombre": "WHISKAS ATUN 85g",
+    "precio": 13,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "ALIMENTO MASCOTAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "706460000689",
+    "nombre": "WHISKAS RES 85g",
+    "precio": 13,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "ALIMENTO MASCOTAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501019006371",
+    "nombre": "SABA FLUJO AUNDANTE 13PZ",
+    "precio": 24,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "SABA",
+    "grupo": "HOGAR",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501019006104",
+    "nombre": "SABA INTIMA 10 PZ",
+    "precio": 26,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "HOGAR",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "SABFLU",
+    "nombre": "SABA SUELTA FLUJO ABUDANTE",
+    "precio": 5,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "HOGAR",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "SABINT",
+    "nombre": "SABA INTIMA SUELTA",
+    "precio": 5,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "FARMACIA",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501023114932",
+    "nombre": "SCOTC-BRTE",
+    "precio": 22,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "HOGAR",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501058743145",
+    "nombre": "NUGGET CAFE 60ml",
+    "precio": 27,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "HOGAR",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501058743107",
+    "nombre": "NUGGET BLANCO 60ml",
+    "precio": 27,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "HOGAR",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501058743121",
+    "nombre": "NUGGET NEGRO 60ml",
+    "precio": 27,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "HOGAR",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "FOCCHI",
+    "nombre": "FOCO CHIYODA 100W",
+    "precio": 12,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "HOGAR",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "6910021007206",
+    "nombre": "CEPILLO COLGATE",
+    "precio": 20,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "HOGAR",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7503003924357",
+    "nombre": "VELADORA VASO LIMONERO",
+    "precio": 25,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "HOGAR",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "744831122219",
+    "nombre": "VELADORA LUZ ETERNA",
+    "precio": 21,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "HOGAR",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "GNVELA",
+    "nombre": "VELADORA SIRIO",
+    "precio": 8,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "HOGAR",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "8801038200019",
+    "nombre": "NAVAJAS DE AFEITAR DORCO",
+    "precio": 5,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "HOGAR",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "GNFUSI",
+    "nombre": "FUSIBLE",
+    "precio": 2,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "HOGAR",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7503013328008",
+    "nombre": "CATCH-A MAX TRAMPA",
+    "precio": 36,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "HOGAR",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501431203303",
+    "nombre": "FUN&FUN CHAROLA NO.855 50Z",
+    "precio": 36,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501431243200",
+    "nombre": "PLATO TERMICO 20PZ",
+    "precio": 19,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7500810053348",
+    "nombre": "DELICIOSAS DE CHISPAS 250g",
+    "precio": 30,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "LARA",
+    "grupo": "GALLETAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501000112388",
+    "nombre": "PANQUESITOS CHISPAS 140g",
+    "precio": 22,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "BIMBO",
+    "grupo": "PAN",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7500810052907",
+    "nombre": "ANIMALTOS KARAMELO 160g",
+    "precio": 20,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "LARA",
+    "grupo": "GALLETAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501431263208",
+    "nombre": "PLATO POZOLERO TERMICO  20PZ",
+    "precio": 30,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "752216051047",
+    "nombre": "PLATO 20PZ",
+    "precio": 20,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501000383320",
+    "nombre": "YOPI CAJETA QUEMADA 250g",
+    "precio": 32,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501059289239",
+    "nombre": "MORELIA 155g",
+    "precio": 29,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "NESTLE",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501103300224",
+    "nombre": "T.TAIO",
+    "precio": 27,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "HOGAR",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7502238610257",
+    "nombre": "FUN&FUN CUCHLLO/TENEDOR 50PZ",
+    "precio": 20,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7503008370371",
+    "nombre": "FUN&FUN TENEDORES 25PZ",
+    "precio": 20,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7502238610004",
+    "nombre": "MAX CUCHARAS 25PZ",
+    "precio": 25,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7503008370357",
+    "nombre": "FUN&FUN TENEDOR 50 PZ",
+    "precio": 16,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7502238610028",
+    "nombre": "MAX CUCHARAS 50 PZ",
+    "precio": 20,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501125144851",
+    "nombre": "ELECTROLIT UVA 625ml",
+    "precio": 26,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "BEBIDAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501586300018",
+    "nombre": "MINSA HARINA 1K",
+    "precio": 26,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501431261105",
+    "nombre": "VASO TERMICO 96ml 10 PZ",
+    "precio": 20,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "50196135",
+    "nombre": "BLACK & WHITE 700ml",
+    "precio": 100,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7610113013915",
+    "nombre": "BACARDI LIMON VERDE",
+    "precio": 100,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "5010752000307",
+    "nombre": "WILLIAM LAWSON'S 700ml",
+    "precio": 100,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501043712200",
+    "nombre": "ANTILLANO 1L",
+    "precio": 100,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "BEB ALCHOL",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "5000281055374",
+    "nombre": "CAPTAIN MORGAN",
+    "precio": 100,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "BEB ALCHOL",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501008660195",
+    "nombre": "BACARDI 750ml",
+    "precio": 100,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "BEB ALCHOL",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501032335052",
+    "nombre": "DANONINO 336g",
+    "precio": 15,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "DANONE",
+    "grupo": "YOGHURT",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7506174512248",
+    "nombre": "SNICKERS 48g",
+    "precio": 23,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "DULCERIA",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "8000500267035",
+    "nombre": "KINDER DELICE",
+    "precio": 18,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "DULCERIA",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501019070198",
+    "nombre": "SABA NOCTURNA",
+    "precio": 35.5,
+    "costo": 27.71,
+    "inventariado": true,
+    "stock": 6,
+    "tipoVenta": "pieza",
+    "marca": "SABA",
+    "grupo": "FARMACIA",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "AGCHIVI",
+    "nombre": "CHILES EN VINAGRE",
+    "precio": 2,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "744886405053",
+    "nombre": "JARRITO TUTI FRUTI 2L",
+    "precio": 26,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "JARRITOS",
+    "grupo": "REFRESCOS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "GNSABANOCH",
+    "nombre": "SABA NOCTURNA SUELTA",
+    "precio": 5,
+    "costo": 2.13,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "SABA",
+    "grupo": "HOGAR",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7500465362901",
+    "nombre": "BONAFINA 946ml",
+    "precio": 28,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "FARMACIA",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501055912414",
+    "nombre": "YOGHUR ALPURA 125g DURAZNO",
+    "precio": 10,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "ALPURA",
+    "grupo": "YOGHURT",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501020571226",
+    "nombre": "LECHE ENTERA LALA 180ml",
+    "precio": 12,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "LAL",
+    "grupo": "LACTEOS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "GNCHOABU",
+    "nombre": "BARRA DE CHOCOLATE ABUELITA",
+    "precio": 26,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7509546705033",
+    "nombre": "SUVITEL 750ml",
+    "precio": 34,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "DETERGENTE",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "75036409",
+    "nombre": "GELATINA DANETTE G",
+    "precio": 15,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "DANONE",
+    "grupo": "GELATINA",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "758104008087",
+    "nombre": "BONAFONT LIMON 1.5L",
+    "precio": 28,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "BONAFONT",
+    "grupo": "BEBIDAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501020543513",
+    "nombre": "LALA TERNURITAS 250ml",
+    "precio": 14,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "LALA",
+    "grupo": "LACTEOS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7500810053973",
+    "nombre": "SPONCH 124g",
+    "precio": 24,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "MARINELA",
+    "grupo": "GALLETAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "GNTORTIMIAZ",
+    "nombre": "TORTILLA MAIZ 500g",
+    "precio": 11,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "TORTILLA",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "75009090",
+    "nombre": "GELATINA DANY LIMON 125g",
+    "precio": 11,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "DANONE",
+    "grupo": "GELATINA",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "GNDNONINO",
+    "nombre": "DANONINO CHICO",
+    "precio": 12,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "YOGHURT",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7622202232503",
+    "nombre": "PANDITAS HOHOHO 52.5g",
+    "precio": 18,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "RICOLINO",
+    "grupo": "DULCERIA",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7500478045532",
+    "nombre": "CHOCOTELLA 70g",
+    "precio": 22,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "GAMESA",
+    "grupo": "GALLETAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7500810000441",
+    "nombre": "TAKIS ORIGINAL 70g",
+    "precio": 20,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "BARCEL",
+    "grupo": "BOTANAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "650240066306",
+    "nombre": "SUERXO RFESA 630ml",
+    "precio": 26,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "BEBIDAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7500810000502",
+    "nombre": "TAKIS SALSA BRAVA 70g",
+    "precio": 20,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "BARCEL",
+    "grupo": "BOTANAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7500810027837",
+    "nombre": "RUNNERS CHILE LIMON 72g",
+    "precio": 18,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "BARCEL",
+    "grupo": "BOTANAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7622210833709",
+    "nombre": "RITZ 89g",
+    "precio": 16,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "BIMBO",
+    "grupo": "GALLETAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501032602420",
+    "nombre": "BONALIFE 600ml",
+    "precio": 24,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "BEBIDAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "781159053849",
+    "nombre": "LECHE SABROLE 900ml",
+    "precio": 17,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "LACTEOS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501005106801",
+    "nombre": "MAIZENA ATOLE FRESA 47g",
+    "precio": 16,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "MAIZENA",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501005106979",
+    "nombre": "MAIZENA ATOLE DE VAINILLA 47",
+    "precio": 16,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "MAIZENA",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501005107150",
+    "nombre": "MAIZENA ATOLE DE NUEZ 47g",
+    "precio": 16,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "MAIZENA",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501055374069",
+    "nombre": "DEL VALLE CITRIC 300ml",
+    "precio": 10,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "COCA",
+    "grupo": "BEBIDAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7500478044337",
+    "nombre": "PAKETAXO DARK 44g",
+    "precio": 10,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "SABRITAS",
+    "grupo": "BOTANAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501030429319",
+    "nombre": "TWINKIES VAINILA 114g",
+    "precio": 20,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "WONDER",
+    "grupo": "PAN",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501000103065",
+    "nombre": "CHOCO TORRRO 50g",
+    "precio": 15,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "WONDER",
+    "grupo": "PAN",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501030456124",
+    "nombre": "MNTECADAS CHOCOLATE  142.5g",
+    "precio": 26,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "TIA ROSA",
+    "grupo": "PAN",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7506192506816",
+    "nombre": "VITALOE 320ml",
+    "precio": 19,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "BEBIDAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7506192507561",
+    "nombre": "VITALOE 500ml",
+    "precio": 23,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "BEBIDAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "gnchile",
+    "nombre": "CHILE SUELTO VINAGRE X1PZ",
+    "precio": 2,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "CHILES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501017004270",
+    "nombre": "FRIJOLES BAYOS REFRITOS 580g",
+    "precio": 20,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "LA COSTEÑA",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501017042296",
+    "nombre": "FRIJOLES NEGROS REFRITOS 640g",
+    "precio": 20,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "LA COSTEÑA",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501017042289",
+    "nombre": "FRIJOLES BAYOS REFRITOS 640g",
+    "precio": 20,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "LA COSTEÑA",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501017004294",
+    "nombre": "FRIJOLES NEGROS ENTEROS 560g",
+    "precio": 20,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "LA COSTEÑA",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "75026196",
+    "nombre": "GELATINA DANY 125g",
+    "precio": 11,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "GELATINAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "agsalch",
+    "nombre": "SALCHICHA",
+    "precio": 72,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "granel",
+    "marca": "",
+    "grupo": "",
+    "unidadGranel": "kg",
+    "costoKg": 0,
+    "stockGramos": null,
+    "pesoCostal": 0,
+    "costoCostal": 0
+  },
+  {
+    "codigo": "7503003924517",
+    "nombre": "VELADORA CON VASO SAN JUAN",
+    "precio": 25,
+    "costo": 0,
+    "inventariado": true,
+    "stock": 5,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "ABARROTES",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7500478037254",
+    "nombre": "MARIAS DORADAS",
+    "precio": 32,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "GAMESA",
+    "grupo": "GALLETAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501055304790",
+    "nombre": "FANTA 3L",
+    "precio": 46,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "COCA",
+    "grupo": "REFRESCOS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7502208800077",
+    "nombre": "VASO DESECHABLE REYMA 8OZ 50PZ",
+    "precio": 26,
+    "costo": 22.25,
+    "inventariado": true,
+    "stock": 3,
+    "tipoVenta": "pieza",
+    "marca": "REYMA",
+    "grupo": "DESECHABLE",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7500478026579",
+    "nombre": "FLORENTINAS CAJETA 110g",
+    "precio": 22,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "GAMESA",
+    "grupo": "GALLETAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7500478022502",
+    "nombre": "EMPERADOR PIRUETAS",
+    "precio": 22,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "GAMESA",
+    "grupo": "GALLETAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501030418528",
+    "nombre": "TRIKITARKES 215g",
+    "precio": 34,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "MARINELA",
+    "grupo": "GALLETAS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "gntabcin",
+    "nombre": "TABCIN X2",
+    "precio": 14,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "FARMACIA",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501020548495",
+    "nombre": "LALA 100 TAPA DORADA",
+    "precio": 50,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "LALA",
+    "grupo": "LACTEOS",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501030433927",
+    "nombre": "SALMAS",
+    "precio": 32,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "",
+    "grupo": "",
+    "unidadGranel": "kg"
+  },
+  {
+    "codigo": "7501020556841",
+    "nombre": "LALA 100 COCOA",
+    "precio": 28,
+    "costo": 0,
+    "inventariado": false,
+    "stock": null,
+    "tipoVenta": "pieza",
+    "marca": "LALA",
+    "grupo": "LACTEOS",
+    "unidadGranel": "kg",
+    "avisoPocoStock": false,
+    "stockMinimo": 5
   }
 ]
