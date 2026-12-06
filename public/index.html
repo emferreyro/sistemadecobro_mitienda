@@ -948,7 +948,7 @@ body.dark #sugerencias-codigo-editor,body.neon #sugerencias-codigo-editor,body.d
  #panel-venta .venta-operacion-orden {display:flex;flex-direction:column;min-width:0;}
  #panel-venta .venta-operacion-orden > .venta-footer {order:-1; margin-top:0!important; margin-bottom:12px; padding:8px 0; border-bottom:1px solid rgba(127,127,127,.28); flex-wrap:wrap;gap:8px;}
  #panel-venta .venta-operacion-orden > .cart-table-scroll {min-width:0;width:100%;max-height:clamp(110px,32vh,360px);overflow:auto!important;overscroll-behavior:contain;}
- #panel-venta .cart-table-scroll > table {display:table!important;overflow:visible!important;width:100%;min-width:540px;}
+ #panel-venta .cart-table-scroll > table {display:table!important;overflow:visible!important;width:100%;min-width:600px;}
  #panel-venta .venta-cobro {min-width:0;max-width:100%;}
  #panel-venta .total-wrap, #panel-venta .pay-change-row {flex-wrap:wrap!important;min-width:0;max-width:100%;}
  #panel-venta .pay-field {min-width:0!important;max-width:100%;}
@@ -1107,15 +1107,18 @@ body.neon #faltantesDialog{--rm-bg:#0b1624;--rm-ink:#e8f4ff;--rm-edge:#257d95;--
 body.dark .inv-nombre-alerta,body.dark .inv-aviso-compacto,body.neon .inv-nombre-alerta,body.neon .inv-aviso-compacto{color:#ff8888!important;}
 </style>
 <style id="cart-column-compact">
-/* Solo carrito de venta: columnas auxiliares al ancho de su contenido. */
+/* Carrito de venta: dar más presencia al nombre y equilibrar Cant., Precio, Subtotal y Quitar. */
 #panel-venta .cart-table-scroll > table {table-layout:auto!important;}
-#panel-venta .cart-table-scroll > table :is(th,td):nth-child(2) {width:100%;overflow-wrap:anywhere;}
-#panel-venta .cart-table-scroll > table :is(th,td):is(:nth-child(3),:nth-child(4),:nth-child(5),:nth-child(6)) {width:1%!important;white-space:nowrap;padding-inline:4px!important;}
-#panel-venta .cart-table-scroll > table :is(th,td):is(:nth-child(4),:nth-child(5)) {text-align:right;font-variant-numeric:tabular-nums;}
-#panel-venta .cart-table-scroll .qty-cart-stepper {gap:2px;width:max-content;}
-#panel-venta .cart-table-scroll .qty-cart-stepper input[type="number"] {width:49px!important;min-width:49px!important;max-width:49px!important;padding-inline:2px!important;}
-#panel-venta .cart-table-scroll .qty-cart-stepper .qty-step {min-width:25px;flex-basis:25px;}
-#panel-venta .cart-table-scroll .btn-remove {padding-inline:6px;white-space:nowrap;}
+#panel-venta .cart-table-scroll > table :is(th,td):nth-child(1) {width:108px;white-space:nowrap;}
+#panel-venta .cart-table-scroll > table :is(th,td):nth-child(2) {width:100%;min-width:0;overflow-wrap:anywhere;padding-right:8px!important;}
+#panel-venta .cart-table-scroll > table :is(th,td):nth-child(3) {width:112px!important;min-width:112px;white-space:nowrap;padding-inline:6px!important;text-align:center;}
+#panel-venta .cart-table-scroll > table :is(th,td):nth-child(4) {width:82px!important;min-width:82px;white-space:nowrap;padding-inline:8px!important;text-align:right;font-variant-numeric:tabular-nums;}
+#panel-venta .cart-table-scroll > table :is(th,td):nth-child(5) {width:90px!important;min-width:90px;white-space:nowrap;padding-inline:8px!important;text-align:right;font-variant-numeric:tabular-nums;}
+#panel-venta .cart-table-scroll > table :is(th,td):nth-child(6) {width:78px!important;min-width:78px;white-space:nowrap;padding-inline:6px!important;text-align:center;}
+#panel-venta .cart-table-scroll .qty-cart-stepper {gap:3px;width:max-content;}
+#panel-venta .cart-table-scroll .qty-cart-stepper input[type="number"] {width:46px!important;min-width:46px!important;max-width:46px!important;padding-inline:2px!important;}
+#panel-venta .cart-table-scroll .qty-cart-stepper .qty-step {min-width:26px;flex-basis:26px;}
+#panel-venta .cart-table-scroll .btn-remove {padding-inline:9px;white-space:nowrap;}
 </style>
 </head>
 <body>
