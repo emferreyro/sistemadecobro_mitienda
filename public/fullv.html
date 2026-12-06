@@ -1075,7 +1075,13 @@ body.neon #faltantesDialog{--rm-bg:#0b1624;--rm-ink:#e8f4ff;--rm-edge:#257d95;--
 @media screen and (max-width:600px) {html.mitienda-android #panel-venta .acciones-cobro-tablet {grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px!important; justify-content:stretch!important;} html.mitienda-android body #panel-venta .acciones-cobro-tablet > button, html.mitienda-android body #panel-venta .acciones-cobro-tablet > select {padding:6px 3px!important; width:100%!important;}}
 @media screen and (max-width:400px) {html.mitienda-android #panel-venta .acciones-cobro-tablet {grid-template-columns:1fr 1fr;} html.mitienda-android #panel-venta #btnFinalizar {grid-column:1/-1;}}
 </style>
-<script id="mitienda-tablet-repaint-v93">(function(){function redraw(){if(!document.documentElement.classList.contains('mitienda-android'))return;if(typeof solicitarRepintadoVenta==='function')solicitarRepintadoVenta();}function refreshPaint(){requestAnimationFrame(redraw);setTimeout(redraw,250);setTimeout(redraw,900);}window.addEventListener('load',refreshPaint);window.addEventListener('pageshow',refreshPaint);window.addEventListener('resize',redraw);document.addEventListener('visibilitychange',function(){if(!document.hidden)refreshPaint();});})();</script></head>
+<script id="mitienda-tablet-repaint-v93">(function(){function redraw(){if(!document.documentElement.classList.contains('mitienda-android'))return;if(typeof solicitarRepintadoVenta==='function')solicitarRepintadoVenta();}function refreshPaint(){requestAnimationFrame(redraw);setTimeout(redraw,250);setTimeout(redraw,900);}window.addEventListener('load',refreshPaint);window.addEventListener('pageshow',refreshPaint);window.addEventListener('resize',redraw);document.addEventListener('visibilitychange',function(){if(!document.hidden)refreshPaint();});})();</script>
+<style>
+.inv-nombre-alerta,.inv-aviso-compacto{color:#b91c1c;font-weight:600;}
+.inv-aviso-compacto{display:block;font-size:11px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;width:0;min-width:100%;font-weight:400;margin:0;padding:0;border:0;}
+body.dark .inv-nombre-alerta,body.dark .inv-aviso-compacto,body.neon .inv-nombre-alerta,body.neon .inv-aviso-compacto{color:#ff8888!important;}
+</style>
+</head>
 <body>
 <!-- Autorización centralizada en js/guardFullv.js; sin validaciones duplicadas. -->
 
@@ -2107,11 +2113,20 @@ function avisoInventarioVenta(prod, cantidad){
 function avisoInventarioHTML(aviso){
   return aviso?'<div class="small" style="color:inherit;border-left:3px solid #d99b18;padding-left:6px;margin-top:3px">'+escapeHtml(String(aviso))+'</div>':'';
 }
+function avisoInventarioCompacto(aviso){
+  if(!aviso)return '';
+  const texto=/:\s*0\s+\S+\s+disponibles/.test(aviso) ? 'Sin existencia · Se registrará la venta' : 'Stock insuficiente · Se registrará la venta';
+  return '<span class="inv-aviso-compacto" title="'+escapeHtml(String(aviso))+'">⚠ '+texto+'</span>';
+}
+function nombreInventarioCarrito(item){
+  const aviso=avisoInventarioCarrito(item);
+  return '<span'+(aviso?' class="inv-nombre-alerta"':'')+'>'+escapeHtml(item.nombre)+'</span>'+avisoInventarioCompacto(aviso);
+}
 function avisoInventarioCarrito(item){
   if(item.manual)return '';
   const prod=productos.find(p=>String(p.codigo)===String(item.codigo));
   const cantidad=carrito.filter(i=>!i.manual&&String(i.codigo)===String(item.codigo)).reduce((s,i)=>s+Number(i.cantidad),0);
-  return avisoInventarioHTML(avisoInventarioVenta(prod,cantidad));
+  return avisoInventarioVenta(prod,cantidad);
 }
 
 function renderCart(){
@@ -2120,7 +2135,7 @@ function renderCart(){
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td>${item.codigo || ''}</td>
-      <td>${escapeHtml(item.nombre)}${esGranel(item)?'<div class="small">A granel · '+unidadGranel(item)+'</div>':''}${avisoInventarioCarrito(item)}</td>
+      <td>${nombreInventarioCarrito(item)}${esGranel(item)?'<div class="small">A granel · '+unidadGranel(item)+'</div>':''}</td>
       <td><div class="qty-stepper qty-cart-stepper"><button type="button" class="qty-step" data-step-cart="-1" data-codigo="${item.codigo}" aria-label="Disminuir cantidad de este producto">−</button><input type="number" min="${esGranel(item)?0.001:1}" step="${esGranel(item)?0.001:1}" value="${item.cantidad}" data-codigo="${item.codigo}" style="width:64px;padding:6px;border-radius:6px;border:1px solid #e6e7ea" class="inp-cant" /><button type="button" class="qty-step" data-step-cart="1" data-codigo="${item.codigo}" aria-label="Aumentar cantidad de este producto">+</button></div></td>
       <td>${formatMXN(valorItemActual(item).precio)}</td>
       <td>${formatMXN(valorItemActual(item).subtotal)}</td>
@@ -2915,7 +2930,7 @@ function abrirModalGranel(prod){
  const cerrar=()=>overlay.remove();$('gm-cerrar').onclick=cerrar;if(unidadGranel(prod)==='L')campo.value='1';
  modo.onchange=()=>{campo.value=modo.value==='peso'?(unidadGranel(prod)==='L'?'1':'350'):'20';$('gm-etiqueta').textContent=modo.value==='peso'?'Cantidad':'Importe en pesos';unidad.style.display=modo.value==='peso'?'':'none';actualizar()};
  let datos=null;
- function actualizar(){let gramos=modo.value==='peso'?(Number(campo.value)||0)*(unidad.value===unidadGranel(prod)?1000:1):((Number(campo.value)||0)/Number(prod.precio))*1000;gramos=modo.value==='importe'?Math.floor(gramos+1e-9):Math.round(gramos);const kg=gramos/1000;const importe=modo.value==='importe'?Number(Number(campo.value).toFixed(2)):redondearGranel50(kg*Number(prod.precio));const inv=gramosInventario(prod);const reservado=carrito.filter(x=>x.codigo===prod.codigo&&esGranel(x)).reduce((s,x)=>s+Math.round(Number(x.cantidad)*1000),0);datos=gramos>0&&Number.isFinite(kg)&&Number.isFinite(importe)&&importe>0?{kg,importe}:null;res.innerHTML=`<div>${unidadGranel(prod)==='L'?'Volumen':'Peso'}: <strong>${formatoGranel(kg,prod)}</strong> (${gramos.toLocaleString('es-MX')} ${unidadMenorGranel(prod)})</div><div>Total: <strong>${formatMXN(importe)}</strong></div>${inv!==null?'<div class="gm-existencia">Existencia: '+(inv/1000).toFixed(3)+' '+unidadGranel(prod)+'</div>':''}${!datos?'<div class="gm-error">Cantidad inválida</div>':''}${avisoInventarioHTML(avisoInventarioVenta(prod,(gramos+reservado)/1000))}`;$('gm-agregar').disabled=!datos;}
+ function actualizar(){let gramos=modo.value==='peso'?(Number(campo.value)||0)*(unidad.value===unidadGranel(prod)?1000:1):((Number(campo.value)||0)/Number(prod.precio))*1000;gramos=modo.value==='importe'?Math.floor(gramos+1e-9):Math.round(gramos);const kg=gramos/1000;const importe=modo.value==='importe'?Number(Number(campo.value).toFixed(2)):redondearGranel50(kg*Number(prod.precio));const inv=gramosInventario(prod);const reservado=carrito.filter(x=>x.codigo===prod.codigo&&esGranel(x)).reduce((s,x)=>s+Math.round(Number(x.cantidad)*1000),0);datos=gramos>0&&Number.isFinite(kg)&&Number.isFinite(importe)&&importe>0?{kg,importe}:null;res.innerHTML=`<div>${unidadGranel(prod)==='L'?'Volumen':'Peso'}: <strong>${formatoGranel(kg,prod)}</strong> (${gramos.toLocaleString('es-MX')} ${unidadMenorGranel(prod)})</div><div>Total: <strong>${formatMXN(importe)}</strong></div>${inv!==null?'<div class="gm-existencia">Existencia: '+(inv/1000).toFixed(3)+' '+unidadGranel(prod)+'</div>':''}${!datos?'<div class="gm-error">Cantidad inválida</div>':''}${avisoInventarioCompacto(avisoInventarioVenta(prod,(gramos+reservado)/1000))}`;$('gm-agregar').disabled=!datos;}
  campo.oninput=actualizar;unidad.onchange=actualizar;
  $('gm-agregar').onclick=()=>{if(!datos)return;const existente=carrito.find(x=>x.codigo===prod.codigo);if(existente){existente.unidadGranel=unidadGranel(prod);existente.cantidad=Math.round((existente.cantidad+datos.kg)*1000)/1000;existente.subtotal=Number((Number(existente.subtotal)+datos.importe).toFixed(2));}else carrito.push({codigo:prod.codigo,nombre:prod.nombre,precio:prod.precio,cantidad:datos.kg,subtotal:datos.importe,tipoVenta:'granel',unidadGranel:unidadGranel(prod),costoKg:Number(prod.costoKg)||0,manual:false});saveCart();renderCart();cerrar();if(cantidadInput)cantidadInput.value=1;enfocarBuscadorVenta();};
  actualizar();
