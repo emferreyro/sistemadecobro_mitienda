@@ -147,9 +147,24 @@ function expandirVentas(ventas){
 }
 function guardarResumenMes(ventas,net,mes){const key='mitienda_resumen_meses_v1', data=JSON.parse(localStorage.getItem(key)||'{}'), days={};for(const v of ventas){const d=fechaVenta(v);if(!d)continue;const k=fechaClave(d);days[k]=(days[k]||0)+(v.metodoPago==='Consumo interno'?0:Object.values(net(v)).reduce((a,b)=>a+b,0));}data[mes]=days;localStorage.setItem(key,JSON.stringify(data));}
 function period(v){const d=fechaVenta(v);return d?fechaClave(d).slice(0,7):null;}
-function weekTotal(hist,net,now=new Date()){
- const start=new Date(now.getFullYear(),now.getMonth(),now.getDate());start.setDate(start.getDate()-((start.getDay()+6)%7));
- const active=new Set(hist.map(period));const archived=JSON.parse(localStorage.getItem('mitienda_resumen_meses_v1')||'{}');let extra=0;for(const [month,days] of Object.entries(archived)){if(active.has(month))continue;for(const [day,total] of Object.entries(days))if(day>=fechaClave(start)&&day<=fechaClave(now))extra+=Number(total)||0;}return round(extra+hist.reduce((s,v)=>{const d=fechaVenta(v);return d&&d>=start&&d<=now&&v.metodoPago!=='Consumo interno'?s+Object.values(net(v)).reduce((a,b)=>a+b,0):s;},0));
+// Semana calendario (lunes a domingo), limitada al mes de la fecha consultada.
+function weekBounds(now=new Date()){
+ const start=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ start.setDate(start.getDate()-((start.getDay()+6)%7));
+ const end=new Date(start);end.setDate(end.getDate()+7);
+ const monthStart=new Date(now.getFullYear(),now.getMonth(),1);
+ const monthEnd=new Date(now.getFullYear(),now.getMonth()+1,1);
+ return {start:new Date(Math.max(start,monthStart)),end:new Date(Math.min(end,monthEnd))};
 }
-window.MiTiendaIntegridad={source,expandirVentas,guardarResumenMes,totals,fondo,setFondo,closeShift,period,weekTotal,estado,tamano,siguienteId,guardarVenta,guardarPosventa,recuperar,efectivoCerradoHoy,registrarCierreCaja};
+function weekTotal(hist,net,now=new Date(),parse=fechaVenta){
+ const {start,end}=weekBounds(now);
+ // Los meses respaldados no forman parte del acumulado semanal activo.
+ return round(hist.reduce((s,v)=>{const d=parse(v);return d&&d>=start&&d<end&&d<=now&&v.metodoPago!=='Consumo interno'?s+Object.values(net(v)).reduce((a,b)=>a+b,0):s;},0));
+}
+function periodLabels(now=new Date()){
+ const {start,end}=weekBounds(now),last=new Date(end);last.setDate(last.getDate()-1);
+ const short=d=>d.toLocaleDateString('es-MX',{day:'numeric',month:'short'});
+ return {day:short(now),week:start.getDate()+' al '+short(last),month:now.toLocaleDateString('es-MX',{month:'long',year:'numeric'})};
+}
+window.MiTiendaIntegridad={source,expandirVentas,guardarResumenMes,totals,fondo,setFondo,closeShift,period,weekBounds,weekTotal,periodLabels,estado,tamano,siguienteId,guardarVenta,guardarPosventa,recuperar,efectivoCerradoHoy,registrarCierreCaja};
 })();
