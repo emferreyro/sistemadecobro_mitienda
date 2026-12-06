@@ -1320,9 +1320,9 @@ body.neon #faltantesDialog{--rm-bg:#0b1624;--rm-ink:#e8f4ff;--rm-edge:#257d95;--
 <div class="historial-header">
   <div class="hist-left">
     <div><strong>Historial de ventas</strong><div class="small" style="margin-top:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:start">
-<div style="min-width:0;text-align:center"><span style="display:block;font-size:12px;line-height:1.3">Hoy</span><strong id="historialHoy" style="display:block;font-size:12px;font-weight:500;line-height:1.35;overflow-wrap:anywhere;font-variant-numeric:tabular-nums">$0.00</strong></div>
-<div style="min-width:0;text-align:center"><span style="display:block;font-size:12px;line-height:1.3">Semana</span><strong id="historialSemana" style="display:block;font-size:12px;font-weight:500;line-height:1.35;overflow-wrap:anywhere;font-variant-numeric:tabular-nums">$0.00</strong></div>
-<div style="min-width:0;text-align:center"><span style="display:block;font-size:12px;line-height:1.3">Mes</span><strong id="historialMes" style="display:block;font-size:12px;font-weight:500;line-height:1.35;overflow-wrap:anywhere;font-variant-numeric:tabular-nums">$0.00</strong></div>
+<div style="min-width:0;text-align:center"><span style="display:block;font-size:12px;line-height:1.3">Hoy</span><strong id="historialHoy" style="display:block;font-size:12px;font-weight:500;line-height:1.35;overflow-wrap:anywhere;font-variant-numeric:tabular-nums">$0.00</strong><small id="historialHoyPeriodo" style="display:block;font-size:10px;line-height:1.25;opacity:.8;overflow-wrap:anywhere"></small></div>
+<div style="min-width:0;text-align:center"><span style="display:block;font-size:12px;line-height:1.3">Semana</span><strong id="historialSemana" style="display:block;font-size:12px;font-weight:500;line-height:1.35;overflow-wrap:anywhere;font-variant-numeric:tabular-nums">$0.00</strong><small id="historialSemanaPeriodo" style="display:block;font-size:10px;line-height:1.25;opacity:.8;overflow-wrap:anywhere"></small></div>
+<div style="min-width:0;text-align:center"><span style="display:block;font-size:12px;line-height:1.3">Mes</span><strong id="historialMes" style="display:block;font-size:12px;font-weight:500;line-height:1.35;overflow-wrap:anywhere;font-variant-numeric:tabular-nums">$0.00</strong><small id="historialMesPeriodo" style="display:block;font-size:10px;line-height:1.25;opacity:.8;overflow-wrap:anywhere"></small></div>
 </div>
 <div class="small cobros-hoy-panel" style="margin-top:10px;padding-top:10px;border-top:1px solid currentColor;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;align-items:start">
 <div style="min-width:0;text-align:center"><span style="display:block;font-size:12px;line-height:1.3">Turno actual</span><strong id="historialTurno" style="display:block;font-size:12px;font-weight:500;line-height:1.35;overflow-wrap:anywhere;font-variant-numeric:tabular-nums">$0.00</strong></div>
@@ -4403,7 +4403,11 @@ function actualizarResumenHistorial(){
   elHoy.textContent = formatMXN(sum(t.day));
   document.getElementById('historialTurno').textContent=formatMXN(sum(t.turn));
   document.getElementById('historialCalendario').textContent=formatMXN(sum(t.actual));
-  document.getElementById('historialSemana').textContent=formatMXN(MiTiendaIntegridad.weekTotal(historial,posVentaPagosNetos));
+  document.getElementById('historialSemana').textContent=formatMXN(MiTiendaIntegridad.weekTotal(historial,v=>({total:posVentaMontoNeto(v)}),hoy,parseVentaDate));
+  const periodos=MiTiendaIntegridad.periodLabels(hoy);
+  document.getElementById('historialHoyPeriodo').textContent=periodos.day;
+  document.getElementById('historialSemanaPeriodo').textContent=periodos.week;
+  document.getElementById('historialMesPeriodo').textContent=periodos.month;
   elMes.textContent = formatMXN(totalMes);
   elTotal.textContent = formatMXN(totalGeneral);
   try{ updateCashUI(); }catch(e){}
@@ -4470,12 +4474,15 @@ document.getElementById('btnExportCSV')?.addEventListener('click', exportHistori
 function ventasExportablesPeriodo(periodo, fecha, hasta=null){
   const inicio=new Date(fecha+'T00:00:00');
   const fin=new Date(inicio);
-  if(periodo==='semana') inicio.setDate(inicio.getDate()-((inicio.getDay()+6)%7));
-  if(periodo==='mes') inicio.setDate(1);
-  fin.setTime(inicio.getTime());
-  if(periodo==='semana') fin.setDate(fin.getDate()+7);
-  else if(periodo==='mes') fin.setMonth(fin.getMonth()+1);
-  else fin.setDate(fin.getDate()+1);
+  if(periodo==='semana'){
+    const limites=MiTiendaIntegridad.weekBounds(inicio);
+    inicio.setTime(limites.start.getTime());fin.setTime(limites.end.getTime());
+  }else{
+    if(periodo==='mes') inicio.setDate(1);
+    fin.setTime(inicio.getTime());
+    if(periodo==='mes') fin.setMonth(fin.getMonth()+1);
+    else fin.setDate(fin.getDate()+1);
+  }
   let desdeTurno=null;
   if(periodo==='turno'){
     const records=JSON.parse(localStorage.getItem('sistemacobro_turnos_v2')||'{}').records||[];
