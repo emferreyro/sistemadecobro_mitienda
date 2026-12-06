@@ -1106,6 +1106,17 @@ body.neon #faltantesDialog{--rm-bg:#0b1624;--rm-ink:#e8f4ff;--rm-edge:#257d95;--
 .inv-aviso-compacto{display:block;font-size:11px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;width:0;min-width:100%;font-weight:400;margin:0;padding:0;border:0;}
 body.dark .inv-nombre-alerta,body.dark .inv-aviso-compacto,body.neon .inv-nombre-alerta,body.neon .inv-aviso-compacto{color:#ff8888!important;}
 </style>
+<style id="cart-column-compact">
+/* Solo carrito de venta: columnas auxiliares al ancho de su contenido. */
+#panel-venta .cart-table-scroll > table {table-layout:auto!important;}
+#panel-venta .cart-table-scroll > table :is(th,td):nth-child(2) {width:100%;overflow-wrap:anywhere;}
+#panel-venta .cart-table-scroll > table :is(th,td):is(:nth-child(3),:nth-child(4),:nth-child(5),:nth-child(6)) {width:1%!important;white-space:nowrap;padding-inline:4px!important;}
+#panel-venta .cart-table-scroll > table :is(th,td):is(:nth-child(4),:nth-child(5)) {text-align:right;font-variant-numeric:tabular-nums;}
+#panel-venta .cart-table-scroll .qty-cart-stepper {gap:2px;width:max-content;}
+#panel-venta .cart-table-scroll .qty-cart-stepper input[type="number"] {width:49px!important;min-width:49px!important;max-width:49px!important;padding-inline:2px!important;}
+#panel-venta .cart-table-scroll .qty-cart-stepper .qty-step {min-width:25px;flex-basis:25px;}
+#panel-venta .cart-table-scroll .btn-remove {padding-inline:6px;white-space:nowrap;}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1193,7 +1204,7 @@ body.dark .inv-nombre-alerta,body.dark .inv-aviso-compacto,body.neon .inv-nombre
           <div class="venta-operacion-orden" style="margin-top:14px">
             <div class="cart-table-scroll"><table class="table" aria-describedby="cart-desc">
               <thead>
-                <tr><th>Código</th><th>Nombre</th><th style="width:155px">Cant.</th><th style="width:120px">Precio</th><th style="width:120px">Subtotal</th><th></th></tr>
+                <tr><th>Código</th><th>Nombre</th><th>Cant.</th><th>Precio</th><th>Subtotal</th><th></th></tr>
               </thead>
               <tbody id="cart-body"></tbody>
             </table></div>
