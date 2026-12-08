@@ -1123,6 +1123,7 @@ body.dark .inv-nombre-alerta,body.dark .inv-aviso-compacto,body.neon .inv-nombre
 <button class="btn btn-outline" id="btnCambiarLogo" title="Cambiar logo">🖼️ Logo</button>
 <!-- 🆕 Botón de tema -->
 <button class="btn btn-outline" id="btnToggleTheme" title="Cambiar tema">🌓 Tema</button>
+<button class="btn btn-outline" id="btnEmpleados" title="Administrar empleados">👥 Empleados</button>
 <button class="btn btn-outline" id="btnReporte" title="Reporte">📊 Reporte</button>
 <button class="btn btn-outline" id="btnGenCodigo" title="Generador de códigos">🏷️ Códigos</button>
 <button class="btn btn-outline" id="btnTicketConfig" title="Configurar ticket">⚙️ Ticket</button>
@@ -5250,5 +5251,6 @@ document.addEventListener('DOMContentLoaded', attach);
 MiTiendaGastos.init({admin:()=>isAdmin,blocked:()=>cierreVentasActivo,update:()=>{updateCashUI();}});
 gastosAdminVisibilidad();
 </script>
+<script src="js/empleados.js"></script>
 </body>
 </html>
