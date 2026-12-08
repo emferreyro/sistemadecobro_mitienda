@@ -1458,7 +1458,7 @@ body.dark .inv-nombre-alerta,body.dark .inv-aviso-compacto,body.neon .inv-nombre
   </div>
 </div>
 
-<script src="js/bitacora.js"></script><script>MiTiendaBitacora.install();</script>
+<script src="js/cajeros.js"></script><script src="js/bitacora.js"></script><script>MiTiendaBitacora.install();</script>
 <script src="js/pos_integridad.js"></script>
 <script src="js/gastos_caja.js"></script>
 <script src="js/cierre_mensual.js"></script>
@@ -1626,7 +1626,7 @@ function cambiarVentaEspera(i){
     delete siguiente.pendiente;
     localStorage.setItem(KEY_VENTAS_ESPERA,JSON.stringify(siguiente));
   }catch(e){alert('No se pudo completar el cambio de venta. Recarga para recuperar las ventas antes de cobrar.');location.reload();return;}
-  ventasEspera=siguiente;carrito=entrante?.items||[];
+  ventasEspera=siguiente;carrito=entrante?.items||[];MiTiendaCajeros.markCart();
   restaurarCobroEspera(entrante?.cobro);
   inputBusqueda.value='';cantidadInput.value=1;ocultarSugerencias();
   renderCart();enfocarBuscadorVenta();
@@ -1949,7 +1949,7 @@ function sincronizarCatalogoRecibo(){
 }
 window.addEventListener('storage',e=>{if(e.key===KEY_PRODUCTS){try{sincronizarCatalogoRecibo();}catch(err){console.error('No se pudo actualizar catálogo',err);}}});
 
-function saveCart(){ localStorage.setItem(KEY_CART, JSON.stringify(carrito)); }
+function saveCart(){ localStorage.setItem(KEY_CART, JSON.stringify(carrito)); MiTiendaCajeros.markCart(); }
 function saveHistory(){ invalidarCacheBusquedaRapida(); localStorage.setItem(KEY_HISTORY, JSON.stringify(historial)); }
 /* Aviso preventivo antes de llegar a 4 MB (datos locales de este navegador). */
 function mostrarEstadoAlmacenamiento(){
@@ -3277,6 +3277,7 @@ cargoBancoPct.addEventListener('input',updatePaymentChange);
 pagoInput.addEventListener('input',updatePaymentChange);
 
 btnFinalizar.addEventListener('click', ()=> {
+  if(!MiTiendaCajeros.requireSession())return;
   try{if(sincronizarCatalogoRecibo()){alert('El catálogo cambió. Revisa la venta y vuelve a finalizar.');return;}}catch(e){alert(e.message);return;}
   if(carrito.length === 0){alert('El carrito está vacío.');return;}
   if(esConsumoInterno()&&!confirm('¿Registrar consumo interno por '+formatMXN(currentTotal)+'? Se descontarán los productos del inventario y no se registrará ningún cobro.'))return;
@@ -3347,6 +3348,7 @@ btnFinalizar.addEventListener('click', ()=> {
 
 const ahora = new Date();
   const venta = {
+    ...(MiTiendaCajeros.current()||{}),
     id: MiTiendaIntegridad.siguienteId(historial),
     fecha: ahora.toLocaleString(),
     fechaISO: ahora.toISOString(),
@@ -3361,7 +3363,7 @@ const ahora = new Date();
   try{
     MiTiendaIntegridad.guardarVenta({venta,productos:productosNuevos,historial,historyKey:KEY_HISTORY,productsKey:KEY_PRODUCTS,cartKey:KEY_CART});
   }catch(e){alert(e.message);location.reload();return;}
-  productos=productosNuevos;historial.unshift(venta);carrito=[];
+  productos=productosNuevos;historial.unshift(venta);carrito=[];MiTiendaCajeros.markCart();
   invalidarCacheBusquedaRapida();
   renderProducts();
   mostrarEstadoAlmacenamiento();
@@ -3535,7 +3537,7 @@ function posVentaDecorar(card,v){
   const color=posVentaColor(v);
   if(color.borde){ card.dataset.posventaEstado=posVentaEstado(v); }
   const titulo=card.querySelector('[data-hist-title]');
-  if(titulo) titulo.textContent=posVentaEtiqueta(v)+' #'+v.id;
+  if(titulo) titulo.textContent=posVentaEtiqueta(v)+' #'+v.id+(v.cajero?' · '+v.cajero:'');
   const monto=card.querySelector('[data-hist-total]');
   if(monto){ if(color.borde) monto.style.color='inherit'; monto.textContent=formatMXN(posVentaEstado(v)==='consumo_interno' ? (Number(v.total)||0) : posVentaMontoNeto(v)); }
   const meta=card.querySelector('[data-hist-meta]');
@@ -3566,6 +3568,7 @@ function posVentaDecorar(card,v){
   ticket.before(btn);
 }
 function posVentaAbrir(v){
+  if(!MiTiendaCajeros.requireSession())return;
   if(!isAdmin)return;
   if(!posVentaEsDeHoy(v)){alert('Solo puedes realizar acciones en ventas de hoy.');renderHistorial();return;}
   if(v.movimiento || historial.some(m=>String(m.movimiento?.origen)===String(v.id))){alert('Esta venta tiene ajustes de la versión anterior. Consulta al administrador.');return;}
@@ -3729,6 +3732,7 @@ function posVentaAbrir(v){
   motivo.onchange=()=>{ q('[data-otro]').hidden=motivo.value!=='Otro'; q('[data-apto-wrap]').hidden=motivo.value!=='Otro'; q('[data-apto]').checked=false; resumen(); };
   q('[data-otro]').oninput=resumen; q('[data-apto]').onchange=resumen; dev.oninput=resumen; dev.onchange=resumen; q('[data-add]').onclick=crearFilaEntrega; q('[data-x]').onclick=()=>modal.remove();
   q('[data-ok]').onclick=()=>{ try{
+    if(!MiTiendaCajeros.allowed())throw Error('La sesión del cajero ya no está autorizada.');
     if(!isAdmin)throw Error('Operación exclusiva de Modo Admin.');
     posVentaValidarDia(v);
     const razon=motivo.value==='Otro'?q('[data-otro]').value.trim():motivo.value; if(!razon){motivo.focus();throw Error('Selecciona o especifica el motivo antes de finalizar.');}
@@ -3769,6 +3773,7 @@ function posVentaAbrir(v){
     }
     const now=new Date();
     const mov={
+      ...(MiTiendaCajeros.current()||{}),
       id:String(ventaActual.id)+":"+now.toISOString()+":"+baseMovs.length,
       tipo: tipo.value==='consumo_interno' ? 'consumo_interno' : (tipo.value==='cambio' ? 'cambio' : 'devolucion'),
       fecha: now.toLocaleString(), fechaISO: now.toISOString(), motivo: razon, total: x.total,
@@ -4041,6 +4046,7 @@ function armarTextoTicket(v){
   if(v.fecha){
     lineas.push(center(String(v.fecha)));
   }
+  if(v.cajero)lineas.push('Cajero: '+String(v.cajero).replace(/[\r\n]/g,' '));
   lineas.push(line('-'));
 
   // ENCABEZADO DETALLE
@@ -4592,7 +4598,7 @@ async function cerrarTurno(tipo){
   const t=MiTiendaIntegridad.totals(historial,posVentaPagosNetos), start=getCashStartToday();
   const vales=MiTiendaGastos.snapshot(), gastos=MiTiendaGastos.sum(vales);
   const esperado=Math.round((start+t.turn.Efectivo-gastos)*100)/100;
-  const operador=prompt('Nombre del cajero que entrega la caja:');if(operador===null)return;if(!operador.trim()){alert('Escribe el nombre del cajero.');return;}
+  if(!MiTiendaCajeros.requireSession())return;const operador=MiTiendaCajeros.current()?.cajero||prompt('Nombre del cajero que entrega la caja:');if(operador===null)return;if(!operador.trim()){alert('Escribe el nombre del cajero.');return;}
   const raw=prompt('Efectivo esperado: '+formatMXN(esperado)+'\nEfectivo contado:',String(Math.max(0,esperado)));if(raw===null)return;
   const contado=Number(raw);if(!raw.trim()||!Number.isFinite(contado)||contado<0){alert('Importe inválido.');return;}
   const nota=prompt('Observaciones (opcional):','');if(nota===null)return;
@@ -4991,6 +4997,7 @@ document.addEventListener('change', (e) => {
 /* === Botón Salir: regresar a la pantalla inicial === */
 if (typeof btnAdminLogout !== 'undefined' && btnAdminLogout) {
   btnAdminLogout.addEventListener('click', () => {
+    if(MiTiendaCajeros.enabled()){MiTiendaCajeros.logout();return;}
     if (confirm('¿Deseas salir del sistema y regresar al inicio?')) {
       window.location.replace('index.html');
     }
