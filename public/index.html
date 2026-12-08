@@ -1141,9 +1141,7 @@ body.dark .inv-nombre-alerta,body.dark .inv-aviso-compacto,body.neon .inv-nombre
         <button id="nav-historial">Historial</button>
       </div>
       <div id="adminArea" style="display:flex;align-items:center;gap:8px">
-        <button id="btnAdminLogout" class="btn btn-outline" style="display:none">🚪 Salir</button>
         <button id="btnToggleTheme" class="btn btn-outline" title="Cambiar tema">🌓 Tema</button>
-        <button id="btnChangeAdminPass" class="btn btn-outline" style="display:none" title="Cambiar clave de administrador">🔑 Clave</button>
       </div>
       <button id="btnVersionFull" class="btn btn-outline" title="Modo Admin">🔐 Modo Admin</button>
       <button id="btnAccesorios" class="btn btn-outline" title="Accesorios para tu negocio">🛠️ accesorios</button>
@@ -1283,7 +1281,7 @@ body.dark .inv-nombre-alerta,body.dark .inv-aviso-compacto,body.neon .inv-nombre
           </div>
           <div class="histHeaderRow">
             <div><strong>Productos</strong><div class="small">Agregar o editar productos</div></div>
-            <div id="adminControls" style="display:none"></div>
+            
           </div>
 
           <div class="catalogo-form-principal">
@@ -1348,8 +1346,8 @@ body.dark .inv-nombre-alerta,body.dark .inv-aviso-compacto,body.neon .inv-nombre
 <button class="btn btn-outline" id="btnCierreDia" type="button">Cierre del día</button>
 <button class="btn btn-outline" id="btnCierreMensual" type="button" title="Requiere clave de administrador y respaldo verificado">🔒 Cierre mensual y respaldo</button>
 </div>
-            <div id="adminHistControls" style="display:none">
-<button id="btnExportCSV" class="btn btn-outline">Reporte Ventas</button>
+            <div id="adminHistControls">
+<button id="btnExportCSV" class="btn btn-outline" title="Requiere contraseña de Modo Admin">🔒 Respaldo de ventas</button>
             </div>
             </div>
           </div>
@@ -1414,10 +1412,8 @@ body.dark .inv-nombre-alerta,body.dark .inv-aviso-compacto,body.neon .inv-nombre
 <script src="js/fp.min.js"></script>
 <script>
 /* CONFIG y KEYS */
-const ADMIN_PASSWORD_DEFAULT = 'admin'; // solo instalaciones nuevas; se respetan las claves locales existentes
 const SUPPORT_MASTER_CODE = 'mi tienda*'; // 👈 Código maestro de soporte (cámbialo)
-const KEY_ADMIN_PASSWORD = 'sistemacobro_admin_password_v2';
-// Clave LOCAL de acceso a fullv; independiente de la clave para caja/administración en index.
+// Clave administrativa única para acceso a fullv y operaciones protegidas en index.
 const KEY_FULLV_ACCESS_PASSWORD = 'sistemacobro_fullv_access_password_v1';
 function getFullvAccessPassword(){ return localStorage.getItem(KEY_FULLV_ACCESS_PASSWORD) || 'admin'; }
 function setFullvAccessPassword(value){ localStorage.setItem(KEY_FULLV_ACCESS_PASSWORD, value); }
@@ -1429,12 +1425,6 @@ const KEY_CASH_LOG = 'sistemacobro_cash_log_v1';
 
 const KEY_LOGO = 'sistemacobro_logo_v2';
 
-function getAdminPassword(){
-  return localStorage.getItem(KEY_ADMIN_PASSWORD) || ADMIN_PASSWORD_DEFAULT;
-}
-function setAdminPassword(newPass){
-  localStorage.setItem(KEY_ADMIN_PASSWORD, newPass);
-}
 const MAX_PRODUCTS = 50;
 // Index conserva el modo gratuito hasta comprobar la licencia real de FULLV.
 // La autorización se comparte con guardFullv.js mediante la misma clave local.
@@ -1712,7 +1702,7 @@ function cambiarVentaEspera(i){
 }
 
 let historial = [];
-let isAdmin = false;
+
 let currentTotal = 0;
 
 /* UI refs */
@@ -1793,9 +1783,6 @@ void 0 && prodCostoCostal.addEventListener('input',()=>{const peso=Number(prodPe
 const btnAddProd = document.getElementById('btn-add-prod');
 const btnClearAll = null; // El borrado solo se realiza mediante cierre mensual autorizado y respaldo verificado.
 const btnExportCSV = document.getElementById('btnExportCSV');
-const btnAdminLogout = document.getElementById('btnAdminLogout');
-const adminControls = document.getElementById('adminControls');
-const adminHistControls = document.getElementById('adminHistControls');
 const shortcutVenta = document.getElementById('shortcut-venta');
 const shortcutProd = document.getElementById('shortcut-productos');
 const shortcutHist = document.getElementById('shortcut-hist');
@@ -3263,7 +3250,7 @@ function posVentaAbrir(v){
   if(document.getElementById('posventa-modal')) return;
   const catalogoOriginal=localStorage.getItem(KEY_PRODUCTS), historialOriginal=localStorage.getItem(KEY_HISTORY);
   const disponibles=posVentaDisponibles(v); if(!disponibles.length) return;
-  if(!isAdmin && posVentaRequiereClave()){
+  if(posVentaRequiereClave()){
     const clave=prompt('Contraseña de Modo Admin para acceder a Acciones:');
     if(clave===null)return;
     if(clave!==getFullvAccessPassword()){alert('Contraseña incorrecta. No se abrió Acciones.');return;}
@@ -3364,7 +3351,7 @@ function posVentaAbrir(v){
         const meta=[p.marca,p.grupo].filter(Boolean).join(' · ');
         const costo = Number.isFinite(Number(costoUnitarioInterno(p))) ? formatMXN(Number(costoUnitarioInterno(p))) : 'N/D';
         const precioVenta = formatMXN(Number(p.precio)||0)+(esGranel(p)?(' / '+unidadGranel(p)):'');
-        btn.innerHTML='<strong>'+escapeHtml(String(p.codigo||''))+' · '+escapeHtml(p.nombre||'')+'</strong><div class="small">'+escapeHtml(meta)+(meta?' · ':'')+(esGranel(p)?'A granel':'Por pieza')+'</div><div class="small">Precio venta: <strong>'+precioVenta+'</strong>'+(isAdmin?' · Costo: <strong>'+costo+'</strong>':'')+'</div>';
+        btn.innerHTML='<strong>'+escapeHtml(String(p.codigo||''))+' · '+escapeHtml(p.nombre||'')+'</strong><div class="small">'+escapeHtml(meta)+(meta?' · ':'')+(esGranel(p)?'A granel':'Por pieza')+'</div><div class="small">Precio venta: <strong>'+precioVenta+'</strong>'+'</div>';
         btn.addEventListener('click',()=>{
           state.producto=p; seleccionado.hidden=false; qty.hidden=false;
           for(const el of resultados.children) el.setAttribute('aria-pressed','false');
@@ -3373,7 +3360,7 @@ function posVentaAbrir(v){
           resultados.hidden=true;
           const costoSel = Number.isFinite(Number(costoUnitarioInterno(p))) ? formatMXN(Number(costoUnitarioInterno(p))) : 'N/D';
           const precioSel = formatMXN(Number(p.precio)||0)+(esGranel(p)?(' / '+unidadGranel(p)):'');
-          seleccionado.innerHTML='<div style="font-weight:700">'+escapeHtml(String(p.codigo||''))+' · '+escapeHtml(p.nombre||'')+'</div><div class="small">'+escapeHtml(meta)+(meta?' · ':'')+(esGranel(p)?'A granel':'Por pieza')+'</div><div class="small">Precio venta: <strong>'+precioSel+'</strong>'+(isAdmin?' · Costo: <strong>'+costoSel+'</strong>':'')+'</div>';
+          seleccionado.innerHTML='<div style="font-weight:700">'+escapeHtml(String(p.codigo||''))+' · '+escapeHtml(p.nombre||'')+'</div><div class="small">'+escapeHtml(meta)+(meta?' · ':'')+(esGranel(p)?'A granel':'Por pieza')+'</div><div class="small">Precio venta: <strong>'+precioSel+'</strong>'+'</div>';
           resumen();
         });
         resultados.append(btn);
@@ -3917,7 +3904,12 @@ async function exportHistorialCSV(){
   const a = document.createElement('a'); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
   alert('💾 Respaldo descargado (revisa tu carpeta de Descargas).');
 }
-document.getElementById('btnExportCSV') && document.getElementById('btnExportCSV').addEventListener('click', exportHistorialCSV);
+document.getElementById('btnExportCSV') && document.getElementById('btnExportCSV').addEventListener('click', ()=>{
+  const clave=prompt('Contraseña de Modo Admin para respaldar las ventas:');
+  if(clave===null)return;
+  if(clave!==getFullvAccessPassword()){alert('Contraseña incorrecta.');return;}
+  exportHistorialCSV();
+});
 
 /* Cierres operativos y respaldo mensual */
 let cierreVentasActivo = false;
@@ -3925,7 +3917,7 @@ async function cerrarMesConRespaldo(){
   if(cierreVentasActivo)return;
   const clave=prompt('Clave de administrador para cierre mensual y respaldo:');
   if(clave===null)return;
-  if(clave!==getAdminPassword()){alert('Clave incorrecta.');return;}
+  if(clave!==getFullvAccessPassword()){alert('Clave incorrecta.');return;}
   if(!confirmarVentasAbiertasParaCierre())return;
   const btn=document.getElementById('btnCierreMensual');
   cierreVentasActivo=true;if(btn)btn.disabled=true;
@@ -3945,7 +3937,7 @@ async function cerrarMesConRespaldo(){
     const contenido=MiTiendaCierreMensual.csv(plan,crearArchivoCierre);
     if(!await MiTiendaCierreMensual.verificar(nombre,contenido))return;
     if(!estable())throw Error('El historial cambió durante el respaldo. Recarga y vuelve a intentar.');
-    if(clave!==getAdminPassword())throw Error('La clave cambió durante el cierre.');
+    if(clave!==getFullvAccessPassword())throw Error('La clave cambió durante el cierre.');
     const ahoraGastos=(await MiTiendaGastos.all()).filter(g=>String(g.dia).startsWith(plan.mes+'-'));
     if(JSON.stringify(ahoraGastos)!==JSON.stringify(plan.todosGastos))throw Error('Los gastos del mes cambiaron durante el respaldo.');
     const ahoraCierres=(JSON.parse(localStorage.getItem('sistemacobro_turnos_v2')||'{}').records||[]).filter(c=>String(c.fecha).startsWith(plan.mes+'-'));
@@ -4030,7 +4022,7 @@ document.getElementById('btnCierreDia').onclick=()=>cerrarTurno('dia');
 document.getElementById('btnCashEdit') && document.getElementById('btnCashEdit').addEventListener('click', ()=>{
   const pass = prompt('Clave de administrador para editar el inicio:');
   if(pass === null) return;
-  if(pass !== getAdminPassword()){ alert('Clave incorrecta.'); return; }
+  if(pass !== getFullvAccessPassword()){ alert('Clave incorrecta.'); return; }
 
   const actual = getCashStartForToday();
   const next = prompt('Inicio del turno (efectivo inicial):', String(actual));
@@ -4056,94 +4048,6 @@ shortcutHist && shortcutHist.addEventListener('click', ()=> { showPanel(panelHis
 
 const KEY_POSVENTA_CLAVE='mitienda_posventa_requiere_clave_v1';
 function posVentaRequiereClave(){return localStorage.getItem(KEY_POSVENTA_CLAVE)==='1';}
-function adminSignedIn(){
-  const btnChangeAdminPass = document.getElementById('btnChangeAdminPass');
-  if(btnChangeAdminPass) btnChangeAdminPass.style.display = 'inline-flex';
-
-  isAdmin = true;
-  if(adminControls) adminControls.style.display = 'block';
-  if(adminHistControls) adminHistControls.style.display = 'block';
-  btnAdminLogout.style.display = 'inline-block';
-  renderProducts();
-  alert('Modo administrador activado.');
-  showPanel(panelProductos);
-}
-function adminSignedOut(){
-  const btnChangeAdminPass = document.getElementById('btnChangeAdminPass');
-  if(btnChangeAdminPass) btnChangeAdminPass.style.display = 'none';
-
-  isAdmin = false;
-  document.getElementById('posventa-modal')?.remove();
-  if(adminControls) adminControls.style.display = 'none';
-  if(adminHistControls) adminHistControls.style.display = 'none';
-  btnAdminLogout.style.display = 'none';
-  renderProducts();
-  alert('Sesión de administrador cerrada.');
-}
-
-/* Mantener pulsado el logo 3s para admin */
-let logoPressTimer = null;
-logoImg.addEventListener('mousedown', ()=> {
-  logoPressTimer = setTimeout(()=>{
-    const pass = prompt('Ingresa contraseña de administrador:');
-    if(pass === getAdminPassword()){ adminSignedIn(); } else { alert('Contraseña incorrecta.'); }
-  }, 3000);
-});
-logoImg.addEventListener('mouseup', ()=> { if(logoPressTimer) clearTimeout(logoPressTimer); });
-logoImg.addEventListener('mouseleave', ()=> { if(logoPressTimer) clearTimeout(logoPressTimer); });
-logoImg.addEventListener('touchstart', ()=> {
-  logoPressTimer = setTimeout(()=>{
-    const pass = prompt('Ingresa contraseña de administrador:');
-    if(pass === getAdminPassword()){ adminSignedIn(); } else { alert('Contraseña incorrecta.'); }
-  }, 3000);
-});
-logoImg.addEventListener('touchend', ()=> { if(logoPressTimer) clearTimeout(logoPressTimer); });
-
-btnAdminLogout.addEventListener('click', ()=> { if(!confirm('Cerrar sesión de administrador?')) return; adminSignedOut(); });
-
-const btnChangeAdminPass = document.getElementById('btnChangeAdminPass');
-btnChangeAdminPass && btnChangeAdminPass.addEventListener('click', ()=>{
-  const current = prompt('Clave actual de administrador:');
-  if(current === null) return;
-  if(current !== getAdminPassword()){ alert('Clave incorrecta.'); return; }
-
-  const next = prompt('Nueva clave (mínimo 4 caracteres):');
-  if(next === null) return;
-  const np = String(next).trim();
-  if(np.length < 4){ alert('La clave debe tener al menos 4 caracteres.'); return; }
-
-  const confirm2 = prompt('Confirma la nueva clave:');
-  if(confirm2 === null) return;
-  if(String(confirm2).trim() !== np){ alert('No coincide la confirmación.'); return; }
-
-  setAdminPassword(np);
-  alert('Clave actualizada.');
-});
-
-
-function soporteResetAdmin(){
-  const code = prompt('Soporte: ingresa el CÓDIGO MAESTRO para resetear la clave de admin:');
-  if(code === null) return;
-  if(code.trim() !== SUPPORT_MASTER_CODE){
-    alert('Código maestro incorrecto.');
-    return;
-  }
-  const p1 = prompt('Nueva clave de admin (mínimo 4 caracteres):');
-  if(p1 === null) return;
-  if(p1.trim().length < 4){
-    alert('La clave debe tener al menos 4 caracteres.');
-    return;
-  }
-  const p2 = prompt('Confirma la nueva clave de admin:');
-  if(p2 === null) return;
-  if(p1 !== p2){
-    alert('Las claves no coinciden.');
-    return;
-  }
-  setAdminPassword(p1.trim());
-  alert('✅ Clave de admin reestablecida.');
-}
-
 function setupSoporteButton(){
   if(!btnSoporte) return;
 
@@ -4155,7 +4059,7 @@ function setupSoporteButton(){
     timer = setTimeout(()=>{
       longPressed = true;
       try{ navigator.vibrate && navigator.vibrate(80); }catch(_){}
-      soporteResetAdmin();
+      openFullvPasswordModal(true);
     }, 3000);
   };
 
