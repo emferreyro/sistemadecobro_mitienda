@@ -3263,6 +3263,11 @@ function posVentaAbrir(v){
   if(document.getElementById('posventa-modal')) return;
   const catalogoOriginal=localStorage.getItem(KEY_PRODUCTS), historialOriginal=localStorage.getItem(KEY_HISTORY);
   const disponibles=posVentaDisponibles(v); if(!disponibles.length) return;
+  if(!isAdmin && posVentaRequiereClave()){
+    const clave=prompt('Contraseña de Modo Admin para acceder a Acciones:');
+    if(clave===null)return;
+    if(clave!==getFullvAccessPassword()){alert('Contraseña incorrecta. No se abrió Acciones.');return;}
+  }
   const modal=document.createElement('div'); modal.id='posventa-modal'; modal.className='modal';
   const box=document.createElement('div'); box.className='modal-box'; box.style.cssText='width:min(760px,96vw);max-width:760px;max-height:88vh;overflow:auto;box-sizing:border-box';
   box.innerHTML=`<style>
@@ -3425,11 +3430,6 @@ function posVentaAbrir(v){
     const x=calcular();
 
     if(!confirm(tipo.value==='consumo_interno' ? 'Confirma marcar la venta como consumo interno.' : ('Confirma el movimiento y '+(x.total<0?'la devolución de '+formatMXN(-x.total):x.total>0?'el cobro de '+formatMXN(x.total):'el cambio sin diferencia')+'.'))) return;
-    if(!isAdmin && posVentaRequiereClave()){
-      const clave=prompt('Contraseña de administrador para confirmar la operación:');
-      if(clave===null)return;
-      if(clave!==getFullvAccessPassword())throw Error('Contraseña incorrecta. No se modificó la venta.');
-    }
     if(localStorage.getItem(KEY_HISTORY)!==historialOriginal || localStorage.getItem(KEY_PRODUCTS)!==catalogoOriginal) throw Error('Los datos cambiaron. Recarga y vuelve a revisar la venta.');
     const catalogo=JSON.parse(catalogoOriginal||"[]");
     const historialNuevo=JSON.parse(historialOriginal||"[]");
