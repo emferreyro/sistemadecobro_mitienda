@@ -1120,7 +1120,8 @@ body.dark .inv-nombre-alerta,body.dark .inv-aviso-compacto,body.neon .inv-nombre
 #panel-venta .cart-table-scroll .qty-cart-stepper .qty-step {min-width:26px;flex-basis:26px;}
 #panel-venta .cart-table-scroll .btn-remove {padding-inline:9px;white-space:nowrap;}
 </style>
-<style>body{--clas-bg:#fffefa;--clas-ink:#172033;--clas-field:#fff;--clas-line:#cdd8ad;--clas-save:#426800}body.pink{--clas-bg:#fff7fc;--clas-ink:#622341;--clas-field:#fffafd;--clas-line:#d6b5ed;--clas-save:#7924ad}body.dark{--clas-bg:#191919;--clas-ink:#f1f5f9;--clas-field:#242424;--clas-line:#50565e;--clas-save:#495762}body.neon{--clas-bg:#0b1624;--clas-ink:#e8f4ff;--clas-field:#101e2d;--clas-line:#285569;--clas-save:#07647c}</style></head>
+<style>body{--clas-bg:#fffefa;--clas-ink:#172033;--clas-field:#fff;--clas-line:#cdd8ad;--clas-save:#426800}body.pink{--clas-bg:#fff7fc;--clas-ink:#622341;--clas-field:#fffafd;--clas-line:#d6b5ed;--clas-save:#7924ad}body.dark{--clas-bg:#191919;--clas-ink:#f1f5f9;--clas-field:#242424;--clas-line:#50565e;--clas-save:#495762}body.neon{--clas-bg:#0b1624;--clas-ink:#e8f4ff;--clas-field:#101e2d;--clas-line:#285569;--clas-save:#07647c}</style><style>body.catalogo-solo-ventas #panel-productos :is(#proteccion-catalogo,.catalogo-form-principal,#estado-registro-producto,.granel-control,#granel-campos,.catalogo-registro-acciones,#btn-recibo-mercancia,.btn-edit){display:none!important}body.catalogo-solo-ventas #panel-productos .histHeaderRow .small{display:none!important}</style>
+</head>
 <body>
 <div class="app">
   
@@ -2267,6 +2268,12 @@ function filtrarCatalogoRegistrado(){
 }
 
 var catalogoPendiente=true;
+window.addEventListener('mitienda-cajero-cambio',()=>{
+ const restringido=!MiTiendaCajeros.canEditProducts();
+ if(restringido){catalogoDesbloqueado=false;limpiarFormularioProducto();cerrarBusquedaCodigoEditor();document.getElementById('modal-clave-catalogo')?.remove();document.getElementById('catalogo-opciones')?.remove();}
+ actualizarControlesProteccionCatalogo();catalogoPendiente=true;
+ if(panelProductos.style.display!=='none')renderProducts();
+});
 function renderProducts(){
   renderBusquedaRapida();
   if(panelProductos.style.display==='none'){catalogoPendiente=true;return;}
@@ -2279,7 +2286,7 @@ function renderProducts(){
   productos.forEach((p, idx) => {
     const div = document.createElement('div'); div.className='product-item';
     div.dataset.catalogoTexto = [p.codigo,p.nombre,p.marca,p.grupo].filter(Boolean).join(' ');
-    const adminBtns = idx < limiteListado
+    const adminBtns = !MiTiendaCajeros.canEditProducts() ? '' : idx < limiteListado
       ? (permiteEditarListado
         ? `<button data-idx="${idx}" class="btn btn-outline btn-small btn-edit" title="Editar producto">✏️</button>`
         : `<span class="small" title="Desbloquea el catálogo para editar">🔒</span>`)
@@ -2328,7 +2335,8 @@ function configuracionProteccionCatalogo(){
   }catch(_){return null;}
 }
 function catalogoProtegido(){return !!configuracionProteccionCatalogo();}
-function catalogoPuedeEditar(){return !catalogoProtegido() || catalogoDesbloqueado;}
+function catalogoPuedeEditar(){return MiTiendaCajeros.canEditProducts() && (!catalogoProtegido() || catalogoDesbloqueado);}
+function exigirEdicionCatalogo(){if(MiTiendaCajeros.canEditProducts())return true;alert('Tu perfil no permite modificar productos.');return false;}
 function limpiarFormularioProducto(){
   delete prodCodigo.dataset.editIndex;
   prodCodigo.value='';prodNombre.value='';prodPrecio.value='';prodTipo.value='pieza';
@@ -2338,6 +2346,7 @@ function limpiarFormularioProducto(){
 }
 
 function cargarProductoEditor(i,enfocar=false){
+  if(!exigirEdicionCatalogo())return false;
     if(!licenciaFullvComprobada){alert('Se está comprobando la autorización.');return;}
   if(!Number.isInteger(i) || i < 0 || i >= limiteProductosActual() || !productos[i]){
       alert('Desde esta versión solo se pueden editar los primeros 50 artículos.');
@@ -2408,6 +2417,7 @@ async function verificarClaveCatalogo(clave){
   return !!c && (await hashClaveCatalogo(clave,c.sal)) === c.hash;
 }
 function actualizarControlesProteccionCatalogo(){
+  document.body.classList.toggle('catalogo-solo-ventas',!MiTiendaCajeros.canEditProducts());
   const protegida=catalogoProtegido();
   const libre=catalogoPuedeEditar();
   const estado=document.getElementById('proteccion-estado');
@@ -2426,6 +2436,7 @@ function generarClaveCatalogo(clave){
   return hexDeBytes(crypto.getRandomValues(new Uint8Array(16)));
 }
 async function guardarNuevaClaveCatalogo(clave){
+  if(!MiTiendaCajeros.canEditProducts())throw Error('Perfil sin permiso de edición.');
   const sal=generarClaveCatalogo(clave);
   const hash=await hashClaveCatalogo(clave,sal);
   localStorage.setItem(KEY_PROTECCION_CATALOGO,JSON.stringify({version:1,sal,hash}));
@@ -2433,6 +2444,7 @@ async function guardarNuevaClaveCatalogo(clave){
   limpiarFormularioProducto();renderProducts();checkProductLimitOnOpen();
 }
 function abrirModalClaveCatalogo(modo){
+  if(!exigirEdicionCatalogo())return;
   if(document.getElementById('modal-clave-catalogo'))return;
   const titulos={crear:'Proteger catálogo',cambiar:'Cambiar clave',recuperar:'Recuperar clave',quitar:'Quitar protección'};
   const modal=document.createElement('div');modal.id='modal-clave-catalogo';modal.className='modal';
@@ -2451,6 +2463,7 @@ function abrirModalClaveCatalogo(modo){
   actions.append(cancelar,guardar);box.appendChild(actions);modal.appendChild(box);document.body.appendChild(modal);
   cancelar.onclick=()=>modal.remove();
   guardar.onclick=async()=>{
+    if(!exigirEdicionCatalogo())return;
     if(guardar.disabled)return;
     guardar.disabled=true;
     try{
@@ -2458,6 +2471,7 @@ function abrirModalClaveCatalogo(modo){
         const valido=modo==='recuperar' ? anterior.value.trim()===SUPPORT_MASTER_CODE : await verificarClaveCatalogo(anterior.value);
         if(!valido){alert(modo==='recuperar'?'Código de soporte incorrecto.':'Clave incorrecta.');anterior.focus();return;}
       }
+      if(!MiTiendaCajeros.canEditProducts())return;
       if(modo==='quitar'){
         if(!confirm('¿Quitar la protección y permitir la edición libre?'))return;
         localStorage.removeItem(KEY_PROTECCION_CATALOGO);catalogoDesbloqueado=false;
@@ -2488,6 +2502,7 @@ document.getElementById('btnOpcionesCatalogo').addEventListener('click',()=>{
   setTimeout(()=>document.addEventListener('pointerdown',close),0);
 });
 document.getElementById('btnDesbloquearCatalogo').addEventListener('click',async()=>{
+  if(!exigirEdicionCatalogo())return;
   const boton=document.getElementById('btnDesbloquearCatalogo');
   if(boton.disabled)return;
   boton.disabled=true;
@@ -2553,6 +2568,7 @@ function checkProductLimitOnOpen(){
 }
 
 btnAddProd.addEventListener('click', async ()=>{
+  if(!exigirEdicionCatalogo())return;
   // Capturar es libre; guardar requiere autorización cuando el catálogo está protegido.
   if(!catalogoPuedeEditar()){
     const clave=prompt('Introduce la contraseña del catálogo para guardar el producto:');
@@ -2569,6 +2585,7 @@ btnAddProd.addEventListener('click', async ()=>{
       return;
     }
   }
+  if(!exigirEdicionCatalogo())return;
   const codigo = (prodCodigo.value || '').toString().trim();
   const nombre = normalizarNombreProducto(prodNombre.value);
   const precio = Number(prodPrecio.value) || 0;
