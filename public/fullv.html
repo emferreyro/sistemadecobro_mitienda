@@ -1834,12 +1834,14 @@ function getCashStartToday(){
 }
 
 function setCashStartToday(amount){
-  if(MiTiendaIntegridad.setFondo(Number(amount)||0)) return;
+  const auditFondo=getCashStartToday();
+  if(MiTiendaIntegridad.setFondo(Number(amount)||0)){if(auditFondo!==Number(amount))MiTiendaBitacora.registrar("caja",{cambios:[{campo:"Fondo de caja",antes:auditFondo,despues:Number(amount)||0}]});return;}
   migrateLegacyCashIfNeeded();
   const dateKey = cashDateKey();
   const map = readCashStartMap();
   map[dateKey] = Number(amount) || 0;
   writeCashStartMap(map);
+  if(auditFondo!==Number(amount))MiTiendaBitacora.registrar("caja",{cambios:[{campo:"Fondo de caja",antes:auditFondo,despues:Number(amount)||0}]});
 
   // Log simple (para reporte futuro)
   try{
@@ -2076,7 +2078,7 @@ btnHistClaveAcciones.addEventListener('click',()=>{
   const clave=prompt('Contraseña de acceso a Modo Admin para '+(activa?'desactivar':'activar')+' la protección de acciones:');
   if(clave===null)return;
   if(clave!==(localStorage.getItem('sistemacobro_fullv_access_password_v1')||'admin')){alert('Contraseña incorrecta.');return;}
-  try{localStorage.setItem(KEY_POSVENTA_CLAVE,activa?'0':'1');}catch(e){alert('No se pudo guardar la configuración.');return;}
+  try{localStorage.setItem(KEY_POSVENTA_CLAVE,activa?'0':'1');MiTiendaBitacora.registrar('seguridad',{producto:'Clave en acciones',cambios:[{campo:'Solicitar clave',antes:activa,despues:!activa}]});}catch(e){alert('No se pudo guardar la configuración.');return;}
   actualizarClaveAccionesHistorial();
 });
 window.addEventListener('storage',e=>{if(e.key===KEY_POSVENTA_CLAVE||e.key===null)actualizarClaveAccionesHistorial();});
@@ -2482,7 +2484,7 @@ clasifAdminSave.addEventListener('click',()=>{
       if(nuevo!==undefined)p[clave]=nuevo;
     }
   });
-  try{saveProducts();}
+  try{saveProducts(); productos.forEach((p,i)=>MiTiendaBitacora.producto({...p,...respaldo[i]},p,"Grupos y marcas",["grupo","marca"]));}
   catch(error){
     productos.forEach((p,i)=>{p.grupo=respaldo[i].grupo;p.marca=respaldo[i].marca;});
     alert('No se pudieron guardar los cambios. Verifica el espacio de almacenamiento e inténtalo de nuevo.');
@@ -2657,6 +2659,7 @@ document.getElementById('bulk-save').addEventListener('click',()=>{
     });
     // Guardado atómico respecto al estado en memoria: no sustituir el catálogo si falla localStorage.
     localStorage.setItem(KEY_PRODUCTS,JSON.stringify(actualizados));
+    actualizados.forEach((p,i)=>{if(p!==productos[i])MiTiendaBitacora.producto(productos[i],p,"Edición masiva",["precio","costo","costoKg"]);});
     productos=actualizados;const cantidad=bulkPendientes.length;
     bulkCambiarModo(false);renderProducts();actualizarBusquedaRapida();
     alert(`Se actualizaron correctamente ${cantidad} artículos.`);
@@ -2780,7 +2783,7 @@ function renderProducts(){
     productsList.querySelectorAll('.btn-del').forEach(b=> b.addEventListener('click', e=> {
       const i = Number(e.currentTarget.getAttribute('data-idx'));
       if(!confirm('Eliminar producto ' + productos[i].codigo + ' ?')) return;
-      productos.splice(i,1); saveProducts(); renderProducts();
+      const eliminado=productos[i]; productos.splice(i,1); saveProducts(); MiTiendaBitacora.producto(eliminado,null,"Eliminación manual"); renderProducts();
       checkProductLimitOnOpen();
     }));
   }
@@ -2906,6 +2909,7 @@ btnAddProd.addEventListener('click', ()=>{
     return;
   }
   const editIndex = prodCodigo.dataset.editIndex;
+  const auditAntes=editIndex===undefined?null:structuredClone(productos[Number(editIndex)]);
   if(typeof editIndex !== 'undefined'){
     const idx=Number(editIndex);
     if(!Number.isInteger(idx)||idx<0||!productos[idx]){alert('Producto inválido para edición');return;}
@@ -2916,7 +2920,7 @@ btnAddProd.addEventListener('click', ()=>{
     if(productos.find(p=> p.codigo === codigo)){ alert('El código ya existe. Usa un código diferente para mantener consistente el inventario.'); return; }
     productos.push(nuevo);
   }
-  saveProducts();
+  saveProducts(); MiTiendaBitacora.producto(auditAntes,productos.find(p=>String(p.codigo)===String(codigo)));
   
   // 🔊 Beep de confirmación (producto registrado)
   try {
@@ -4531,6 +4535,7 @@ async function exportHistorialCSV(){
     if(plan.ventas.length)MiTiendaIntegridad.guardarResumenMes(plan.ventas,posVentaPagosNetos,plan.mes);
     localStorage.setItem(KEY_HISTORY,JSON.stringify(plan.restantes));
     historial=plan.restantes;retirado=true;
+    MiTiendaBitacora.registrar("cierre",{producto:"Cierre mensual "+plan.mes,cantidad:plan.ventas.length,motivo:"Archivo verificado: "+nombre});
     invalidarCacheBusquedaRapida();
     consultaHistorialRestaurar();
     document.getElementById('buscarTicketCentral').value='';
@@ -4821,6 +4826,7 @@ function handleImportFile(file){
       if(!confirm(`Se reemplazarán ${productos.length} productos actuales por ${cleaned.length} productos del respaldo, incluyendo marcas, grupos, costos e inventarios.\n\nHaz una copia del catálogo actual antes de continuar. ¿Deseas restaurarlo?`)) return;
       // Escribe primero el respaldo importado y solo actualiza la memoria cuando el guardado tiene éxito.
       localStorage.setItem(KEY_PRODUCTS,JSON.stringify(cleaned));
+      MiTiendaBitacora.registrar("importacion",{producto:"Restauración de catálogo",cantidad:cleaned.length,cambios:[{campo:"Productos",antes:productos.length,despues:cleaned.length}]});
       productos=cleaned;
       renderProducts();checkProductLimitOnOpen();
       alert(`Respaldo completo restaurado: ${productos.length} productos.`);
