@@ -1417,7 +1417,7 @@ const SUPPORT_MASTER_CODE = 'mi tienda*'; // 👈 Código maestro de soporte (c�
 // Clave administrativa única para acceso a fullv y operaciones protegidas en index.
 const KEY_FULLV_ACCESS_PASSWORD = 'sistemacobro_fullv_access_password_v1';
 function getFullvAccessPassword(){ return localStorage.getItem(KEY_FULLV_ACCESS_PASSWORD) || 'admin'; }
-function setFullvAccessPassword(value){ localStorage.setItem(KEY_FULLV_ACCESS_PASSWORD, value); }
+function setFullvAccessPassword(value){ localStorage.setItem(KEY_FULLV_ACCESS_PASSWORD, value); localStorage.setItem('mitienda_propietario_revision_v1',crypto.randomUUID()); }
 const KEY_PRODUCTS = 'sistemacobro_products_v2';
 const KEY_CART = 'sistemacobro_cart_v2';
 const KEY_HISTORY = 'sistemacobro_history_v2';
@@ -3931,9 +3931,9 @@ async function exportHistorialCSV(){
   alert('💾 Respaldo descargado (revisa tu carpeta de Descargas).');
 }
 document.getElementById('btnExportCSV') && document.getElementById('btnExportCSV').addEventListener('click', ()=>{
-  const clave=prompt('Contraseña de Modo Admin para respaldar las ventas:');
+  if(!MiTiendaCajeros.enabled()||!MiTiendaCajeros.canAdmin()){const clave=prompt('Contraseña de Modo Admin para respaldar las ventas:');
   if(clave===null)return;
-  if(clave!==getFullvAccessPassword()){alert('Contraseña incorrecta.');return;}
+  if(clave!==getFullvAccessPassword()){alert('Contraseña incorrecta.');return;}}
   exportHistorialCSV();
 });
 
@@ -3941,9 +3941,9 @@ document.getElementById('btnExportCSV') && document.getElementById('btnExportCSV
 let cierreVentasActivo = false;
 async function cerrarMesConRespaldo(){
   if(cierreVentasActivo)return;
-  const clave=prompt('Clave de administrador para cierre mensual y respaldo:');
-  if(clave===null)return;
-  if(clave!==getFullvAccessPassword()){alert('Clave incorrecta.');return;}
+  const adminSesion=MiTiendaCajeros.enabled()&&MiTiendaCajeros.canAdmin()?sessionStorage.getItem('mitienda_cajero_sesion_v1'):null;
+  const clave=adminSesion?null:prompt('Clave de administrador para cierre mensual y respaldo:');
+  if(!adminSesion&&(clave===null||clave!==getFullvAccessPassword())){if(clave!==null)alert('Clave incorrecta.');return;}
   if(!confirmarVentasAbiertasParaCierre())return;
   const btn=document.getElementById('btnCierreMensual');
   cierreVentasActivo=true;if(btn)btn.disabled=true;
@@ -3963,7 +3963,7 @@ async function cerrarMesConRespaldo(){
     const contenido=MiTiendaCierreMensual.csv(plan,crearArchivoCierre);
     if(!await MiTiendaCierreMensual.verificar(nombre,contenido))return;
     if(!estable())throw Error('El historial cambió durante el respaldo. Recarga y vuelve a intentar.');
-    if(clave!==getFullvAccessPassword())throw Error('La clave cambió durante el cierre.');
+    if(adminSesion?(!MiTiendaCajeros.enabled()||!MiTiendaCajeros.canAdmin()||sessionStorage.getItem('mitienda_cajero_sesion_v1')!==adminSesion):clave!==getFullvAccessPassword())throw Error('La autorización cambió durante el cierre.');
     const ahoraGastos=(await MiTiendaGastos.all()).filter(g=>String(g.dia).startsWith(plan.mes+'-'));
     if(JSON.stringify(ahoraGastos)!==JSON.stringify(plan.todosGastos))throw Error('Los gastos del mes cambiaron durante el respaldo.');
     const ahoraCierres=(JSON.parse(localStorage.getItem('sistemacobro_turnos_v2')||'{}').records||[]).filter(c=>String(c.fecha).startsWith(plan.mes+'-'));
@@ -4047,9 +4047,9 @@ document.getElementById('btnCierreDia').onclick=()=>cerrarTurno('dia');
 
 /* Caja: editar inicio (con clave) */
 document.getElementById('btnCashEdit') && document.getElementById('btnCashEdit').addEventListener('click', ()=>{
-  const pass = prompt('Clave de administrador para editar el inicio:');
+  if(!MiTiendaCajeros.enabled()||!MiTiendaCajeros.canAdmin()){const pass = prompt('Clave de administrador para editar el inicio:');
   if(pass === null) return;
-  if(pass !== getFullvAccessPassword()){ alert('Clave incorrecta.'); return; }
+  if(pass !== getFullvAccessPassword()){ alert('Clave incorrecta.'); return; }}
 
   const actual = getCashStartForToday();
   const next = prompt('Inicio del turno (efectivo inicial):', String(actual));
@@ -4159,6 +4159,7 @@ function detectPreferredTheme(){
 /* === Versión completa/offline y accesorios === */
 function openLoginModal(){
   if(!MiTiendaCajeros.canAdmin()){alert('Acceso reservado a empleados ADMIN.');return;}
+  if(MiTiendaCajeros.enabled()){location.href='fullv.html';return;}
   if(document.getElementById('login-modal')) return;
   const modal = document.createElement('div'); modal.className='modal'; modal.id='login-modal';
   const box = document.createElement('div'); box.className='modal-box';
@@ -4200,11 +4201,13 @@ function openLoginModal(){
 }
 
 // El cambio de clave no cambia ni sustituye la autorización por fingerprint de fullv.html.
-function openFullvPasswordModal(recovery){
+function openFullvPasswordModal(recovery, host){
+  if(!recovery && MiTiendaCajeros.enabled()&&!MiTiendaCajeros.isOwner())return;
   if(document.getElementById('fullv-password-modal')) return;
-  const modal = document.createElement('div');
-  modal.className='modal'; modal.id='fullv-password-modal';
+  const modal = document.createElement(host?'dialog':'div');
+  modal.className=host?'':'modal'; modal.id='fullv-password-modal';
   modal.style.zIndex='10001';
+  if(host)modal.style.cssText='width:min(430px,92vw);box-sizing:border-box;border:1px solid var(--clas-line,#899);border-radius:12px;padding:0;background:var(--clas-bg,#fff);color:var(--clas-ink,#172033);';
   const box=document.createElement('div'); box.className='modal-box'; box.style.maxWidth='430px';
   const title=document.createElement('strong');
   title.textContent=recovery?'🔑 Recuperar acceso a Modo Admin':'🔑 Cambiar contraseña de Modo Admin';
@@ -4224,7 +4227,7 @@ function openFullvPasswordModal(recovery){
   const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap';
   const cancel=document.createElement('button');cancel.type='button';cancel.className='btn btn-outline';cancel.textContent='Cancelar';
   const save=document.createElement('button');save.type='button';save.className='btn btn-amarillo';save.textContent='Guardar contraseña';
-  actions.append(cancel,save);box.appendChild(actions);modal.appendChild(box);document.body.appendChild(modal);
+  actions.append(cancel,save);box.appendChild(actions);modal.appendChild(box);document.body.appendChild(modal);if(host){box.style.width='100%';box.style.boxSizing='border-box';modal.addEventListener('cancel',e=>{e.preventDefault();modal.remove();});modal.showModal();}
   cancel.addEventListener('click',()=>modal.remove());
   save.addEventListener('click',()=>{
     const valid = recovery ? previous.value.trim()===SUPPORT_MASTER_CODE : previous.value===getFullvAccessPassword();
@@ -4238,7 +4241,9 @@ function openFullvPasswordModal(recovery){
     modal.remove();
     const entry=document.getElementById('loginPass');if(entry){entry.value='';entry.focus();}
     alert('✅ Contraseña actualizada en este navegador.');
+    if(MiTiendaCajeros.enabled())location.reload();
   });
+  if(host)modal.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();save.click();}});
   previous.focus();
 }
 function handleLoginConfirm(){
@@ -4254,6 +4259,7 @@ function handleLoginConfirm(){
   }
 }
 btnVersionFull && btnVersionFull.addEventListener('click', openLoginModal);
+window.addEventListener('mitienda-cajero-cambio',()=>{const bar=document.getElementById('cajeroBar');if(!bar)return;let b=document.getElementById('btnOwnerPassword');if(!b){b=document.createElement('button');b.id='btnOwnerPassword';b.type='button';b.className='btn btn-outline btn-small';b.textContent='Cambiar clave del propietario';b.onclick=()=>openFullvPasswordModal(false);bar.append(b);}b.style.display=MiTiendaCajeros.isOwner()?'':'none';});
 
 // Si regresa de DEMO por expiración, mostrar mensaje y abrir acceso
 (function(){

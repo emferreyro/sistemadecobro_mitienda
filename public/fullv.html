@@ -2075,9 +2075,9 @@ function actualizarClaveAccionesHistorial(){
 btnHistClaveAcciones.addEventListener('click',()=>{
   if(!isAdmin)return;
   const activa=localStorage.getItem(KEY_POSVENTA_CLAVE)==='1';
-  const clave=prompt('Contraseña de acceso a Modo Admin para '+(activa?'desactivar':'activar')+' la protección de acciones:');
+  if(MiTiendaCajeros.enabled()){if(!MiTiendaCajeros.canAdmin())return;}else{const clave=prompt('Contraseña de acceso a Modo Admin para '+(activa?'desactivar':'activar')+' la protección de acciones:');
   if(clave===null)return;
-  if(clave!==(localStorage.getItem('sistemacobro_fullv_access_password_v1')||'admin')){alert('Contraseña incorrecta.');return;}
+  if(clave!==(localStorage.getItem('sistemacobro_fullv_access_password_v1')||'admin')){alert('Contraseña incorrecta.');return;}}
   try{localStorage.setItem(KEY_POSVENTA_CLAVE,activa?'0':'1');MiTiendaBitacora.registrar('seguridad',{producto:'Clave en acciones',cambios:[{campo:'Solicitar clave',antes:activa,despues:!activa}]});}catch(e){alert('No se pudo guardar la configuración.');return;}
   actualizarClaveAccionesHistorial();
 });
@@ -5001,9 +5001,10 @@ document.addEventListener('change', (e) => {
 
 
 /* === Botón Salir: regresar a la pantalla inicial === */
+window.addEventListener('mitienda-cajero-cambio',()=>{if(btnAdminLogout)btnAdminLogout.textContent=MiTiendaCajeros.enabled()?'↩ Regresar al POS':'🚪 Salir Admin';});
 if (typeof btnAdminLogout !== 'undefined' && btnAdminLogout) {
   btnAdminLogout.addEventListener('click', () => {
-    if(MiTiendaCajeros.enabled()){MiTiendaCajeros.logout();return;}
+    if(MiTiendaCajeros.enabled()){window.location.replace('index.html');return;}
     if (confirm('¿Deseas salir del sistema y regresar al inicio?')) {
       window.location.replace('index.html');
     }
