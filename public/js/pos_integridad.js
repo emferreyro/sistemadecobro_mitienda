@@ -46,6 +46,7 @@ function guardarVenta({venta,productos,historial,historyKey,productsKey,cartKey,
    if(!conservarCarrito)localStorage.setItem(cartKey,'[]');
    localStorage.setItem(LAST_ID,String(venta.id));
    localStorage.removeItem(PENDING);
+   window.MiTiendaBitacora?.venta(venta);
  }catch(e){
    // No reintentar automáticamente el cobro. La recuperación es idempotente tras recargar.
    throw new Error('Hubo un problema real al guardar la venta (posible cuota de almacenamiento llena). No vuelvas a cobrar todavía. Recarga la página para recuperar el estado y revisa el historial antes de intentar otra venta. Detalle: '+e.message);
@@ -65,6 +66,9 @@ function guardarPosventa({ventaId,movimientoId,productos,historial,historyKey,pr
   localStorage.setItem(productsKey,p);
   if(localStorage.getItem(historyKey)!==h||localStorage.getItem(productsKey)!==p)throw Error('No coincide el guardado.');
   localStorage.removeItem(PENDING);
+  const auditVenta=historial.find(v=>String(v.id)===String(ventaId));
+  const auditMov=auditVenta?.posventa?.movimientos?.find(m=>m.id===movimientoId);
+  if(auditMov)window.MiTiendaBitacora?.venta(auditVenta,auditMov);
  }catch(e){throw Error('No repitas el movimiento. Recarga para recuperar la operación y verifica el inventario. '+e.message);}
  return {productos:JSON.parse(localStorage.getItem(productsKey)),historial:JSON.parse(localStorage.getItem(historyKey))};
 }
@@ -86,6 +90,7 @@ function recuperar({historyKey,productsKey,cartKey}){
    localStorage.setItem(LAST_ID,String(Math.max(Number(localStorage.getItem(LAST_ID))||0,Number(p.id)||0)));
  }
  localStorage.removeItem(PENDING);
+ if(encontrada){const v=ventas.find(v=>String(v.id)===String(p.id));const m=p.movimientoId?v.posventa?.movimientos?.find(m=>m.id===p.movimientoId):null;window.MiTiendaBitacora?.venta(v,m,true);}
  if(encontrada)alert('Se recuperó una venta interrumpida. Verifica el último registro en Historial antes de continuar.');
 }
 function leerCierres(){try{const d=JSON.parse(localStorage.getItem(CLOSED)||'[]');return Array.isArray(d)?d:[];}catch(_){return [];}}
@@ -134,7 +139,7 @@ function closeShift({hist,net,start,type,counted,operator,note,historyKey,gastos
  const same=s.date===date, expected=round(start+t.turn.Efectivo-gastos);
  const record={id:now.toISOString(),tipo:type,fecha:date,at:now.toISOString(),cajero:operator,observaciones:note,fondo:start,ventas:t.turn,gastos,gastosDia,valesGastos,esperado:expected,contado:counted,diferencia:round(counted-expected),acumuladoDia:t.day};
  const next={date,turn:t.actual,day:type==='dia'?t.actual:(same?s.day:zero()),start:0,records:[...(s.records||[]),record]};
- localStorage.setItem(TURN,JSON.stringify(next));return record;
+ localStorage.setItem(TURN,JSON.stringify(next));window.MiTiendaBitacora?.registrar("cierre",{producto:type==="dia"?"Cierre del día":"Cierre de cajero",motivo:note,cambios:[{campo:"Cajero declarado",antes:null,despues:operator},{campo:"Efectivo esperado",antes:null,despues:expected},{campo:"Efectivo contado",antes:null,despues:counted},{campo:"Diferencia",antes:null,despues:record.diferencia}]},"cierre:"+record.id,record.at);return record;
 }
 function source(){const key='mitienda_origen_cierres_v1';let id=localStorage.getItem(key);if(!id){id=globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random();localStorage.setItem(key,id);}return id;}
 function expandirVentas(ventas){
