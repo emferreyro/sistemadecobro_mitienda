@@ -2270,6 +2270,7 @@ function filtrarCatalogoRegistrado(){
 }
 
 var catalogoPendiente=true;
+window.addEventListener('mitienda-cajero-cambio',()=>{
  const restringido=!MiTiendaCajeros.canEditProducts();
  if(restringido){catalogoDesbloqueado=false;limpiarFormularioProducto();cerrarBusquedaCodigoEditor();document.getElementById('modal-clave-catalogo')?.remove();document.getElementById('catalogo-opciones')?.remove();}
  actualizarControlesProteccionCatalogo();catalogoPendiente=true;
