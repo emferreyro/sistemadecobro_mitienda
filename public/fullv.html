@@ -2944,7 +2944,7 @@ limpiarRegistroParaNuevo();prodTipo.value='pieza';prodUnidadGranel.value='kg';[p
   if(adminControls) adminControls.style.display = 'block';
   if(adminHistControls) adminHistControls.style.display = 'grid';
   document.getElementById('exportConsultaVentas').style.display='flex';
-  if(btnAdminLogout) btnAdminLogout.style.display = 'inline-block';
+  if(btnAdminLogout) btnAdminLogout.style.display = MiTiendaCajeros.enabled() ? 'none' : 'inline-block';
   renderProducts();
 });
 
@@ -4865,7 +4865,7 @@ function adminSignedIn(){
   if(adminControls) adminControls.style.display = 'block';
   if(adminHistControls) adminHistControls.style.display = 'grid';
   document.getElementById('exportConsultaVentas').style.display='flex';
-  btnAdminLogout.style.display = 'inline-block';
+  btnAdminLogout.style.display = MiTiendaCajeros.enabled() ? 'none' : 'inline-block';
   renderProducts();
   alert('Reg. Modo ADMIN.');
   showPanel(panelProductos);
@@ -5001,10 +5001,10 @@ document.addEventListener('change', (e) => {
 
 
 /* === Botón Salir: regresar a la pantalla inicial === */
-window.addEventListener('mitienda-cajero-cambio',()=>{if(btnAdminLogout)btnAdminLogout.textContent=MiTiendaCajeros.enabled()?'↩ Regresar al POS':'🚪 Salir Admin';});
+window.addEventListener('mitienda-cajero-cambio',()=>{if(!btnAdminLogout)return;btnAdminLogout.textContent='🚪 Salir Admin';btnAdminLogout.style.display=MiTiendaCajeros.enabled()?'none':'inline-block';});
 if (typeof btnAdminLogout !== 'undefined' && btnAdminLogout) {
   btnAdminLogout.addEventListener('click', () => {
-    if(MiTiendaCajeros.enabled()){window.location.replace('index.html');return;}
+    if(MiTiendaCajeros.enabled()){MiTiendaCajeros.logout();return;}
     if (confirm('¿Deseas salir del sistema y regresar al inicio?')) {
       window.location.replace('index.html');
     }

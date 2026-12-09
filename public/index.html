@@ -2270,7 +2270,6 @@ function filtrarCatalogoRegistrado(){
 }
 
 var catalogoPendiente=true;
-window.addEventListener('mitienda-cajero-cambio',()=>{
  const restringido=!MiTiendaCajeros.canEditProducts();
  if(restringido){catalogoDesbloqueado=false;limpiarFormularioProducto();cerrarBusquedaCodigoEditor();document.getElementById('modal-clave-catalogo')?.remove();document.getElementById('catalogo-opciones')?.remove();}
  actualizarControlesProteccionCatalogo();catalogoPendiente=true;
@@ -4259,7 +4258,6 @@ function handleLoginConfirm(){
   }
 }
 btnVersionFull && btnVersionFull.addEventListener('click', openLoginModal);
-window.addEventListener('mitienda-cajero-cambio',()=>{const bar=document.getElementById('cajeroBar');if(!bar)return;let b=document.getElementById('btnOwnerPassword');if(!b){b=document.createElement('button');b.id='btnOwnerPassword';b.type='button';b.className='btn btn-outline btn-small';b.textContent='Cambiar clave del propietario';b.onclick=()=>openFullvPasswordModal(false);bar.append(b);}b.style.display=MiTiendaCajeros.isOwner()?'':'none';});
 
 // Si regresa de DEMO por expiración, mostrar mensaje y abrir acceso
 (function(){
