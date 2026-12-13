@@ -176,6 +176,33 @@ border-radius:14px;padding:14px;text-align:center;font-weight:700}
 </style>
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#22d3ee">
+
+<style id="cobra-guide-css">
+  .guide-reopen{display:block;margin:0 auto;background:none;color:var(--neon);border:0;padding:8px 14px;cursor:pointer;font-size:12px;text-decoration:underline;text-underline-offset:3px}
+  #cobraGuide[hidden]{display:none!important}
+  #cobraGuide{position:fixed;inset:0;z-index:10000;isolation:isolate;overscroll-behavior:contain;touch-action:none}
+  #cobraGuideSpot{position:absolute;pointer-events:none;box-shadow:0 0 0 200vmax rgba(2,6,23,.76),0 0 20px rgba(34,211,238,.65);border:2px solid var(--neon);border-radius:15px}
+  #cobraGuideCard{position:absolute;width:min(340px,calc(100% - 24px));padding:15px;border:1px solid var(--neon);border-radius:15px;background:#0e1929;color:var(--text);box-shadow:0 8px 32px #0009,0 0 18px #22d3ee24;max-height:calc(100% - 16px);overflow:auto;touch-action:pan-y}
+  #cobraGuideArrow{position:absolute;width:0;height:0;pointer-events:none;filter:drop-shadow(0 0 5px #22d3ee80);border-left:9px solid transparent;border-right:9px solid transparent}
+  #cobraGuideArrow.up{border-bottom:12px solid var(--neon)}
+  #cobraGuideArrow.down{border-top:12px solid var(--neon)}
+  .guide-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}
+  .guide-kicker{font-size:11px;color:var(--neon);font-weight:800;letter-spacing:.07em}
+  #cobraGuideCount{font-size:12px;color:var(--muted)}
+  #cobraGuideTitle{font-size:19px;line-height:1.2;margin:0 0 8px;color:#f1f5f9}
+  #cobraGuideText{font-size:14px;line-height:1.45;margin:0 0 12px;color:#d1d5db}
+  .guide-progress{display:flex;gap:4px;margin:0 0 12px}
+  .guide-progress span{height:3px;flex:1;background:#344154;border-radius:8px}
+  .guide-progress span.done{background:var(--neon)}
+  .guide-actions{display:flex;gap:8px;align-items:center}
+  .guide-actions button,#cobraGuideSkip{font:inherit;cursor:pointer;border-radius:9px;min-height:40px;padding:8px 12px;font-size:13px;font-weight:700}
+  #cobraGuidePrev{background:transparent;color:var(--text);border:1px solid #526074}
+  #cobraGuidePrev:disabled{opacity:.35;cursor:default}
+  #cobraGuideNext{flex:1;background:var(--neon);border:1px solid var(--neon);color:#08232b}
+  #cobraGuideSkip{display:block;width:100%;background:transparent;color:#b8c3d0;border:0;font-weight:500;margin-top:4px;min-height:34px;text-decoration:underline;text-underline-offset:3px}
+  #cobraGuide button:focus-visible,.guide-reopen:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  @media(max-height:400px){#cobraGuideCard{padding:9px}#cobraGuideTitle{font-size:16px}#cobraGuideText{font-size:12px;margin-bottom:6px}.guide-top,.guide-progress{margin-bottom:5px}.guide-actions button{min-height:32px;padding:5px 8px}#cobraGuideSkip{min-height:26px;padding:4px;margin-top:0}}
+</style>
 </head>
 <body>
   <div class="app">
@@ -212,6 +239,7 @@ border-radius:14px;padding:14px;text-align:center;font-weight:700}
       <div id="btnInstall" class="btn secondary" style="display:none">INSTALAR APP</div>
       <div id="status" style="text-align:center;color:#9ca3af;font-size:11px;margin-bottom:4px;cursor:pointer" onclick="toggleManosLibres()">🎙️ Toca para activar Manos Libres</div>
     
+    <button type="button" class="guide-reopen" id="cobraGuideReopen">¿Cómo funciona? · Ver instrucciones</button>
     <footer class="app-footer">
       Diseñada por <strong>Erick M. Ferreyro</strong> · © 2026<br>
       <a href="tel:+525548669275">55 4866 9275</a> ·
@@ -1110,6 +1138,102 @@ document.getElementById('dResetDay').onclick = () => {
         .catch(err => console.error("SW error:", err));
     });
   }
+</script>
+
+<div id="cobraGuide" hidden role="dialog" aria-modal="true" aria-labelledby="cobraGuideTitle" aria-describedby="cobraGuideText">
+  <div id="cobraGuideSpot" aria-hidden="true"></div>
+  <div id="cobraGuideArrow" aria-hidden="true"></div>
+  <section id="cobraGuideCard">
+    <div class="guide-top"><span class="guide-kicker">COBRA EASY · GUÍA RÁPIDA</span><span id="cobraGuideCount"></span></div>
+    <h2 id="cobraGuideTitle" tabindex="-1"></h2>
+    <p id="cobraGuideText"></p>
+    <div class="guide-progress" id="cobraGuideProgress" aria-hidden="true"></div>
+    <div class="guide-actions"><button id="cobraGuidePrev" type="button">Anterior</button><button id="cobraGuideNext" type="button">Siguiente</button></div>
+    <button id="cobraGuideSkip" type="button">Omitir instrucciones</button>
+  </section>
+</div>
+<script id="cobra-guide-js">
+(function(){
+  'use strict';
+  const KEY='cobra_easy_guide_v1';
+  const $=id=>document.getElementById(id);
+  const app=document.querySelector('.app');
+  const overlay=$('cobraGuide'), spot=$('cobraGuideSpot'), arrow=$('cobraGuideArrow'), card=$('cobraGuideCard');
+  const next=$('cobraGuideNext'), prev=$('cobraGuidePrev'), skip=$('cobraGuideSkip'), reopen=$('cobraGuideReopen'), title=$('cobraGuideTitle');
+  const active=()=>document.querySelector('#grid .prod:not(.inactive)');
+  const empty=()=>document.querySelector('#grid .prod.inactive');
+  const cell=()=>active()||empty()||$('grid');
+  const steps=[
+    {target:cell,title:'1. Configura tus productos',text:()=>active()?'Toca 3 veces seguidas un producto ya visible para cambiar su nombre y precio. Después toca Guardar.':'Toca un cuadro vacío para escribir el nombre y precio de un producto. Después toca Guardar.'},
+    {target:()=>empty()||cell(),title:'2. Agrega hasta 20 productos',text:()=>empty()?'Toca una sola vez cualquier cuadro vacío para agregar otro producto. Puedes configurar hasta 20.':'Tienes espacio para 20 productos. Toca 3 veces un producto existente para cambiarlo.'},
+    {target:cell,title:'3. Comienza a vender',text:'Una vez configurado un producto, tócalo una vez por cada pieza que vendas. El total se calcula automáticamente.'},
+    {target:()=>active()?.querySelector('.qty')||cell(),title:'4. Cambia la cantidad',text:'Toca el numerito que aparece en la esquina del producto para escribir directamente cuántas piezas vendiste.'},
+    {target:()=>[$('btnReset'),$('btnUndo')],title:'5. Corrige una venta',text:'UNDO deshace la última pieza agregada. RESET borra la venta actual después de confirmar.'},
+    {target:()=>document.querySelector('.pay'),title:'6. Recibe el pago',text:'Toca el importe de PAGO y escribe cuánto dinero recibiste. La aplicación calcula el CAMBIO automáticamente.'},
+    {target:()=>$('btnFinalizar'),title:'7. Finaliza la venta',text:'Cuando el pago cubra el total, toca FINALIZAR y confirma. La venta se registra y la pantalla queda lista para la siguiente.'},
+    {target:()=>$('btnDay'),title:'8. Consulta tus ventas',text:'En ACUMULADO DEL DÍA puedes consultar las ventas registradas, el total vendido y guardar o compartir tu reporte.'},
+    {target:()=>$('status'),title:'9. Vende con tu voz',text:'Si tu navegador permite el micrófono, toca Manos Libres y prueba decir el nombre de un producto configurado. Es opcional.'}
+  ];
+  let index=0, opened=false, scrollYBefore=0, previousFocus=null, frame=0;
+  const clamp=(x,min,max)=>Math.max(min,Math.min(x,max));
+  function targets(){const t=steps[index].target();return (Array.isArray(t)?t:[t]).filter(Boolean);}
+  function bounds(){const r=targets().map(e=>e.getBoundingClientRect());return {left:Math.min(...r.map(v=>v.left)),right:Math.max(...r.map(v=>v.right)),top:Math.min(...r.map(v=>v.top)),bottom:Math.max(...r.map(v=>v.bottom))};}
+  function place(){
+    if(!opened)return;
+    const w=overlay.clientWidth,h=overlay.clientHeight,r=bounds(),pad=4;
+    const l=clamp(r.left-pad,3,w-5),t=clamp(r.top-pad,3,h-5),rr=clamp(r.right+pad,l+2,w-3),bb=clamp(r.bottom+pad,t+2,h-3);
+    Object.assign(spot.style,{left:l+'px',top:t+'px',width:(rr-l)+'px',height:(bb-t)+'px'});
+    const cw=card.offsetWidth,ch=card.offsetHeight,cx=(l+rr)/2;
+    const x=clamp(cx-cw/2,12,Math.max(12,w-cw-12));
+    const below=h-bb,above=t;
+    const useBelow=below>=ch+16||(above<ch+16&&below>=above);
+    const y=clamp(useBelow?bb+15:t-ch-15,8,Math.max(8,h-ch-8));
+    Object.assign(card.style,{left:x+'px',top:y+'px'});
+    const separated=useBelow?y>=bb+9:y+ch<=t-9;
+    arrow.hidden=!separated;
+    if(separated){arrow.className=useBelow?'up':'down';Object.assign(arrow.style,{left:clamp(cx-9,x+9,x+cw-27)+'px',top:(useBelow?y-12:y+ch)+'px'});}
+  }
+  function schedule(){cancelAnimationFrame(frame);frame=requestAnimationFrame(place);}
+  function showStep(){
+    const step=steps[index];
+    $('cobraGuideCount').textContent=`${index+1} de ${steps.length}`;
+    title.textContent=step.title;
+    $('cobraGuideText').textContent=typeof step.text==='function'?step.text():step.text;
+    prev.disabled=index===0;
+    next.textContent=index===steps.length-1?'Empezar a vender':'Siguiente';
+    $('cobraGuideProgress').replaceChildren(...steps.map((_,i)=>{const dot=document.createElement('span');if(i<=index)dot.className='done';return dot;}));
+    const target=targets()[0];if(target)target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+    place();title.focus({preventScroll:true});schedule();
+  }
+  function open(){
+    if(opened)return;
+    scrollYBefore=window.scrollY;previousFocus=document.activeElement;opened=true;index=0;
+    overlay.hidden=false;app.inert=true;
+    showStep();
+  }
+  function close(){
+    if(!opened)return;
+    try{localStorage.setItem(KEY,'seen');}catch(e){}
+    opened=false;cancelAnimationFrame(frame);overlay.hidden=true;app.inert=false;
+    window.scrollTo({top:scrollYBefore,behavior:'instant'});
+    if(previousFocus&&previousFocus!==document.body&&previousFocus.isConnected)previousFocus.focus({preventScroll:true});
+  }
+  next.addEventListener('click',()=>{if(index===steps.length-1)close();else{index++;showStep();}});
+  prev.addEventListener('click',()=>{if(index>0){index--;showStep();}});
+  skip.addEventListener('click',close);reopen.addEventListener('click',open);
+  window.addEventListener('resize',schedule);window.addEventListener('scroll',schedule,{passive:true});
+  if(window.visualViewport){window.visualViewport.addEventListener('resize',schedule);window.visualViewport.addEventListener('scroll',schedule);}
+  overlay.addEventListener('wheel',e=>{if(!card.contains(e.target))e.preventDefault();},{passive:false});
+  overlay.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.preventDefault();close();}
+    if(e.key==='Tab'){
+      const buttons=[prev,next,skip].filter(b=>!b.disabled);const current=buttons.indexOf(document.activeElement);
+      if(current===-1||(e.shiftKey&&current===0)||(!e.shiftKey&&current===buttons.length-1)){e.preventDefault();buttons[e.shiftKey?buttons.length-1:0].focus();}
+    }
+  });
+  let seen=false;try{seen=localStorage.getItem(KEY)==='seen';}catch(e){}
+  if(!seen)open();
+})();
 </script>
 </body>
 </html>
