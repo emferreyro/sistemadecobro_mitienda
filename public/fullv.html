@@ -1211,7 +1211,7 @@ body.dark .inv-nombre-alerta,body.dark .inv-aviso-compacto,body.neon .inv-nombre
 </div>
                     <div id="cargoBancoPanel" class="pay-field" hidden style="min-width:150px;max-width:200px">
                       <label for="cargoBancoPct">Cargo serv. banco (%)</label>
-                      <input id="cargoBancoPct" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="0 (opcional)" style="width:100%;box-sizing:border-box" />
+                      <input id="cargoBancoPct" type="hidden" />
                     </div>
                     <div id="cargoBancoResumen" class="pay-field" hidden style="min-width:145px">
                       <label>Cargo Banco</label><div id="cargoBancoMonto" style="font-weight:700;min-height:28px">$0.00</div>
@@ -1377,6 +1377,7 @@ body.dark .inv-nombre-alerta,body.dark .inv-aviso-compacto,body.neon .inv-nombre
     </div>
 
     <div id="adminHistControls" style="display:grid">
+<button class="btn btn-outline" id="btnComisionBanco" type="button">💳 Comisión bancaria</button>
 <button class="btn btn-outline" id="btnGastosCaja" type="button">🧾 Gastos</button>
 <button class="btn btn-outline" id="btnCierreTurno" type="button">Cierre de cajero</button>
 <button class="btn btn-outline" id="btnCierreDia" type="button">Cierre del día</button>
@@ -1535,9 +1536,9 @@ function cargarVentasEspera(){
   ventasEspera=estado;
   if(migrado){try{localStorage.setItem(KEY_VENTAS_ESPERA,JSON.stringify(estado));}catch(e){console.warn('No se pudo guardar la hora de espera.',e);}}
 }
-function camposCobroEspera(){return [metodoPagoInput,pagoInput,cargoBancoPct,metodoMixto1,metodoMixto2,importeMixto1,importeMixto2];}
+function camposCobroEspera(){return [metodoPagoInput,pagoInput,metodoMixto1,metodoMixto2,importeMixto1,importeMixto2];}
 function restaurarCobroEspera(valores){
-  metodoPagoInput.value='Efectivo';pagoInput.value='';cargoBancoPct.value='';limpiarPagoMixto();
+  metodoPagoInput.value='Efectivo';pagoInput.value='';limpiarPagoMixto();
   if(Array.isArray(valores)&&Array.from(metodoPagoInput.options).some(op=>op.value===valores[0]))camposCobroEspera().forEach((el,i)=>{if(typeof valores[i]==='string')el.value=valores[i];});
 }
 // Alerta local de ventas en espera; no modifica importes ni existencias.
@@ -3207,9 +3208,28 @@ function ubicarCargoBanco(mixto){
   destino.insertBefore(cargoBancoResumen,antes);
 }
 
+const KEY_COMISION_BANCO='mitienda_comision_banco_v1';
+function leerComisionBanco(){try{const n=Number(localStorage.getItem(KEY_COMISION_BANCO)||0);return Number.isFinite(n)&&n>=0&&n<=100?n:0;}catch{return 0;}}
+window.addEventListener('storage',e=>{if(e.key===KEY_COMISION_BANCO||e.key===null)updatePaymentChange();});
+window.addEventListener('pageshow',()=>updatePaymentChange());
+function puedeConfigurarComision(){return isAdmin && (!window.MiTiendaCajeros || MiTiendaCajeros.canAdmin());}
+const btnComisionBanco=document.getElementById('btnComisionBanco');
+function actualizarBotonComision(){btnComisionBanco.textContent='💳 Comisión: '+leerComisionBanco()+'%';}
+actualizarBotonComision();
+window.addEventListener('storage',actualizarBotonComision);
+btnComisionBanco.addEventListener('click',()=>{
+ if(!puedeConfigurarComision()||document.getElementById('comision-banco-modal'))return;
+ const modal=document.createElement('div');modal.className='modal';modal.id='comision-banco-modal';
+ const box=document.createElement('div');box.className='modal-box';box.style.maxWidth='420px';
+ box.innerHTML='<strong>💳 Comisión bancaria</strong><p>Configura el cargo automático sobre el importe pagado con tarjeta. Usa 0% para desactivarlo.</p><label for="comisionBancoConfig">Porcentaje (%)</label><input id="comisionBancoConfig" type="number" min="0" max="100" step="0.01" inputmode="decimal" style="width:100%;box-sizing:border-box;margin:8px 0 12px"><div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="btn btn-outline" data-cancel>Cancelar</button><button type="button" class="btn btn-amarillo" data-save>Guardar</button></div>';
+ modal.append(box);document.body.append(modal);const input=box.querySelector('input');input.value=leerComisionBanco();
+ box.querySelector('[data-cancel]').onclick=()=>modal.remove();
+ box.querySelector('[data-save]').onclick=()=>{if(!puedeConfigurarComision())return;const n=Number(input.value);if(input.value.trim()===''||!Number.isFinite(n)||n<0||n>100||!input.checkValidity()){alert('Ingresa un porcentaje válido de 0 a 100, con hasta dos decimales.');return;}const antes=leerComisionBanco();try{localStorage.setItem(KEY_COMISION_BANCO,String(n));}catch(e){alert('No se pudo guardar la configuración.');return;}if(antes!==n)window.MiTiendaBitacora?.registrar('seguridad',{producto:'Comisión bancaria automática',cambios:[{campo:'Porcentaje',antes,despues:n}]});actualizarBotonComision();updatePaymentChange();modal.remove();};
+ input.focus();
+});
+
 function porcentajeBanco(){
-  const texto=cargoBancoPct.value.trim();
-  const pct=texto===''?0:Number(texto);
+  const pct=leerComisionBanco();
   return Number.isFinite(pct)&&pct>=0&&pct<=100?pct:null;
 }
 function metodosConTarjeta(){
@@ -3272,7 +3292,8 @@ function updatePaymentChange(){
   const mixto=metodoPagoInput.value==='Mixto';
   const tarjeta=metodosConTarjeta();
   ubicarCargoBanco(mixto);
-  cargoBancoPanel.hidden=!tarjeta;
+  cargoBancoPanel.hidden=true;
+  cargoBancoResumen.querySelector('label').textContent='Cargo banco ('+porcentajeBanco()+'%)';
   cargoBancoResumen.hidden=!tarjeta;
   const cobroActual=desgloseCobro();
   cargoBancoMonto.textContent=formatMXN(cobroActual.cargoBanco||0);
@@ -3299,8 +3320,8 @@ function updatePaymentChange(){
   cambioLabel.textContent=formatMXN(Math.abs(diff)/100);
   cambioLabel.classList.add(diff<0?'change-low':diff>0?'change-positive':'change-ok');
 }
-metodoPagoInput.addEventListener('change',()=>{pagoInput.value='';cargoBancoPct.value='';renderCart();});
-cargoBancoPct.addEventListener('input',updatePaymentChange);
+metodoPagoInput.addEventListener('change',()=>{pagoInput.value='';renderCart();});
+
 pagoInput.addEventListener('input',updatePaymentChange);
 
 btnFinalizar.addEventListener('click', ()=> {
@@ -3400,7 +3421,7 @@ const ahora = new Date();
   
   initCashBox();
 pagoInput.value = '';
-  if(metodoPagoInput) metodoPagoInput.value = 'Efectivo'; cargoBancoPct.value=''; limpiarPagoMixto();
+  if(metodoPagoInput) metodoPagoInput.value = 'Efectivo';  limpiarPagoMixto();
   updatePaymentChange();
   cambioLabel.textContent = formatMXN(0);
   cambioLabel.classList.remove('change-ok','change-low','change-positive','blink-green','blink-red');
@@ -3412,7 +3433,7 @@ btnCancelar.addEventListener('click', ()=> {
   if(!confirm('¿Cancelar Venta '+(ventasEspera.activa+1)+'? Las demás ventas no se modificarán.')) return;
   carrito = []; saveCart(); renderCart();
   pagoInput.value = '';
-  if(metodoPagoInput) metodoPagoInput.value = 'Efectivo'; cargoBancoPct.value=''; limpiarPagoMixto();
+  if(metodoPagoInput) metodoPagoInput.value = 'Efectivo';  limpiarPagoMixto();
   updatePaymentChange();
   cambioLabel.textContent = formatMXN(0);
   cambioLabel.classList.remove('change-ok','change-low','change-positive','blink-green','blink-red');
