@@ -1082,6 +1082,12 @@ body.neon #faltantesDialog{--rm-bg:#0b1624;--rm-ink:#e8f4ff;--rm-edge:#257d95;--
 .inv-nombre-alerta,.inv-aviso-compacto{color:#b91c1c;font-weight:600;}
 .inv-aviso-compacto{display:block;font-size:11px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;width:0;min-width:100%;font-weight:400;margin:0;padding:0;border:0;}
 body.dark .inv-nombre-alerta,body.dark .inv-aviso-compacto,body.neon .inv-nombre-alerta,body.neon .inv-aviso-compacto{color:#ff8888!important;}
+.stock-venta{display:block;font-size:11px;line-height:1.2;font-weight:400;margin:2px 0 0;overflow-wrap:anywhere;}
+.stock-venta-normal{color:#17683b;}.stock-venta-bajo{color:#875400;}.stock-venta-agotado{color:#b91c1c;}.stock-venta-neutro{color:inherit;opacity:.75;}
+body.dark .stock-venta-normal,body.neon .stock-venta-normal{color:#83e6a9;}
+body.dark .stock-venta-bajo,body.neon .stock-venta-bajo{color:#f6d178;}
+body.dark .stock-venta-agotado,body.neon .stock-venta-agotado{color:#ff8888;}
+
 </style>
 <style id="cart-column-compact">
 /* Carrito de venta: dar más presencia al nombre y equilibrar Cant., Precio, Subtotal y Quitar. */
@@ -2088,7 +2094,7 @@ function sincronizarCatalogoRecibo(){
  const nuevo=JSON.parse(raw);if(!Array.isArray(nuevo))throw Error('Catálogo inválido');
  if(JSON.stringify(productos)===JSON.stringify(nuevo))return false;
  productos=nuevo;invalidarCacheBusquedaRapida();catalogoPendiente=true;
- limpiarRegistroParaNuevo();renderProducts();actualizarBusquedaRapida();checkProductLimitOnOpen();return true;
+ limpiarRegistroParaNuevo();renderProducts();actualizarBusquedaRapida();renderCart();checkProductLimitOnOpen();return true;
 }
 window.addEventListener('storage',e=>{if(e.key===KEY_PRODUCTS){try{sincronizarCatalogoRecibo();}catch(err){console.error('No se pudo actualizar catálogo',err);}}});
 
@@ -2276,9 +2282,40 @@ function avisoInventarioCompacto(aviso){
   const texto=/:\s*0\s+\S+\s+disponibles/.test(aviso) ? 'Sin existencia · Se registrará la venta' : 'Stock insuficiente · Se registrará la venta';
   return '<span class="inv-aviso-compacto" title="'+escapeHtml(String(aviso))+'">⚠ '+texto+'</span>';
 }
+// Información visual: existencias proyectadas tras la venta actual, sin guardar inventario.
+function estadoStockVenta(prod, cantidad=0){
+  if(!prod)return {texto:'No inventariado',clase:'neutro'};
+  const gr=esGranel(prod);
+  if(!gr&&!prod.inventariado)return {texto:'No inventariado',clase:'neutro'};
+  const existencia=existenciaAlerta(prod);
+  if(existencia===null)return {texto:gr?'No inventariado':'Existencia sin dato',clase:'neutro'};
+  const resto=gr?Math.round((existencia-cantidad)*1000)/1000:existencia-cantidad;
+  const restante=Math.max(0,resto);
+  const numero=restante.toLocaleString('es-MX',{maximumFractionDigits:gr?3:0});
+  const unidad=gr?unidadGranel(prod):(restante===1?'pieza':'piezas');
+  const clase=resto<=0?'agotado':alertaStockActiva(prod)&&resto<minimoStock(prod)?'bajo':'normal';
+  return {texto:'Existencia restante: '+numero+' '+unidad,clase};
+}
+function cantidadStockEnCarrito(codigo){
+  return carrito.reduce((s,i)=>s+(!i.manual&&String(i.codigo)===String(codigo)?(Number(i.cantidad)||0):0),0);
+}
+function stockVentaHTML(prod,cantidad=0,rapida=false){
+  const estado=estadoStockVenta(prod,cantidad);
+  return '<span class="stock-venta stock-venta-'+estado.clase+'"'+(rapida?' data-stock-rapido="'+escapeHtml(String(prod.codigo))+'"':'')+'>'+escapeHtml(estado.texto)+'</span>';
+}
+function actualizarStockRapidoVisible(){
+  if(!rightProducts)return;
+  const visibles=rightProducts.querySelectorAll('[data-stock-rapido]');
+  if(!visibles.length)return;
+  const mapa=new Map(productos.map(p=>[String(p.codigo),p]));
+  const cantidades=new Map();
+  for(const i of carrito){if(!i.manual){const k=String(i.codigo);cantidades.set(k,(cantidades.get(k)||0)+(Number(i.cantidad)||0));}}
+  for(const el of visibles){const k=el.dataset.stockRapido;const estado=estadoStockVenta(mapa.get(k),cantidades.get(k)||0);el.className='stock-venta stock-venta-'+estado.clase;el.textContent=estado.texto;}
+}
 function nombreInventarioCarrito(item){
   const aviso=avisoInventarioCarrito(item);
-  return '<span'+(aviso?' class="inv-nombre-alerta"':'')+'>'+escapeHtml(item.nombre)+'</span>'+avisoInventarioCompacto(aviso);
+  const prod=item.manual?null:productos.find(p=>String(p.codigo)===String(item.codigo));
+  return '<span'+(aviso?' class="inv-nombre-alerta"':'')+'>'+escapeHtml(item.nombre)+'</span>'+stockVentaHTML(prod,item.manual?0:cantidadStockEnCarrito(item.codigo))+avisoInventarioCompacto(aviso);
 }
 function avisoInventarioCarrito(item){
   if(item.manual)return '';
@@ -2288,6 +2325,7 @@ function avisoInventarioCarrito(item){
 }
 
 function renderCart(){
+  actualizarStockRapidoVisible();
   cartBody.innerHTML = '';
   carrito.forEach(item=>{
     const tr = document.createElement('tr');
@@ -2400,7 +2438,7 @@ function ampliarBusquedaRapida(){
   lote.forEach(({p}) => {
     const small = document.createElement('div');
     small.className = 'product-item';
-    small.innerHTML = `<div><strong>${escapeHtml(String(p.codigo))}</strong> ${escapeHtml(String(p.nombre))}<div class="small">${formatMXN(p.precio)}</div></div><button class="btn btn-rojo btn-small" type="button">Agregar</button>`;
+    small.innerHTML = `<div><strong>${escapeHtml(String(p.codigo))}</strong> ${escapeHtml(String(p.nombre))}<div class="small">${formatMXN(p.precio)}</div>${stockVentaHTML(p,cantidadStockEnCarrito(p.codigo),true)}</div><button class="btn btn-rojo btn-small" type="button">Agregar</button>`;
     small.querySelector('button').addEventListener('click', () => {
       agregarAlCarrito(p.codigo, 1);
       showPanel(panelVenta);
