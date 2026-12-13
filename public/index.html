@@ -1121,6 +1121,15 @@ body.dark .inv-nombre-alerta,body.dark .inv-aviso-compacto,body.neon .inv-nombre
 #panel-venta .cart-table-scroll .btn-remove {padding-inline:9px;white-space:nowrap;}
 </style>
 <style>body{--clas-bg:#fffefa;--clas-ink:#172033;--clas-field:#fff;--clas-line:#cdd8ad;--clas-save:#426800}body.pink{--clas-bg:#fff7fc;--clas-ink:#622341;--clas-field:#fffafd;--clas-line:#d6b5ed;--clas-save:#7924ad}body.dark{--clas-bg:#191919;--clas-ink:#f1f5f9;--clas-field:#242424;--clas-line:#50565e;--clas-save:#495762}body.neon{--clas-bg:#0b1624;--clas-ink:#e8f4ff;--clas-field:#101e2d;--clas-line:#285569;--clas-save:#07647c}</style><style>body.catalogo-solo-ventas #panel-productos :is(#proteccion-catalogo,.catalogo-form-principal,#estado-registro-producto,.granel-control,#granel-campos,.catalogo-registro-acciones,#btn-recibo-mercancia,.btn-edit){display:none!important}body.catalogo-solo-ventas #panel-productos .histHeaderRow .small{display:none!important}</style>
+<style>
+#granel-modal .granel-rapido-label{font-size:13px;margin:12px 0 6px;font-weight:600;color:inherit}
+#granel-modal .granel-rapidos,#granel-modal .granel-modos{display:grid;gap:6px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#granel-modal .granel-modos{grid-template-columns:repeat(3,minmax(0,1fr))}
+#granel-modal :is(.granel-rapidos,.granel-modos) .btn{width:100%;min-width:0;min-height:46px;padding:8px 3px;touch-action:manipulation;white-space:normal;line-height:1.15}
+#granel-modal .granel-rapidos .btn{font-size:17px}#granel-modal .granel-modos .btn{font-size:12px}
+#granel-modal :is(.granel-rapidos,.granel-modos) .btn[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:-4px;animation:none!important}
+#granel-modal .granel-captura{display:flex;align-items:end;gap:10px;margin-top:10px}#granel-modal .granel-captura>div{flex:1;min-width:0}#granel-modal .granel-captura input{width:100%;box-sizing:border-box;font-size:20px;min-height:44px}#granel-modal [data-unidad-visible]{min-width:48px;padding:10px 0;font-size:18px;text-align:center}
+</style>
 </head>
 <body>
 <div class="app">
@@ -2657,13 +2666,15 @@ function abrirModalGranel(prod){
   box.innerHTML=`<div class="histHeaderRow"><strong>⚖️ Venta a granel</strong><button class="btn btn-outline" id="granel-cerrar">Cerrar</button></div>
   <div style="font-weight:700;margin-bottom:6px">${escapeHtml(prod.nombre)}</div>
   <div class="small">Precio por ${unidadGranel(prod)}: ${formatMXN(prod.precio)}</div>
-  <label for="granel-modo" style="margin-top:12px">Modalidad</label><select id="granel-modo" style="width:100%"><option value="peso">Por peso</option><option value="importe">Por importe $</option></select>
-  <div style="display:flex;gap:8px;margin-top:12px"><div style="flex:1"><label id="granel-label">Cantidad</label><input id="granel-numero" type="number" min="0" step="any" inputmode="decimal" value="350"></div><div style="width:115px"><label>Unidad</label><select id="granel-unidad" style="width:100%"><option value="g">Gramos</option><option value="kg">Kilogramos</option></select></div></div>
-  <div class="granel-resumen" id="granel-resumen"></div>
+ <div class="granel-rapido-label">Cantidades rápidas</div>
+ <div class="granel-rapidos">${[250,500,750,1000].map((n,i)=>`<button type="button" class="btn btn-outline" data-rapido="${n}" aria-pressed="false">${['¼','½','¾','1'][i]} ${unidadGranel(prod)==='L'?'L':'Kg'}</button>`).join('')}</div>
+ <div class="granel-rapido-label">Cantidad personalizada</div>
+ <div class="granel-modos">${[[unidadMenorGranel(prod),unidadGranel(prod)==='L'?'Mililitros':'Gramos'],[unidadGranel(prod),unidadGranel(prod)==='L'?'Litros':'Kilogramos'],['importe','Por pesos $']].map(([v,t])=>`<button type="button" class="btn btn-outline" data-modo="${v}" aria-pressed="false">${t}</button>`).join('')}</div>
+ <div class="granel-captura"><div><label id="granel-label" for="granel-numero">Cantidad</label><input id="granel-numero" type="number" min="0" step="any" inputmode="decimal" placeholder="Ingresa cantidad" autocomplete="off"></div><strong data-unidad-visible></strong></div>
+   <div class="granel-resumen" id="granel-resumen"></div>
   <button class="btn btn-rojo" id="granel-agregar" style="width:100%">Agregar a venta</button>`;
   modal.appendChild(box);document.body.appendChild(modal);
-  const opciones=box.querySelector('#granel-unidad');if(unidadGranel(prod)==='L'){box.querySelector('#granel-modo option[value="peso"]').textContent='Por volumen';}if(unidadGranel(prod)==='L')opciones.innerHTML='<option value="L">Litros</option><option value="ml">Mililitros</option>';
-  const modo=box.querySelector('#granel-modo'),numero=box.querySelector('#granel-numero'),unidad=box.querySelector('#granel-unidad'),resumen=box.querySelector('#granel-resumen'),agregar=box.querySelector('#granel-agregar');
+  const modo={value:'peso'},unidad={value:unidadMenorGranel(prod)},numero=box.querySelector('#granel-numero'),resumen=box.querySelector('#granel-resumen'),agregar=box.querySelector('#granel-agregar');
   box.querySelector('#granel-cerrar').onclick=()=>modal.remove();
   let gramos=0,importe=0;
   function calcular(){
@@ -2673,12 +2684,22 @@ function abrirModalGranel(prod){
     const disponible=gramosInventario(prod);
     const enCarrito=carrito.filter(i=>i.codigo===prod.codigo && esGranel(i)).reduce((s,i)=>s+Math.round(i.cantidad*1000),0);
     const valido=Number.isFinite(n)&&n>0&&Number.isFinite(gramos)&&gramos>0&&Number.isFinite(importe)&&importe>0;
-    resumen.innerHTML=`<div>${unidadGranel(prod)==='L'?'Volumen':'Peso'}: <strong>${formatoGranel(gramos/1000,prod)}</strong> (${gramos.toLocaleString('es-MX')} ${unidadMenorGranel(prod)})</div><div>Total: <strong>${formatMXN(importe)}</strong></div>${valido?'':'<div style="color:#d32f2f">Cantidad inválida</div>'}${avisoInventarioCompacto(avisoInventarioVenta(prod,(gramos+enCarrito)/1000))}`;
+    resumen.innerHTML=`<div>${unidadGranel(prod)==='L'?'Volumen':'Peso'}: <strong>${formatoGranel(gramos/1000,prod)}</strong> (${gramos.toLocaleString('es-MX')} ${unidadMenorGranel(prod)})</div><div>Total: <strong>${formatMXN(importe)}</strong></div>${valido?avisoInventarioCompacto(avisoInventarioVenta(prod,(gramos+enCarrito)/1000)):numero.value===''?'':'<div style="color:#d32f2f">Cantidad inválida</div>'}`;
     agregar.disabled=!valido;
   }
-  modo.onchange=()=>{const p=modo.value==='peso';unidad.disabled=!p;box.querySelector('#granel-label').textContent=p?'Cantidad':'Importe solicitado $';numero.value=p?(unidadGranel(prod)==='L'?'1':'350'):'20';calcular();};
-  numero.oninput=calcular;unidad.onchange=calcular;
-  if(unidadGranel(prod)==='L')numero.value='1';
+ const botonesModo=[...box.querySelectorAll('[data-modo]')],botonesRapidos=[...box.querySelectorAll('[data-rapido]')];
+ function pintarSeleccion(){
+ const seleccionado=modo.value==='importe'?'importe':unidad.value;
+ botonesModo.forEach(el=>{const activo=el.dataset.modo===seleccionado;el.classList.toggle('btn-amarillo',activo);el.classList.toggle('btn-outline',!activo);el.setAttribute('aria-pressed',String(activo));});
+ const cantidadMenor=modo.value==='peso'&&numero.value!==''?Number(numero.value)*(unidad.value===unidadGranel(prod)?1000:1):null;
+ botonesRapidos.forEach(el=>{const activo=cantidadMenor===Number(el.dataset.rapido);el.classList.toggle('btn-amarillo',activo);el.classList.toggle('btn-outline',!activo);el.setAttribute('aria-pressed',String(activo));});
+ box.querySelector('[data-unidad-visible]').textContent=modo.value==='importe'?'MXN $':unidad.value==='kg'?'Kg':unidad.value;
+ box.querySelector('#granel-label').textContent=modo.value==='importe'?'Importe solicitado':'Cantidad';
+ }
+ botonesModo.forEach(el=>el.onclick=()=>{const v=el.dataset.modo;if(v!==(modo.value==='importe'?'importe':unidad.value)){modo.value=v==='importe'?'importe':'peso';if(v!=='importe')unidad.value=v;numero.value='';}pintarSeleccion();calcular();numero.focus();});
+ botonesRapidos.forEach(el=>el.onclick=()=>{modo.value='peso';unidad.value=unidadMenorGranel(prod);numero.value=el.dataset.rapido;pintarSeleccion();calcular();});
+ numero.oninput=()=>{pintarSeleccion();calcular();};
+ pintarSeleccion();
   agregar.onclick=()=>{
     calcular();if(agregar.disabled)return;
     const kg=gramos/1000;
@@ -2687,7 +2708,7 @@ function abrirModalGranel(prod){
     else carrito.push({codigo:prod.codigo,nombre:prod.nombre,precio:prod.precio,cantidad:kg,subtotal:importe,manual:false,tipoVenta:'granel',unidadGranel:unidadGranel(prod)});
     saveCart();renderCart();modal.remove();if(cantidadInput)cantidadInput.value=1;showPanel(panelVenta);
   };
-  calcular();setTimeout(()=>numero.focus(),0);
+  calcular();
 }
 
 function agregarAlCarrito(termino, cantidad, desdeLector){
