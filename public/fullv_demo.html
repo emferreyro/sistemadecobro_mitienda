@@ -1518,6 +1518,7 @@ body.dark .stock-venta-agotado,body.neon .stock-venta-agotado{color:#ff8888;}
 <button class="btn btn-outline" id="btnCierreTurno" type="button">Cierre de cajero</button>
 <button class="btn btn-outline" id="btnCierreDia" type="button">Cierre del día</button>
 <button class="btn btn-outline" id="btnExportCSV" type="button" title="Respaldar un mes terminado y retirar únicamente sus ventas verificadas">Cierre mensual y respaldo</button>
+<button class="btn btn-outline" id="btnRespaldoVentas" type="button" title="Exportar todo el historial guardado a CSV sin cerrar ni eliminar ventas">💾 Respaldo de ventas</button>
     </div>
     
   </div>
@@ -4726,6 +4727,68 @@ async function exportHistorialCSV(){
   finally{cierreVentasActivo=false;if(btn)btn.disabled=false;}
 }
 document.getElementById('btnExportCSV')?.addEventListener('click', exportHistorialCSV);
+// Para el respaldo completo, usar las mismas 26 columnas de index.
+function crearArchivoRespaldoVentas(ventas, yaExpandidas=false){
+  const columnas = ['Venta ID','Fecha','Total','Código','Nombre','Cant','Precio','Subtotal','Método de pago','Pago recibido','Cambio','Marca','Grupo','Tipo de venta','Unidad','Costo unitario','Subtotal productos','Cargo Banco (%)','Cargo Banco $','Movimiento','Venta origen','Motivo','Detalle movimiento','Origen equipo','Fecha ISO','Registro original JSON'];
+  const rows = [columnas];
+  const origen=MiTiendaIntegridad.source();
+  (yaExpandidas?ventas:MiTiendaIntegridad.expandirVentas(ventas)).forEach(v => {
+    const metodo = v.metodoPago === 'Consumo interno' ? 'Consumo interno' : v.metodoPago === 'Mixto' ? ('Mixto: '+(v.pagos||[]).map(x=>x.metodo+' '+Number(x.importe).toFixed(2)).join(' + ')) : v.metodoPago === 'Tarjeta' ? 'Tarjeta' : ((v.metodoPago === 'Vales' || v.metodoPago === 'Vale') ? 'Vales' : 'Efectivo');
+    const pago = (v.pago == null || v.pago === '') ? '' : v.pago;
+    const cambio = (v.cambio == null || v.cambio === '') ? '' : v.cambio;
+    const items = Array.isArray(v.items) ? v.items : [];
+    if(!items.length) rows.push([v.id,v.fecha,v.total,'','','','','',metodo,pago,cambio,'','','','','',v.subtotalProductos??v.total-(v.cargoBanco||0),v.cargoBancoPorcentaje||0,v.cargoBanco||0,v.movimiento?.tipo||'',v.movimiento?.origen||'',v.movimiento?.motivo||'',v.movimiento?JSON.stringify(v.movimiento):'',origen,v.fechaISO||'',JSON.stringify(v)]);
+    items.forEach(it=> rows.push([v.id,v.fecha,v.total,it.codigo||'',it.nombre||'',it.cantidad,it.precio,it.subtotal,metodo,pago,cambio,it.marca||'',it.grupo||'',it.tipoVenta==='granel'?'granel':(it.tipoVenta==='pieza'?'pieza':''),it.unidad||(it.tipoVenta==='granel'?unidadGranel(it):'pza'),it.costoUnitario??'',v.subtotalProductos??v.total-(v.cargoBanco||0),v.cargoBancoPorcentaje||0,v.cargoBanco||0,v.movimiento?.tipo||'',v.movimiento?.origen||'',v.movimiento?.motivo||'',v.movimiento?JSON.stringify(v.movimiento):'',origen,v.fechaISO||'',JSON.stringify(v)]));
+  });
+  return '\uFEFF' + rows.map(r => r.map(c => '"' + String(c ?? '').replace(/"/g,'""') + '"').join(',')).join('\r\n');
+}
+// Respaldo independiente del cierre mensual: solo lectura del historial persistido.
+async function exportarRespaldoVentas(){
+  if(!isAdmin || (window.MiTiendaCajeros && !window.MiTiendaCajeros.canAdmin())){
+    alert('Acceso reservado al administrador.');return;
+  }
+  if(cierreVentasActivo){alert('Espera a que termine el cierre mensual.');return;}
+  const btn=document.getElementById('btnRespaldoVentas');
+  if(btn.disabled)return;
+  btn.disabled=true;
+  try{
+    if(localStorage.getItem('sistemacobro_venta_pendiente_v1')){
+      alert('Hay una operación pendiente de recuperación. Recarga y verifica el historial antes de respaldar.');return;
+    }
+    // Leer lo guardado, no la selección de fecha ni una copia anterior en memoria.
+    const ventas=JSON.parse(localStorage.getItem(KEY_HISTORY)||'[]');
+    if(!Array.isArray(ventas))throw Error('El historial guardado no tiene un formato válido.');
+    if(!ventas.length){alert('No hay historial para exportar.');return;}
+    const csv=crearArchivoRespaldoVentas(ventas);
+    const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+    const ts=new Date();
+    const dos=n=>String(n).padStart(2,'0');
+    const fname='Historial_'+ts.getFullYear()+'-'+dos(ts.getMonth()+1)+'-'+dos(ts.getDate())+'_'+dos(ts.getHours())+'-'+dos(ts.getMinutes())+'-'+dos(ts.getSeconds())+'.csv';
+    // Igual que index: guardar en una carpeta Respaldo o descargar el CSV.
+    if(typeof window.showDirectoryPicker==='function'){
+      try{
+        const dirHandle=await window.showDirectoryPicker();
+        const respaldoHandle=await dirHandle.getDirectoryHandle('Respaldo',{create:true});
+        const fileHandle=await respaldoHandle.getFileHandle(fname,{create:true});
+        const writable=await fileHandle.createWritable();
+        await writable.write(blob);
+        await writable.close();
+        alert('💾 Respaldo guardado en la carpeta Respaldo. '+ventas.length+' registros. No se retiraron ventas.');
+        return;
+      }catch(err){
+        if(err?.name==='AbortError'){alert('Respaldo cancelado. No se modificaron las ventas.');return;}
+        console.warn('No se pudo guardar en la carpeta seleccionada; se intentará descargar el CSV.',err);
+      }
+    }
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download=fname;document.body.appendChild(a);
+    try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+    alert('💾 Descarga solicitada: '+ventas.length+' registros. Verifica el archivo en Descargas. No se retiraron ventas.');
+  }catch(err){
+    console.error(err);alert('No se pudo preparar el respaldo: '+(err?.message||err));
+  }finally{btn.disabled=false;}
+}
+document.getElementById('btnRespaldoVentas')?.addEventListener('click',exportarRespaldoVentas);
 // Exportación de solo lectura: el calendario determina el periodo consultado.
 function ventasExportablesPeriodo(periodo, fecha, hasta=null){
   const inicio=new Date(fecha+'T00:00:00');
