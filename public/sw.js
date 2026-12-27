@@ -1,13 +1,8 @@
 /* Mi Tienda POS - Web Windows - cache offline de prueba, v1
  * Guardar documentos/scripts bajo el MISMO origen. No almacenar autorizados.json.
  */
-const CACHE = 'mitienda-windows-web-prueba-v118';
-const CORE = [
-  './', './index.html', './fullv.html', './fullv_demo.html',
-  './reporte.html', './gencodigo.html', './recibo_mercancia.html', './lista_faltantes.html', './comprobante_gastos.html', './js/gastos_caja.js', './js/cierre_mensual.js',
-  './js/acceso.js', './js/guardFullv.js', './js/fp.min.js', './js/pos_integridad.js',
-  './offline_estado.html', './js/cajeros.js', './js/empleados.js', './js/bitacora.js', './js/bitacora_vista.js', './js/conoce_datos.js', './conoce_tu_tienda.html'
-];
+const CACHE = 'mitienda-windows-web-prueba-v119-idb';
+const CORE = ['./', './index.html', './fullv.html', './fullv_demo.html', './reporte.html', './gencodigo.html', './recibo_mercancia.html', './lista_faltantes.html', './catalogo_visual.html', './comprobante_gastos.html', './mantenimiento.html', './js/datos_idb.js', './js/gastos_caja.js', './js/cierre_mensual.js', './js/acceso.js', './js/guardFullv.js', './js/fp.min.js', './js/pos_integridad.js', './offline_estado.html', './js/cajeros.js', './js/empleados.js', './js/bitacora.js', './js/bitacora_vista.js', './js/conoce_datos.js', './conoce_tu_tienda.html', './instalar_offline.html', './sw_manual.js', './imagenes/logo.png', './imagenes/bandera-mx.png'];
 const LICENSE_RE = /(?:^|\/)autorizados\.json$/i;
 const CACHEABLE = /\.(?:html|js|css|png|svg|jpe?g|webp|ico|woff2?)$/i;
 self.addEventListener('install', event => {
@@ -21,7 +16,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     for (const key of await caches.keys()) {
-      if (key.startsWith('mitienda-windows-web-prueba-') && key !== CACHE) await caches.delete(key);
+      if ((key.startsWith('mitienda-windows-web-prueba-') || key.startsWith('mitienda-manual-offline-')) && key !== CACHE) await caches.delete(key);
     }
     await self.clients.claim();
   })());
@@ -59,6 +54,7 @@ self.addEventListener('fetch', event => {
   })());
 });
 self.addEventListener('message', event => {
+  if(event.data?.type==='MITIENDA_DATA_VERSION'){event.ports?.[0]?.postMessage({version:1});return;}
   if (event.data?.type !== 'CHECK_OFFLINE') return;
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);

@@ -536,6 +536,7 @@ body.pink #cashInicioInput {background:#fff!important;color:#622341!important}
   </section>
 </main>
 
+<script src="js/datos_idb.js"></script>
 <script src="js/pos_integridad.js"></script>
 <script>
   // Tema
@@ -880,7 +881,7 @@ body.pink #cashInicioInput {background:#fff!important;color:#622341!important}
   // Los CSV también contribuyen opciones para conservar clasificaciones históricas.
   function readProductCatalog(){
     try{
-      const data=JSON.parse(localStorage.getItem(KEY_PRODUCTS)||'[]');
+      const data=JSON.parse(MiTiendaDatos.get(KEY_PRODUCTS)||'[]');
       return Array.isArray(data)?data.filter(p=>p && typeof p==='object'):[];
     }catch(err){ console.warn('No se pudo leer el catálogo de Mi Tienda:',err);return []; }
   }
@@ -1182,7 +1183,7 @@ body.pink #cashInicioInput {background:#fff!important;color:#622341!important}
 
     let hist = null;
     try{
-      const raw = localStorage.getItem(KEY_HISTORY);
+      const raw = MiTiendaDatos.get(KEY_HISTORY);
       hist = raw ? JSON.parse(raw) : null;
     }catch(e){ hist = null; }
 
@@ -1377,7 +1378,7 @@ body.pink #cashInicioInput {background:#fff!important;color:#622341!important}
   });
 
   // Auto-intento al abrir
-  window.addEventListener("load", ()=>{renderCsvList();refreshClassificationFilters();loadFromLocalHistory();});
+  window.addEventListener("load", async()=>{try{await MiTiendaDatos.refresh();renderCsvList();refreshClassificationFilters();loadFromLocalHistory();}catch(e){setStatus("No se pudo leer el almacenamiento de Mi Tienda: "+e.message);}});
 </script>
 
 <script id="miTiendaKioscoTouchScript">

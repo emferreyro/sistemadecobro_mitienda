@@ -1,13 +1,15 @@
 /* Mi Tienda Windows offline opt-in; no automatic installation from the POS. */
 'use strict';
-const VERSION = 'manual-v2';
+const VERSION = 'manual-v3-idb';
 const ACTIVE = 'mitienda-manual-offline-' + VERSION;
 const PREFIX = 'mitienda-manual-offline-';
 const EXCLUDED = new Set(['/autorizados.json']);
 function excluded(url){return EXCLUDED.has(url.pathname.toLowerCase()) || url.pathname.toLowerCase().endsWith('/autorizados.json');}
-self.addEventListener('install', evt=>evt.waitUntil(self.skipWaiting()));
-self.addEventListener('activate', evt=>evt.waitUntil((async()=>{await self.clients.claim();})()));
+const CORE = ['./index.html', './fullv.html', './fullv_demo.html', './reporte.html', './gencodigo.html', './recibo_mercancia.html', './lista_faltantes.html', './catalogo_visual.html', './comprobante_gastos.html', './mantenimiento.html', './js/datos_idb.js', './js/gastos_caja.js', './js/cierre_mensual.js', './js/acceso.js', './js/guardFullv.js', './js/fp.min.js', './js/pos_integridad.js', './offline_estado.html', './js/cajeros.js', './js/empleados.js', './js/bitacora.js', './js/bitacora_vista.js', './js/conoce_datos.js', './conoce_tu_tienda.html', './instalar_offline.html', './sw_manual.js', './imagenes/logo.png', './imagenes/bandera-mx.png'];
+self.addEventListener('install', evt=>evt.waitUntil((async()=>{const cache=await caches.open(ACTIVE);await cache.addAll(CORE);await self.skipWaiting();})()));
+self.addEventListener('activate', evt=>evt.waitUntil((async()=>{for(const key of await caches.keys())if((key.startsWith(PREFIX)||key.startsWith('mitienda-windows-web-prueba-'))&&key!==ACTIVE)await caches.delete(key);await self.clients.claim();})()));
 self.addEventListener('message', evt=>{
+  if(evt.data?.type==='MITIENDA_DATA_VERSION'){evt.ports?.[0]?.postMessage({version:1});return;}
   if(evt.data?.type==='OFFLINE_VERSION' && evt.ports?.[0])evt.ports[0].postMessage({version:VERSION, cache:ACTIVE});
 });
 self.addEventListener('fetch',evt=>{

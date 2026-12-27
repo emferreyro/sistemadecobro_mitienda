@@ -984,7 +984,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.body.append(dialog);
  const frame=dialog.querySelector('iframe');
  window.reciboAutorizarReal=function(origen){if(!dialog.open||origen!==frame.contentWindow)throw Error('Abre Recibo de mercancía desde Productos.');if(localStorage.getItem('sistemacobro_venta_pendiente_v1'))throw Error('Hay una venta pendiente de recuperación. Recarga el POS antes de recibir mercancía.');return true;};
- window.reciboCatalogoActualizado=function(origen){if(origen!==frame.contentWindow)return;sincronizarCatalogoRecibo();};
+ window.reciboCatalogoActualizado=function(origen){if(origen!==frame.contentWindow)return;sincronizarCatalogoRecibo().catch(MiTiendaDatos.fatal);};
  const cerrar=()=>{try{if(typeof frame.contentWindow?.reciboPuedeCerrar==='function'&&!frame.contentWindow.reciboPuedeCerrar())return;}catch(e){if(!confirm('¿Cerrar la pantalla de recibo?'))return;}dialog.close();};
  boton.addEventListener('click',()=>{
   if(dialog.open)return;
@@ -992,7 +992,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  });
  dialog.querySelector('#reciboCerrar').addEventListener('click',cerrar);
  dialog.addEventListener('cancel',e=>{e.preventDefault();cerrar();});
- dialog.addEventListener('close',()=>{sincronizarCatalogoRecibo();frame.removeAttribute('src');boton.focus();});
+ dialog.addEventListener('close',()=>{sincronizarCatalogoRecibo().catch(MiTiendaDatos.fatal);frame.removeAttribute('src');boton.focus();});
 });
 </script>
 <style id="mitienda-layout-correccion">
@@ -1476,6 +1476,8 @@ body.dark .stock-venta-agotado,body.neon .stock-venta-agotado{color:#ff8888;}
 </div>
 
 <script src="js/cajeros.js"></script><script src="js/bitacora.js"></script><script>MiTiendaBitacora.install();</script>
+<script src="js/datos_idb.js"></script>
+<style>html.mitienda-datos-cargando body{pointer-events:none}html.mitienda-datos-cargando #mitienda-idb-aviso{pointer-events:auto}</style><script>document.documentElement.classList.add("mitienda-datos-cargando");</script>
 <script src="js/pos_integridad.js"></script>
 <script src="js/gastos_caja.js"></script>
 <script src="js/cierre_mensual.js"></script>
@@ -1958,18 +1960,21 @@ function initCashBox(){
 
 
 /* PERSISTENCE helpers */
-function saveProducts(){ invalidarCacheBusquedaRapida(); localStorage.setItem(KEY_PRODUCTS, JSON.stringify(productos)); }
-function sincronizarCatalogoRecibo(){
- const raw=localStorage.getItem(KEY_PRODUCTS);if(raw===null)return false;
+async function saveProducts(){ invalidarCacheBusquedaRapida(); await MiTiendaDatos.commit({[KEY_PRODUCTS]:JSON.stringify(productos)}); }
+async function sincronizarCatalogoRecibo(){
+ if(!MiTiendaDatos.active())return false;
+ await MiTiendaDatos.refresh();
+ if(JSON.stringify(JSON.parse(MiTiendaDatos.get(KEY_HISTORY)||'[]'))!==JSON.stringify(historial))throw Error('El historial cambió. Recarga Mi Tienda antes de continuar.');
+ const raw=MiTiendaDatos.get(KEY_PRODUCTS);if(raw===null)return false;
  const nuevo=JSON.parse(raw);if(!Array.isArray(nuevo))throw Error('Catálogo inválido');
  if(JSON.stringify(productos)===JSON.stringify(nuevo))return false;
  productos=nuevo;invalidarCacheBusquedaRapida();catalogoPendiente=true;
  limpiarRegistroParaNuevo();renderProducts();actualizarBusquedaRapida();renderCart();checkProductLimitOnOpen();return true;
 }
-window.addEventListener('storage',e=>{if(e.key===KEY_PRODUCTS){try{sincronizarCatalogoRecibo();}catch(err){console.error('No se pudo actualizar catálogo',err);}}});
+window.addEventListener('storage',e=>{if(e.key===KEY_PRODUCTS||e.key===KEY_HISTORY){if(MiTiendaDatos.active())sincronizarCatalogoRecibo().catch(MiTiendaDatos.fatal);}});
 
 function saveCart(){ localStorage.setItem(KEY_CART, JSON.stringify(carrito)); MiTiendaCajeros.markCart(); }
-function saveHistory(){ invalidarCacheBusquedaRapida(); localStorage.setItem(KEY_HISTORY, JSON.stringify(historial)); }
+async function saveHistory(){ invalidarCacheBusquedaRapida(); await MiTiendaDatos.commit({[KEY_HISTORY]:JSON.stringify(historial)}); }
 /* Aviso preventivo antes de llegar a 4 MB (datos locales de este navegador). */
 function mostrarEstadoAlmacenamiento(){
   const info=MiTiendaIntegridad.estado();
@@ -2050,31 +2055,13 @@ function optimizarLogoExistente(original){
 }
 function saveLogo(dataUrl){ localStorage.setItem(KEY_LOGO, dataUrl); }
 
-function loadState(){
+async function loadState(){
+  await MiTiendaDatos.startPOS(DEFAULT_PRODUCTS,()=>{cargarVentasEspera();MiTiendaIntegridad.recuperar({historyKey:KEY_HISTORY,productsKey:KEY_PRODUCTS,cartKey:KEY_CART});});
   cargarVentasEspera();
-  MiTiendaIntegridad.recuperar({historyKey:KEY_HISTORY,productsKey:KEY_PRODUCTS,cartKey:KEY_CART});
-  const p = localStorage.getItem(KEY_PRODUCTS);
-  productos = p ? JSON.parse(p) : (localStorage.setItem(KEY_PRODUCTS, JSON.stringify(DEFAULT_PRODUCTS.slice())), DEFAULT_PRODUCTS.slice());
-// 🆕 Backward compatible: si no hay costo, poner 0
-productos = (productos||[]).map(pp=> ({...pp, tipoVenta: pp.tipoVenta==='granel'?'granel':'pieza', costo: (pp && pp.costo!=null) ? Number(pp.costo)||0 : 0}));
-// 🆕 Inventario progresivo (fase 1): normalizar inventariado/stock (compatibilidad)
-productos = (productos || []).map(pr => {
-  const inventariado = !!pr.inventariado;
-  let stock = pr.stock;
-  if(!inventariado){
-    stock = null;
-  } else {
-    if(stock === '' || typeof stock === 'undefined') stock = null;
-    if(stock !== null){
-      const n = Number(stock);
-      stock = Number.isFinite(n) ? Math.max(0, Math.floor(n)) : null;
-    }
-  }
-  if(esGranel(pr)) return {...pr, inventariado:false,stock:null,stockGramos:pr.stockGramos??null,costoKg:Number(pr.costoKg)||0,unidadGranel:unidadGranel(pr)};
-  return { ...pr, inventariado, stock };
-});
+  const p=MiTiendaDatos.get(KEY_PRODUCTS);
+  productos=JSON.parse(p);
   carrito = JSON.parse(localStorage.getItem(KEY_CART) || '[]');
-  historial = JSON.parse(localStorage.getItem(KEY_HISTORY) || '[]');
+  historial = JSON.parse(MiTiendaDatos.get(KEY_HISTORY) || '[]');
   const logo = localStorage.getItem(KEY_LOGO);
   if(logo){ logoImg.src = logo; optimizarLogoExistente(logo); } else { logoImg.src = 'imagenes/logo.png'; logoImg.alt = 'Mi Tienda'; }
 }
@@ -2510,7 +2497,7 @@ document.addEventListener('keydown',evento=>{
   }
 });
 clasifAdminTables.addEventListener('input',actualizarGuardarClasificaciones);
-clasifAdminSave.addEventListener('click',()=>{
+clasifAdminSave.addEventListener('click',async()=>{
   if(!isAdmin)return;
   const cambios=cambiosPendientesClasificaciones();
   if(!cambios.length)return;
@@ -2533,7 +2520,7 @@ clasifAdminSave.addEventListener('click',()=>{
       if(nuevo!==undefined)p[clave]=nuevo;
     }
   });
-  try{saveProducts(); productos.forEach((p,i)=>MiTiendaBitacora.producto({...p,...respaldo[i]},p,"Grupos y marcas",["grupo","marca"]));}
+  try{await saveProducts(); productos.forEach((p,i)=>MiTiendaBitacora.producto({...p,...respaldo[i]},p,"Grupos y marcas",["grupo","marca"]));}
   catch(error){
     productos.forEach((p,i)=>{p.grupo=respaldo[i].grupo;p.marca=respaldo[i].marca;});
     alert('No se pudieron guardar los cambios. Verifica el espacio de almacenamiento e inténtalo de nuevo.');
@@ -2691,7 +2678,7 @@ document.getElementById('bulk-close').addEventListener('click',bulkCerrar);
 document.getElementById('bulk-cancel').addEventListener('click',bulkCerrar);
 bulkModal.addEventListener('click',ev=>{if(ev.target===bulkModal)bulkCerrar();});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!bulkModal.hidden)bulkCerrar();});
-document.getElementById('bulk-save').addEventListener('click',()=>{
+document.getElementById('bulk-save').addEventListener('click',async()=>{
   if(!bulkPendientes||!bulkPendientes.length)return;
   try{
     // Verifica nuevamente que la vista previa siga correspondiendo a los artículos actuales.
@@ -2707,7 +2694,7 @@ document.getElementById('bulk-save').addEventListener('click',()=>{
       return nuevo;
     });
     // Guardado atómico respecto al estado en memoria: no sustituir el catálogo si falla localStorage.
-    localStorage.setItem(KEY_PRODUCTS,JSON.stringify(actualizados));
+    await MiTiendaDatos.commit({[KEY_PRODUCTS]:JSON.stringify(actualizados)});
     actualizados.forEach((p,i)=>{if(p!==productos[i])MiTiendaBitacora.producto(productos[i],p,"Edición masiva",["precio","costo","costoKg"]);});
     productos=actualizados;const cantidad=bulkPendientes.length;
     bulkCambiarModo(false);renderProducts();actualizarBusquedaRapida();
@@ -2829,10 +2816,10 @@ function renderProducts(){
 
   if(isAdmin){
     productsList.querySelectorAll('.btn-edit').forEach(b=> b.addEventListener('click', e=> { cargarProductoEditor(Number(e.currentTarget.getAttribute('data-idx')),true); }));
-    productsList.querySelectorAll('.btn-del').forEach(b=> b.addEventListener('click', e=> {
+    productsList.querySelectorAll('.btn-del').forEach(b=> b.addEventListener('click', async e=> {
       const i = Number(e.currentTarget.getAttribute('data-idx'));
       if(!confirm('Eliminar producto ' + productos[i].codigo + ' ?')) return;
-      const eliminado=productos[i]; productos.splice(i,1); saveProducts(); MiTiendaBitacora.producto(eliminado,null,"Eliminación manual"); renderProducts();
+      const eliminado=productos[i]; productos.splice(i,1); try{await saveProducts();}catch(e){alert(e.message);location.reload();return;} MiTiendaBitacora.producto(eliminado,null,"Eliminación manual"); renderProducts();
       checkProductLimitOnOpen();
     }));
   }
@@ -2925,7 +2912,7 @@ document.getElementById('btn-nuevo-registro')?.addEventListener('click',()=>{
   cerrarBusquedaCodigoEditor();
   limpiarRegistroParaNuevo();checkProductLimitOnOpen();prodCodigo.focus();
 });
-btnAddProd.addEventListener('click', ()=>{
+btnAddProd.addEventListener('click', async ()=>{
   const codigo = (prodCodigo.value || '').toString().trim();
   const nombre = normalizarNombreProducto(prodNombre.value);
   const marca = leerClasificacion(prodMarca,prodMarcaNueva,'marca');
@@ -2969,7 +2956,7 @@ btnAddProd.addEventListener('click', ()=>{
     if(productos.find(p=> p.codigo === codigo)){ alert('El código ya existe. Usa un código diferente para mantener consistente el inventario.'); return; }
     productos.push(nuevo);
   }
-  saveProducts(); MiTiendaBitacora.producto(auditAntes,productos.find(p=>String(p.codigo)===String(codigo)));
+  try{await saveProducts();}catch(e){alert(e.message);location.reload();return;} MiTiendaBitacora.producto(auditAntes,productos.find(p=>String(p.codigo)===String(codigo)));
   
   // 🔊 Beep de confirmación (producto registrado)
   try {
@@ -3363,9 +3350,11 @@ metodoPagoInput.addEventListener('change',()=>{pagoInput.value='';renderCart();}
 
 pagoInput.addEventListener('input',updatePaymentChange);
 
-btnFinalizar.addEventListener('click', ()=> {
+let finalizandoIDB=false;
+btnFinalizar.addEventListener('click', async ()=> {
+  if(finalizandoIDB||cierreVentasActivo)return;finalizandoIDB=true;MiTiendaDatos.progress("Verificando venta…");try{
   if(!MiTiendaCajeros.requireSession())return;
-  try{if(sincronizarCatalogoRecibo()){alert('El catálogo cambió. Revisa la venta y vuelve a finalizar.');return;}}catch(e){alert(e.message);return;}
+  try{if(await sincronizarCatalogoRecibo()){alert('El catálogo cambió. Revisa la venta y vuelve a finalizar.');return;}}catch(e){alert(e.message);return;}
   if(carrito.length === 0){alert('El carrito está vacío.');return;}
   if(esConsumoInterno()&&!confirm('¿Registrar consumo interno por '+formatMXN(currentTotal)+'? Se descontarán los productos del inventario y no se registrará ningún cobro.'))return;
   const cobro=desgloseCobro();
@@ -3448,7 +3437,7 @@ const ahora = new Date();
     cambio: cobro.cambio, pagos: cobro.pagos
   };
   try{
-    MiTiendaIntegridad.guardarVenta({venta,productos:productosNuevos,historial,historyKey:KEY_HISTORY,productsKey:KEY_PRODUCTS,cartKey:KEY_CART});
+    await MiTiendaIntegridad.guardarVenta({venta,productos:productosNuevos,historial,historyKey:KEY_HISTORY,productsKey:KEY_PRODUCTS,cartKey:KEY_CART});
   }catch(e){alert(e.message);location.reload();return;}
   productos=productosNuevos;historial.unshift(venta);carrito=[];MiTiendaCajeros.markCart();
   invalidarCacheBusquedaRapida();
@@ -3466,6 +3455,7 @@ pagoInput.value = '';
   cambioLabel.classList.remove('change-ok','change-low','change-positive','blink-green','blink-red');
   showPanel(panelVenta);
   if(modoImpresionVenta.value === 'si') imprimirTicket(venta, true);
+  }finally{finalizandoIDB=false;MiTiendaDatos.clearProgress();}
 });
 
 btnCancelar.addEventListener('click', ()=> {
@@ -3660,7 +3650,7 @@ function posVentaAbrir(v){
   if(!posVentaEsDeHoy(v)){alert('Solo puedes realizar acciones en ventas de hoy.');renderHistorial();return;}
   if(v.movimiento || historial.some(m=>String(m.movimiento?.origen)===String(v.id))){alert('Esta venta tiene ajustes de la versión anterior. Consulta al administrador.');return;}
   if(document.getElementById('posventa-modal')) return;
-  const catalogoOriginal=localStorage.getItem(KEY_PRODUCTS), historialOriginal=localStorage.getItem(KEY_HISTORY);
+  const catalogoOriginal=MiTiendaDatos.get(KEY_PRODUCTS), historialOriginal=MiTiendaDatos.get(KEY_HISTORY);
   const disponibles=posVentaDisponibles(v); if(!disponibles.length) return;
   const modal=document.createElement('div'); modal.id='posventa-modal'; modal.className='modal';
   const box=document.createElement('div'); box.className='modal-box'; box.style.cssText='width:min(760px,96vw);max-width:760px;max-height:88vh;overflow:auto;box-sizing:border-box';
@@ -3818,7 +3808,7 @@ function posVentaAbrir(v){
   tipo.onchange=()=>{ q('[data-nuevos]').hidden=tipo.value!=='cambio'; if(tipo.value==='cambio' && !lista.children.length) crearFilaEntrega(); resumen(); };
   motivo.onchange=()=>{ q('[data-otro]').hidden=motivo.value!=='Otro'; q('[data-apto-wrap]').hidden=motivo.value!=='Otro'; q('[data-apto]').checked=false; resumen(); };
   q('[data-otro]').oninput=resumen; q('[data-apto]').onchange=resumen; dev.oninput=resumen; dev.onchange=resumen; q('[data-add]').onclick=crearFilaEntrega; q('[data-x]').onclick=()=>modal.remove();
-  q('[data-ok]').onclick=()=>{ try{
+  q('[data-ok]').onclick=async()=>{ try{
     if(!MiTiendaCajeros.allowed())throw Error('La sesión del cajero ya no está autorizada.');
     if(!isAdmin)throw Error('Operación exclusiva de Modo Admin.');
     posVentaValidarDia(v);
@@ -3826,7 +3816,7 @@ function posVentaAbrir(v){
     const x=calcular();
 
     if(!confirm(tipo.value==='consumo_interno' ? 'Confirma marcar la venta como consumo interno.' : ('Confirma el movimiento y '+(x.total<0?'la devolución de '+formatMXN(-x.total):x.total>0?'el cobro de '+formatMXN(x.total):'el cambio sin diferencia')+'.'))) return;
-    if(localStorage.getItem(KEY_HISTORY)!==historialOriginal || localStorage.getItem(KEY_PRODUCTS)!==catalogoOriginal) throw Error('Los datos cambiaron. Recarga y vuelve a revisar la venta.');
+    if(MiTiendaDatos.get(KEY_HISTORY)!==historialOriginal || MiTiendaDatos.get(KEY_PRODUCTS)!==catalogoOriginal) throw Error('Los datos cambiaron. Recarga y vuelve a revisar la venta.');
     const catalogo=JSON.parse(catalogoOriginal||"[]");
     const historialNuevo=JSON.parse(historialOriginal||"[]");
     const ventaActual=historialNuevo.find(item=>String(item.id)===String(v.id)); if(!ventaActual) throw Error('No se encontró la venta original.');
@@ -3878,7 +3868,7 @@ function posVentaAbrir(v){
     ventaActual.posventa={ state:estadoFinal, estado:estadoFinal, actualizadoEn:now.toISOString(), ultimoMotivo:razon, movimientos:movimientosFinales };
     posVentaValidarDia(ventaActual);
     let guardado;
-    try{guardado=MiTiendaIntegridad.guardarPosventa({ventaId:ventaActual.id,movimientoId:mov.id,productos:catalogo,historial:historialNuevo,historyKey:KEY_HISTORY,productsKey:KEY_PRODUCTS,cartKey:KEY_CART,historyOriginal:historialOriginal,productsOriginal:catalogoOriginal});}
+    try{guardado=await MiTiendaIntegridad.guardarPosventa({ventaId:ventaActual.id,movimientoId:mov.id,productos:catalogo,historial:historialNuevo,historyKey:KEY_HISTORY,productsKey:KEY_PRODUCTS,cartKey:KEY_CART,historyOriginal:historialOriginal,productsOriginal:catalogoOriginal});}
     catch(e){alert(e.message);location.reload();return;}
     productos=guardado.productos; historial=guardado.historial;
     invalidarCacheBusquedaRapida();
@@ -4595,9 +4585,9 @@ async function exportHistorialCSV(){
   let retirado=false;
   try{
     const pendiente=()=>localStorage.getItem('sistemacobro_venta_pendiente_v1');
-    const raw=localStorage.getItem(KEY_HISTORY);
+    const raw=MiTiendaDatos.get(KEY_HISTORY);
     const original=JSON.stringify(historial);
-    const estable=()=>!pendiente()&&JSON.stringify(historial)===original&&localStorage.getItem(KEY_HISTORY)===raw;
+    const estable=()=>!pendiente()&&JSON.stringify(historial)===original&&MiTiendaDatos.get(KEY_HISTORY)===raw;
     if(!estable()||JSON.stringify(JSON.parse(raw||'[]'))!==original)throw Error('Hay una venta pendiente o el historial cambió. Recarga antes de cerrar.');
     const plan=MiTiendaCierreMensual.preparar(historial,await MiTiendaGastos.all(),cashDateKey().slice(0,7));
     if(!plan){alert('No hay meses terminados pendientes de cierre. El mes actual no se puede cerrar.');return;}
@@ -4616,7 +4606,7 @@ async function exportHistorialCSV(){
     await MiTiendaGastos.archivarMes(plan.mes,plan.pendientes);
     if(!estable())throw Error('El historial cambió. Las ventas se conservan; los gastos verificados pueden haber quedado archivados.');
     if(plan.ventas.length)MiTiendaIntegridad.guardarResumenMes(plan.ventas,posVentaPagosNetos,plan.mes);
-    localStorage.setItem(KEY_HISTORY,JSON.stringify(plan.restantes));
+    await MiTiendaDatos.commit({[KEY_HISTORY]:JSON.stringify(plan.restantes)},{expectedH:raw});
     historial=plan.restantes;retirado=true;
     MiTiendaBitacora.registrar("cierre",{producto:"Cierre mensual "+plan.mes,cantidad:plan.ventas.length,motivo:"Archivo verificado: "+nombre});
     invalidarCacheBusquedaRapida();
@@ -4642,7 +4632,7 @@ async function exportarRespaldoVentas(){
       alert('Hay una operación pendiente de recuperación. Recarga y verifica el historial antes de respaldar.');return;
     }
     // Leer lo guardado, no la selección de fecha ni una copia anterior en memoria.
-    const ventas=JSON.parse(localStorage.getItem(KEY_HISTORY)||'[]');
+    const ventas=JSON.parse(MiTiendaDatos.get(KEY_HISTORY)||'[]');
     if(!Array.isArray(ventas))throw Error('El historial guardado no tiene un formato válido.');
     if(!ventas.length){alert('No hay historial para exportar.');return;}
     const csv=crearArchivoCierre(ventas);
@@ -4932,7 +4922,7 @@ function handleImportFile(file){
     alert('Para restaurar productos selecciona el respaldo JSON. El CSV sirve para consultar en Excel.'); return;
   }
   const reader=new FileReader();
-  reader.onload=function(ev){
+  reader.onload=async function(ev){
     try{
       const parsed=JSON.parse(ev.target.result);
       if(!Array.isArray(parsed) || parsed.length===0){
@@ -4955,7 +4945,7 @@ function handleImportFile(file){
       }
       if(!confirm(`Se reemplazarán ${productos.length} productos actuales por ${cleaned.length} productos del respaldo, incluyendo marcas, grupos, costos e inventarios.\n\nHaz una copia del catálogo actual antes de continuar. ¿Deseas restaurarlo?`)) return;
       // Escribe primero el respaldo importado y solo actualiza la memoria cuando el guardado tiene éxito.
-      localStorage.setItem(KEY_PRODUCTS,JSON.stringify(cleaned));
+      await MiTiendaDatos.commit({[KEY_PRODUCTS]:JSON.stringify(cleaned)});
       MiTiendaBitacora.registrar("importacion",{producto:"Restauración de catálogo",cantidad:cleaned.length,cambios:[{campo:"Productos",antes:productos.length,despues:cleaned.length}]});
       productos=cleaned;
       renderProducts();checkProductLimitOnOpen();
@@ -5068,10 +5058,11 @@ function detectPreferredTheme(){
   return 'light'; // inicia en claro
 }
 /* Inicialización */
-window.addEventListener('load', ()=>{
+window.addEventListener('load', async ()=>{
+ try{
+  await loadState();
   const theme=detectPreferredTheme();
   applyTheme(theme);
-  loadState();
   renderProducts();
   renderCart();
   renderHistorial();
@@ -5079,6 +5070,8 @@ window.addEventListener('load', ()=>{
   inputBusqueda && inputBusqueda.focus();
   checkProductLimitOnOpen();
   adminSignedIn(); // Modo admin siempre activo
+  MiTiendaDatos.readyUI();
+ }catch(e){console.error(e);MiTiendaDatos.fatal(e);}
 });
 
 // 🆕 Reporte (abre reporte.html en pestaña nueva)
