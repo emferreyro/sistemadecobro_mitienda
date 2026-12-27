@@ -1,5 +1,6 @@
-/* Mi Tienda: integridad de ventas, cierre de caja y límite preventivo de almacenamiento.
-   Compatible con las claves existentes de localStorage. No borra ni migra ventas antiguas. */
+/* Mi Tienda: ventas y posventas transaccionales en IndexedDB.
+   Conserva recuperación heredada para completar una venta anterior antes de migrar.
+   Turnos, fondos y avisos auxiliares mantienen sus claves originales. */
 (function(){
 'use strict';
 const PENDING='sistemacobro_venta_pendiente_v1';
@@ -26,51 +27,24 @@ function siguienteId(historial){
  const id=Math.max(Date.now(),(Number(localStorage.getItem(LAST_ID))||0)+1,maxActual+1);
  return id;
 }
-function guardarVenta({venta,productos,historial,historyKey,productsKey,cartKey,conservarCarrito=false}){
- if(localStorage.getItem(PENDING))throw new Error('Hay una venta pendiente de recuperación. Recarga la aplicación antes de cobrar.');
- // 4 MiB es un aviso de mantenimiento, NO una cuota real del navegador.
- // Permitir la venta mientras localStorage acepte las escrituras; si se agota la cuota,
- // el bloque try/catch inferior evita nuevos cobros y permite recuperar la transacción.
- if(JSON.stringify(historial)!==(localStorage.getItem(historyKey)||'[]'))throw Error('El historial cambió en otra ventana. Recarga antes de cobrar; no se guardó esta venta.');
- const histNuevo=JSON.stringify([venta,...historial]);
- const prodNuevo=JSON.stringify(productos);
- const cambios=productos.filter(p=>venta.items.some(it=>String(it.codigo)===String(p.codigo)))
-  .map(p=>({codigo:p.codigo,stock:p.stock,stockGramos:p.stockGramos}));
- const pendiente={id:venta.id,historyKey,productsKey,cartKey,cambios,conservarCarrito};
- // Primero se prepara la transacción. Si falla, no se toca el historial ni el inventario.
- localStorage.setItem(PENDING,JSON.stringify(pendiente));
- try{
-   // El historial es la fuente de verdad; el resto se recupera si el navegador se interrumpe.
-   localStorage.setItem(historyKey,histNuevo);
-   localStorage.setItem(productsKey,prodNuevo);
-   if(!conservarCarrito)localStorage.setItem(cartKey,'[]');
-   localStorage.setItem(LAST_ID,String(venta.id));
-   localStorage.removeItem(PENDING);
-   window.MiTiendaBitacora?.venta(venta);
- }catch(e){
-   // No reintentar automáticamente el cobro. La recuperación es idempotente tras recargar.
-   throw new Error('Hubo un problema real al guardar la venta (posible cuota de almacenamiento llena). No vuelvas a cobrar todavía. Recarga la página para recuperar el estado y revisa el historial antes de intentar otra venta. Detalle: '+e.message);
- }
+async function guardarVenta({venta,productos,historial,historyKey,productsKey,cartKey,conservarCarrito=false}){
+ if(localStorage.getItem(PENDING))throw Error('Hay una operación anterior pendiente de recuperación.');
+ const raw=MiTiendaDatos.get(historyKey), rawProducts=MiTiendaDatos.get(productsKey);
+ if(JSON.stringify(historial)!==JSON.stringify(JSON.parse(raw||'[]')))throw Error('El historial cambió. Recarga antes de cobrar.');
+ if(historial.some(v=>String(v.id)===String(venta.id)))throw Error('La venta ya existe. No repitas el cobro.');
+ await MiTiendaDatos.commit({[historyKey]:JSON.stringify([venta,...historial]),[productsKey]:JSON.stringify(productos)},
+   {expectedH:raw,expectedP:rawProducts,...(conservarCarrito?{}:{cart:{id:venta.id}})});
+ window.MiTiendaBitacora?.venta(venta);
 }
-function guardarPosventa({ventaId,movimientoId,productos,historial,historyKey,productsKey,cartKey,historyOriginal,productsOriginal}){
- if(localStorage.getItem(PENDING))throw Error('Hay una operación pendiente. Recarga antes de continuar.');
- if(localStorage.getItem(historyKey)!==historyOriginal||localStorage.getItem(productsKey)!==productsOriginal)throw Error('Los datos cambiaron. Recarga antes de continuar.');
- const anteriores=JSON.parse(productsOriginal||'[]');
- const mapa=new Map(anteriores.map(p=>[String(p.codigo),p]));
- const cambios=productos.filter(p=>{const a=mapa.get(String(p.codigo));return a&&(a.stock!==p.stock||a.stockGramos!==p.stockGramos);}).map(p=>({codigo:p.codigo,stock:p.stock,stockGramos:p.stockGramos}));
- const pendiente={id:ventaId,movimientoId,historyKey,productsKey,cartKey,cambios,conservarCarrito:true};
- const h=JSON.stringify(historial), p=JSON.stringify(productos);
- localStorage.setItem(PENDING,JSON.stringify(pendiente));
- try{
-  localStorage.setItem(historyKey,h);
-  localStorage.setItem(productsKey,p);
-  if(localStorage.getItem(historyKey)!==h||localStorage.getItem(productsKey)!==p)throw Error('No coincide el guardado.');
-  localStorage.removeItem(PENDING);
-  const auditVenta=historial.find(v=>String(v.id)===String(ventaId));
-  const auditMov=auditVenta?.posventa?.movimientos?.find(m=>m.id===movimientoId);
-  if(auditMov)window.MiTiendaBitacora?.venta(auditVenta,auditMov);
- }catch(e){throw Error('No repitas el movimiento. Recarga para recuperar la operación y verifica el inventario. '+e.message);}
- return {productos:JSON.parse(localStorage.getItem(productsKey)),historial:JSON.parse(localStorage.getItem(historyKey))};
+async function guardarPosventa({ventaId,movimientoId,productos,historial,historyKey,productsKey,cartKey,historyOriginal,productsOriginal}){
+ if(localStorage.getItem(PENDING))throw Error('Hay una operación anterior pendiente de recuperación.');
+ if(MiTiendaDatos.get(historyKey)!==historyOriginal||MiTiendaDatos.get(productsKey)!==productsOriginal)throw Error('Los datos cambiaron. Recarga antes de continuar.');
+ await MiTiendaDatos.commit({[historyKey]:JSON.stringify(historial),[productsKey]:JSON.stringify(productos)},
+   {expectedH:historyOriginal,expectedP:productsOriginal});
+ const venta=historial.find(v=>String(v.id)===String(ventaId));
+ const mov=venta?.posventa?.movimientos?.find(m=>m.id===movimientoId);
+ if(mov)window.MiTiendaBitacora?.venta(venta,mov);
+ return {productos:JSON.parse(MiTiendaDatos.get(productsKey)),historial:JSON.parse(MiTiendaDatos.get(historyKey))};
 }
 function recuperar({historyKey,productsKey,cartKey}){
  const raw=localStorage.getItem(PENDING);if(!raw)return;
@@ -134,7 +108,7 @@ function fondo(original){const s=state();return s.date===fechaClave(new Date())?
 function setFondo(amount){const s=state();if(s.date!==fechaClave(new Date()))return false;s.start=amount;localStorage.setItem(TURN,JSON.stringify(s));return true;}
 function closeShift({hist,net,start,type,counted,operator,note,historyKey,gastos=0,gastosDia=0,valesGastos=[]}){
  if(localStorage.getItem(PENDING))throw Error('Hay una venta pendiente. Recarga antes de cerrar.');
- if(JSON.stringify(hist)!==(localStorage.getItem(historyKey)||'[]'))throw Error('El historial cambió. Recarga antes de cerrar.');
+ if(JSON.stringify(hist)!==JSON.stringify(JSON.parse(MiTiendaDatos.get(historyKey)||'[]')))throw Error('El historial cambió. Recarga antes de cerrar.');
  const now=new Date(), date=fechaClave(now), s=state(), t=totals(hist,net,now);
  const same=s.date===date, expected=round(start+t.turn.Efectivo-gastos);
  const record={id:now.toISOString(),tipo:type,fecha:date,at:now.toISOString(),cajero:operator,observaciones:note,fondo:start,ventas:t.turn,gastos,gastosDia,valesGastos,esperado:expected,contado:counted,diferencia:round(counted-expected),acumuladoDia:t.day};
