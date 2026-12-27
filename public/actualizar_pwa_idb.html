@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mi Tienda · Actualización segura de PWA</title>
+<style>
+:root{font-family:system-ui,-apple-system,sans-serif;color:#102536;background:#edf2f5}*{box-sizing:border-box}body{margin:0}header{background:#d7eb36;padding:18px 5%;font-weight:800;font-size:1.25rem}main{max-width:760px;margin:24px auto;padding:0 16px}section{background:white;border:1px solid #dce5eb;border-radius:14px;padding:20px;margin:12px 0}h1,h2,p{margin:0 0 12px}h1{font-size:1.35rem}h2{font-size:1.05rem}p,li{line-height:1.5}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.metrics>div{background:#eff4f8;border-radius:10px;padding:14px}.metrics strong{display:block;font-size:1.6rem}.muted{color:#526575;font-size:.9rem;overflow-wrap:anywhere}.state{padding:12px;border-radius:8px;background:#eef4fb;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}.bad{background:#fde8e7;color:#88221b}.good{background:#e6f6ea;color:#174d27}.warn{background:#fff4d6;color:#754b05}button{border:0;border-radius:9px;background:#183c59;color:#fff;font-size:1rem;font-weight:700;padding:14px 18px;width:100%;margin-top:12px;cursor:pointer}button:disabled{opacity:.45;cursor:default}label{display:flex;align-items:flex-start;gap:9px;line-height:1.45}input{width:20px;height:20px;flex:none}small{display:block;margin:8px 0}button[hidden]{display:none}
+</style>
+</head>
+<body>
+<header>Mi Tienda · Actualización segura de PWA</header>
+<main>
+<section>
+<h1>Verifica los datos antes de actualizar</h1>
+<p>Esta página lee los datos locales y solicita al navegador una actualización de la aplicación. No migra, importa, elimina ni modifica el catálogo, las ventas o el inventario.</p>
+<div class="metrics"><div><strong id="products">—</strong>Productos en LocalStorage</div><div><strong id="sales">—</strong>Ventas en LocalStorage</div></div>
+<p class="muted" style="margin-top:12px">Sitio: <span id="origin"></span></p>
+<p id="dataStatus" class="state" role="status">Comprobando datos…</p>
+</section>
+<section>
+<h2>Antes de continuar</h2>
+<ol>
+<li>Finaliza las ventas abiertas y respalda catálogo y ventas desde el POS.</li>
+<li>Cierra la aplicación instalada y las demás pestañas de Mi Tienda. Conserva esta página abierta, en el mismo navegador y perfil de la tienda.</li>
+<li>Comprueba que coincidan los conteos con los de tu negocio y mantén conectada la tableta a internet.</li>
+</ol>
+<label><input type="checkbox" id="confirmed"> Confirmo que los respaldos están guardados, no hay ventas abiertas, cerré las demás ventanas y los conteos coinciden.</label>
+<button id="check" disabled>Comprobar y actualizar PWA</button>
+</section>
+<section>
+<h2>Resultado de la comprobación</h2>
+<p id="worker" class="state" role="status">Pendiente.</p>
+<button id="open" hidden disabled>Abrir Mi Tienda y confirmar migración</button>
+<button id="diagnostic" hidden>Consultar diagnóstico</button>
+<small class="muted">Si hay un error, envía una captura de esta pantalla a soporte. No borres datos del navegador ni desinstales la aplicación.</small>
+</section>
+</main>
+<script>
+(function(){
+"use strict";
+const P='sistemacobro_products_v2',H='sistemacobro_history_v2',M='mitienda_idb_migracion_v1',C='sistemacobro_cart_v2',J='sistemacobro_venta_pendiente_v1',W='sistemacobro_ventas_espera_v1';
+const el=id=>document.getElementById(id), check=el('check'), confirmed=el('confirmed'), open=el('open'), diagnostic=el('diagnostic');
+let baseline=null,busy=false,ready=false,dirty=false;
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+function state(id,message,kind=''){const node=el(id);node.textContent=message;node.className='state'+(kind?' '+kind:'');}
+function parseArray(raw,name){
+ if(raw===null)return null;
+ let a;try{a=JSON.parse(raw);}catch(_){throw Error(name+' contiene datos ilegibles. Solicita revisión técnica.');}
+ if(!Array.isArray(a)||a.some(x=>!x||typeof x!=='object'||Array.isArray(x)))throw Error(name+' no tiene el formato esperado.');
+ return a;
+}
+function readLocal(){
+ const pair={p:localStorage.getItem(P),h:localStorage.getItem(H),m:localStorage.getItem(M),c:localStorage.getItem(C),j:localStorage.getItem(J),w:localStorage.getItem(W)};
+ pair.pc=parseArray(pair.p,'El catálogo')?.length??null;
+ pair.hc=parseArray(pair.h,'El historial')?.length??null;
+ el('products').textContent=pair.pc??'—';el('sales').textContent=pair.hc??'—';
+ if(pair.m==='activo'&&pair.p===null&&pair.h===null){state('dataStatus','Hay una marca de migración activa. Comprueba la base en el diagnóstico; esta página no repetirá la migración.','warn');diagnostic.hidden=false;return null;}
+ if(pair.m!==null)throw Error('Existe una marca de migración o datos antiguos en conflicto. No continúes; solicita revisión técnica.');
+ if(!pair.pc||!pair.hc)throw Error('No se encontró el catálogo y el historial esperados. Es posible que estés usando otro navegador o perfil. No abras el POS desde aquí.');
+ if(pair.j!==null)throw Error('Hay una operación pendiente. Solicita revisión antes de actualizar.');
+ const cart=parseArray(pair.c,'El carrito');if(cart?.length)throw Error('Hay una venta abierta. Finalízala desde la aplicación y vuelve a esta página.');
+ if(pair.w!==null){
+  let w;try{w=JSON.parse(pair.w);}catch(_){throw Error('No se pudo verificar las ventas en espera.');}
+  if(!w||!Array.isArray(w.guardadas)||w.guardadas.length!==3)throw Error('No se pudo verificar las ventas en espera.');
+  if(Object.prototype.hasOwnProperty.call(w,'pendiente')||w.guardadas.some(g=>g?.items?.length))throw Error('Hay ventas en espera o un cambio de venta pendiente. Revísalas antes de actualizar.');
+ }
+ state('dataStatus','Catálogo e historial anteriores encontrados. Sin venta pendiente detectada.','good');return pair;
+}
+function unchanged(a,b){return !!a&&!!b&&['p','h','m','c','j','w'].every(k=>a[k]===b[k]);}
+function sync(){check.disabled=!baseline||busy||dirty||!confirmed.checked;open.disabled=!ready||!confirmed.checked||busy||dirty;}
+function invalidate(message){dirty=true;ready=false;open.hidden=true;state('worker',message,'bad');sync();}
+function bounded(p,ms,message){return new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error(message)),ms);Promise.resolve(p).then(v=>{clearTimeout(t);resolve(v);},e=>{clearTimeout(t);reject(e);});});}
+function version(worker){
+ if(!worker)return Promise.resolve(false);
+ return new Promise(resolve=>{
+  const c=new MessageChannel(),t=setTimeout(()=>{c.port1.close();resolve(false);},900);
+  c.port1.onmessage=e=>{clearTimeout(t);c.port1.close();resolve(e.data?.version===1);};
+  try{worker.postMessage({type:'MITIENDA_DATA_VERSION'},[c.port2]);}catch(_){clearTimeout(t);c.port1.close();resolve(false);}
+ });
+}
+async function verifyCode(){
+ const token=Date.now()+'-'+Math.random().toString(36).slice(2);
+ async function read(path){const r=await bounded(fetch(path+'?comprobar_idb='+token,{cache:'no-store'}),12000,'El sitio no responde.');if(!r.ok)throw Error(path+' respondió HTTP '+r.status+'. Verifica que se publicó la actualización completa.');return r.text();}
+ const [html,js]=await Promise.all([read('./index.html'),read('./js/datos_idb.js')]);
+ if(!html.includes('js/datos_idb.js')||!html.includes('MiTiendaDatos.startPOS')||!js.includes('mitienda_datos_v1')||!js.includes('MITIENDA_DATA_VERSION'))throw Error('El sitio todavía entrega archivos de una versión anterior o incompleta.');
+}
+async function updateWorker(){
+ if(!('serviceWorker' in navigator))throw Error('Este navegador no admite Service Worker. Usa el navegador habitual de la PWA.');
+ if(!navigator.onLine)throw Error('Conecta a internet y vuelve a intentar.');
+ const reg=await bounded(navigator.serviceWorker.getRegistration('./'),7000,'No se pudo consultar el Service Worker.');
+ if(!reg){
+  state('worker','No hay Service Worker registrado en este perfil. Comprobando los archivos del POS…');
+  await verifyCode();return 'Sin Service Worker registrado. Archivos nuevos verificados.';
+ }
+ const script=reg.active?.scriptURL||reg.waiting?.scriptURL||reg.installing?.scriptURL||'sin archivo activo';
+ state('worker','Service Worker encontrado: '+script+'\nComprobando la versión instalada…');
+ if(!(await version(navigator.serviceWorker.controller||reg.active))){
+  state('worker','Solicitando actualización a internet…\n'+script);
+  let updateError='';
+  try{await bounded(reg.update(),30000,'La solicitud de actualización no terminó a tiempo.');}catch(e){updateError=e.message||String(e);}
+  const deadline=Date.now()+20000;
+  while(Date.now()<deadline){
+   if(await version(navigator.serviceWorker.controller||reg.active))break;
+   state('worker','Esperando activación del Service Worker nuevo…\n'+script+'\nEstado: '+(reg.installing?.state||reg.waiting?.state||reg.active?.state||'sin activar')+(updateError?'\n'+updateError:''));
+   await delay(650);
+  }
+  if(!(await version(navigator.serviceWorker.controller||reg.active)))throw Error('Sigue activo el Service Worker anterior. No se abrirá el POS.\nArchivo: '+script+'\nEstado: '+(reg.installing?.state||reg.waiting?.state||reg.active?.state||'desconocido')+(updateError?'\n'+updateError:''));
+ }
+ state('worker','Service Worker compatible. Verificando los archivos del POS…');
+ await verifyCode();
+ if(!(await version(navigator.serviceWorker.controller||reg.active)))throw Error('El Service Worker cambió durante la verificación. Vuelve a intentar.');
+ return 'Service Worker compatible con IndexedDB y archivos nuevos verificados.';
+}
+el('origin').textContent=location.origin;
+try{baseline=readLocal();}catch(e){state('dataStatus',e.message,'bad');}
+confirmed.addEventListener('change',sync);
+window.addEventListener('storage',e=>{if(e.key===null||[P,H,M,C,J,W].includes(e.key))invalidate('Los datos cambiaron desde otra ventana. Cierra las demás ventanas y recarga esta página para verificar los conteos de nuevo.');});
+check.addEventListener('click',async()=>{
+ if(!baseline||!confirmed.checked||busy||dirty)return;busy=true;ready=false;open.hidden=true;sync();
+ try{
+  if(!unchanged(baseline,readLocal()))throw Error('Los datos cambiaron desde la comprobación inicial. Recarga esta página.');
+  const result=await updateWorker();
+  if(dirty||!unchanged(baseline,readLocal()))throw Error('Los datos cambiaron durante la comprobación. No continúes.');
+  state('worker',result+'\n\nDatos anteriores intactos: '+baseline.pc+' productos y '+baseline.hc+' registros de ventas. Ya puedes abrir Mi Tienda. La aplicación debe solicitar la confirmación de migración.','good');
+  ready=true;open.hidden=false;
+ }catch(e){state('worker',e.message||String(e),'bad');}
+ finally{busy=false;sync();}
+});
+open.addEventListener('click',async()=>{
+ if(!ready||!confirmed.checked||dirty||busy)return;busy=true;sync();
+ try{
+  if(!navigator.onLine)throw Error('La tableta perdió la conexión. No continúes.');
+  if(!unchanged(baseline,readLocal()))throw Error('Los datos cambiaron. Recarga esta página antes de continuar.');
+  const reg=await bounded(navigator.serviceWorker.getRegistration('./'),7000,'No se pudo consultar el Service Worker.');
+  if(reg&&!(await version(navigator.serviceWorker.controller||reg.active)))throw Error('El Service Worker cambió. Solicita la actualización nuevamente.');
+  if(dirty||!unchanged(baseline,readLocal()))throw Error('Los datos cambiaron. No se abrirá el POS.');
+  location.replace('./index.html?actualizacion_idb='+Date.now());
+ }catch(e){invalidate(e.message||String(e));busy=false;sync();}
+});
+diagnostic.addEventListener('click',()=>location.replace('./mantenimiento.html?verificar_idb='+Date.now()));
+sync();
+})();
+</script>
+</body>
+</html>
