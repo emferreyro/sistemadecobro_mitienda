@@ -6,7 +6,7 @@
 (() => {
   'use strict';
   const STORAGE_KEY = 'mitienda_licencia_fullv_v2';
-  const GUARD_VERSION = 'revocacion-diagnostico-v4';
+  const GUARD_VERSION = 'revocacion-offline-first-v5';
   const DEBUG = new URLSearchParams(location.search).has('diagnostico');
   const CHECK_INTERVAL_MS = 15 * 60 * 1000;
   const FETCH_TIMEOUT_MS = 6500;
@@ -15,6 +15,8 @@
   const AUTH_URL = 'autorizados.json';
   let active = false;
   let checking = false;
+  let lastNetworkAttempt = 0;
+  const MIN_NETWORK_INTERVAL_MS = 30000;
   let lastFingerprint = '';
   let status = {version: GUARD_VERSION, fingerprint:'', fuente:'pendiente', coincidencia:'', revocado:null, vencimiento:'', resultado:'iniciando'};
   function displayStatus(){
@@ -111,7 +113,7 @@
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render, {once:true}); else render();
   }
-  async function verify({startup=false}={}) {
+  async function verify({startup=false,forceNetwork=false}={}) {
     if (checking) return;
     checking = true;
     try {
@@ -122,9 +124,20 @@
       // Una discrepancia temporal no debe borrar la autorización persistida.
       // No se usa para acceso hasta recuperar el mismo fingerprint.
       const matchingSaved = saved && (!lastFingerprint || saved.id === lastFingerprint) ? saved : null;
+      // Si la autorización local corresponde al mismo dispositivo y es vigente,
+      // mostrar el POS inmediatamente; la comprobación del servidor sigue en segundo plano.
+      if (lastFingerprint && isValid(matchingSaved)) {
+        if (!active) showApp();
+        report({fuente:'licencia local vigente; comprobación de red en segundo plano'});
+      } else if (active && !isValid(matchingSaved)) {
+        showDenied('La licencia local no está vigente. Verificando autorización.');
+      }
       let records = null;
-      try { records = await remoteList(); report({fuente:'autorizados.json consultado por red'}); }
-      catch (e) { report({fuente:'NO se pudo consultar JSON: '+e.message});console.warn('Sin consulta online de licencias:', e.message); }
+      if (navigator.onLine && ((forceNetwork && Date.now()-lastNetworkAttempt >= 3000) || Date.now()-lastNetworkAttempt >= MIN_NETWORK_INTERVAL_MS)) {
+        lastNetworkAttempt = Date.now();
+        try { records = await remoteList(); report({fuente:'autorizados.json consultado por red'}); }
+        catch (e) { report({fuente:'NO se pudo consultar JSON: '+e.message});console.warn('Sin consulta online de licencias:', e.message); }
+      }
 
       if (records !== null) {
         const identity = lastFingerprint || matchingSaved?.id || '';
@@ -133,7 +146,7 @@
         // La eliminación del JSON, revocado:true o vencimiento pasado cancelan la licencia.
         if (!entry || entry.revocado === true || entry.activo === false ||
             !Number.isFinite(dateToEnd(entry.vencimiento)) || dateToEnd(entry.vencimiento) < Date.now()) {
-          if (matchingSaved && identity === matchingSaved.id) deleteSaved();
+          if (identity && readSaved()?.id === identity) deleteSaved();
           showDenied('La licencia no está autorizada, fue revocada o llegó a su vencimiento. Contacta a soporte para renovarla.');
           return;
         }
@@ -143,9 +156,11 @@
         return;
       }
       // Sin conexión: solamente aceptar un registro anterior, vigente y del mismo origen.
-      report({coincidencia: matchingSaved ? 'licencia local para '+matchingSaved.id : 'sin licencia local',revocado:null,vencimiento:matchingSaved?.vencimiento||''});
-      if (isValid(matchingSaved)) {
-        touchLicense(matchingSaved);
+      const currentSaved=readSaved();
+      const currentMatch=currentSaved && (!lastFingerprint || currentSaved.id===lastFingerprint) ? currentSaved : null;
+      report({coincidencia: currentMatch ? 'licencia local para '+currentMatch.id : 'sin licencia local',revocado:null,vencimiento:currentMatch?.vencimiento||''});
+      if (isValid(currentMatch)) {
+        touchLicense(currentMatch);
         if (!active) showApp();
       } else {
         showDenied('No hay una licencia local vigente. Conéctate a internet para comprobar la autorización.');
@@ -161,7 +176,7 @@
     if (active) verify().catch(e => console.warn('Revisión de licencia:', e));
   }, CHECK_INTERVAL_MS);
   window.addEventListener('online', () => {
-    if (active) verify().catch(e => console.warn('Revisión de licencia:', e));
+    if (active) verify({forceNetwork:true}).catch(e => console.warn('Revisión de licencia:', e));
   });
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && active) verify().catch(e => console.warn('Revisión de licencia:', e));

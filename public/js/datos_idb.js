@@ -113,8 +113,13 @@ async function ensureUpdatedWorker(){
   try{worker.postMessage({type:'MITIENDA_DATA_VERSION'},[mc.port2]);}catch(_){clearTimeout(timer);resolve(false);}
  });}
  if(await version(navigator.serviceWorker.controller||reg.active))return;
+ // A veces Android tarda en despertar el worker: reintentar localmente antes de usar red.
+ if(await version(navigator.serviceWorker.controller||reg.active))return;
  if(!navigator.onLine)throw Error('Conecta a internet para actualizar el modo offline antes de migrar.');
- await reg.update().catch(()=>{});
+ // Solo una versión antigua o que no responde requiere actualización. Acotar la espera.
+ let timer;
+ try{await Promise.race([reg.update().catch(()=>{}),new Promise(resolve=>{timer=setTimeout(resolve,8000);})]);}
+ finally{clearTimeout(timer);}
  const limit=Date.now()+15000;
  while(Date.now()<limit){if(await version(navigator.serviceWorker.controller||reg.active))return;await new Promise(r=>setTimeout(r,500));}
  throw Error('El modo offline todavía utiliza una versión anterior. Cierra las ventanas, abre conectado y recarga. No se inició migración.');
