@@ -34,6 +34,7 @@
 <p id="worker" class="state" role="status">Pendiente.</p>
 <button id="open" hidden disabled>Abrir Mi Tienda y confirmar migración</button>
 <button id="diagnostic" hidden>Consultar diagnóstico</button>
+<p><a href="./instalar_offline.html">Actualizar PWA sin repetir migración</a></p>
 <small class="muted">Si hay un error, envía una captura de esta pantalla a soporte. No borres datos del navegador ni desinstales la aplicación.</small>
 </section>
 </main>
@@ -56,7 +57,7 @@ function readLocal(){
  pair.pc=parseArray(pair.p,'El catálogo')?.length??null;
  pair.hc=parseArray(pair.h,'El historial')?.length??null;
  el('products').textContent=pair.pc??'—';el('sales').textContent=pair.hc??'—';
- if(pair.m==='activo'&&pair.p===null&&pair.h===null){state('dataStatus','Hay una marca de migración activa. Comprueba la base en el diagnóstico; esta página no repetirá la migración.','warn');diagnostic.hidden=false;return null;}
+ if(pair.m==='activo'&&pair.p===null&&pair.h===null){state('dataStatus','Hay una marca de migración activa. Comprueba la base en el diagnóstico; esta página no repetirá la migración. Para actualizar sin migrar, usa el enlace al modo offline.','warn');diagnostic.hidden=false;return null;}
  if(pair.m!==null)throw Error('Existe una marca de migración o datos antiguos en conflicto. No continúes; solicita revisión técnica.');
  if(!pair.pc||!pair.hc)throw Error('No se encontró el catálogo y el historial esperados. Es posible que estés usando otro navegador o perfil. No abras el POS desde aquí.');
  if(pair.j!==null)throw Error('Hay una operación pendiente. Solicita revisión antes de actualizar.');
@@ -102,6 +103,16 @@ async function updateWorker(){
   try{await bounded(reg.update(),30000,'La solicitud de actualización no terminó a tiempo.');}catch(e){updateError=e.message||String(e);}
   const deadline=Date.now()+20000;
   while(Date.now()<deadline){
+   if(reg.waiting){
+    // La PWA definitiva espera a que se cierren las demás ventanas.
+    const waiting=reg.waiting;
+    const result=await new Promise(resolve=>{
+     const mc=new MessageChannel(),timer=setTimeout(()=>{mc.port1.close();resolve(null);},1500);
+     mc.port1.onmessage=e=>{clearTimeout(timer);mc.port1.close();resolve(e.data);};
+     try{waiting.postMessage({type:'MITIENDA_ACTIVATE_UPDATE'},[mc.port2]);}catch(_){clearTimeout(timer);mc.port1.close();resolve(null);}
+    });
+    if(result&&!result.ok)throw Error(result.error||'No se pudo activar la PWA.');
+   }
    if(await version(navigator.serviceWorker.controller||reg.active))break;
    state('worker','Esperando activación del Service Worker nuevo…\n'+script+'\nEstado: '+(reg.installing?.state||reg.waiting?.state||reg.active?.state||'sin activar')+(updateError?'\n'+updateError:''));
    await delay(650);

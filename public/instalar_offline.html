@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mi Tienda — Preparar sin internet (Windows)</title>
+<title>Mi Tienda — Preparar sin internet</title>
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#1f2937;background:#f3f4f6}
 *{box-sizing:border-box}body{max-width:790px;margin:30px auto;padding:12px}
@@ -18,85 +18,95 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f8fafc;border:1px so
 @media(max-width:520px){body{margin:10px auto}main{padding:20px}h1{font-size:22px}button{width:100%}}
 </style></head><body><main>
 <h1>Mi Tienda · Uso sin internet</h1>
-<p>Ejecuta esta instalación <strong>mientras tengas conexión a internet</strong> para poder utilizar Mi Tienda cuando no haya conexión. Algunas funciones, como el envío de tickets por WhatsApp o correo, no estarán disponibles sin internet.</p>
-<button id="install" type="button">Instalar para usar sin internet</button>
+<p>Instala o actualiza <strong>mientras tengas una conexión estable</strong>. La aplicación usará los archivos locales y no esperará a Internet para operar. Las funciones externas, como WhatsApp, necesitan conexión.</p><p>Antes de actualizar: finaliza las ventas abiertas, guarda respaldos y cierra las demás ventanas de Mi Tienda. No desinstales la PWA ni borres los datos del sitio.</p>
+<button id="install" type="button">Instalar / actualizar modo offline</button>
+<button id="open" type="button" hidden>Abrir Mi Tienda</button>
 <p id="status" role="status" aria-live="polite">Listo para instalar.</p>
 <progress id="progress" max="100" value="0" aria-label="Progreso de instalación"></progress>
 <p id="counter" aria-live="polite"></p>
 <details class="detalles" id="details"><summary>Ver detalles de instalación</summary><pre id="log">Todavía no se ha iniciado la instalación.</pre></details>
 </main><script>
 'use strict';
-const CACHE='mitienda-manual-offline-manual-v3-idb';
-const REQUIRED=['./index.html', './fullv.html', './fullv_demo.html', './reporte.html', './gencodigo.html', './recibo_mercancia.html', './lista_faltantes.html', './catalogo_visual.html', './comprobante_gastos.html', './mantenimiento.html', './js/datos_idb.js', './js/gastos_caja.js', './js/cierre_mensual.js', './js/acceso.js', './js/guardFullv.js', './js/fp.min.js', './js/pos_integridad.js', './offline_estado.html', './js/cajeros.js', './js/empleados.js', './js/bitacora.js', './js/bitacora_vista.js', './js/conoce_datos.js', './conoce_tu_tienda.html', './instalar_offline.html', './sw_manual.js', './imagenes/logo.png', './imagenes/bandera-mx.png'];
-const OPTIONAL=['./acercade.html','./Productos.html','./video.html','./finger.html','./imagenes/bandera-mx.png','./imagenes/logo.png'];
 const status=document.querySelector('#status'), log=document.querySelector('#log'), progress=document.querySelector('#progress'), counter=document.querySelector('#counter');
-const buttons=[...document.querySelectorAll('button')];
-const toAbs=p=>new URL(p,location.href).href;
+const install=document.querySelector('#install'), open=document.querySelector('#open');
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const info=(s,cls='')=>{status.textContent=s;status.className=cls};
-function busy(v){buttons.forEach(b=>b.disabled=v)}
-async function register(){
- if(!('serviceWorker' in navigator)||!('caches' in window))throw new Error('Navegador sin soporte de Service Worker/Cache Storage. Usa Chrome o Edge con HTTPS.');
- if(!window.isSecureContext)throw new Error('Esta instalación requiere HTTPS (o localhost).');
- const reg=await navigator.serviceWorker.register('./sw_manual.js',{scope:'./',updateViaCache:'none'});
- await navigator.serviceWorker.ready;
- return reg;
+const scope='./';
+const expected='cache-first-v1';
+function bounded(p,ms,message){
+  let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(message)),ms);})]).finally(()=>clearTimeout(timer));
 }
-async function getCache(){return caches.open(CACHE)}
-async function download(){
- busy(true);log.textContent='';progress.value=0;counter.textContent='0 %';document.querySelector('#details').open=false;
- try{
-   info('Registrando almacenamiento offline...');await register();
-   const cache=await getCache();
-   const files=[...REQUIRED,...OPTIONAL];let passed=0,failedRequired=[],failedOptional=[];
-   for(let i=0;i<files.length;i++){
-     const p=files[i];counter.textContent=`${Math.round(i/files.length*100)} %`;
-     try{
-       const resp=await fetch(toAbs(p),{cache:'reload',credentials:'same-origin'});
-       if(!resp.ok||resp.type==='opaque')throw new Error('HTTP '+resp.status);
-       const ct=resp.headers.get('content-type')||'';
-       if(p.endsWith('.html')&&!ct.includes('html'))throw new Error('Tipo de contenido inesperado: '+ct);
-       if(p.endsWith('.js')&&!(ct.includes('javascript')||ct.includes('text/plain')||ct.includes('application/octet-stream')))throw new Error('Tipo de script inesperado: '+ct);
-       await cache.put(toAbs(p),resp.clone());
-       const check=await cache.match(toAbs(p));if(!check||!check.ok)throw new Error('No se pudo verificar caché');
-       passed++;log.textContent+='✓ '+p+'\n';
-     }catch(e){
-       (REQUIRED.includes(p)?failedRequired:failedOptional).push(p);
-       log.textContent+='✗ '+p+' — '+e.message+'\n';
-     }
-     progress.value=Math.round((i+1)/files.length*100);counter.textContent=progress.value+' %';
-   }
-   if(failedRequired.length)info('No se completó la instalación. Revisa tu conexión y vuelve a intentarlo.','bad');
-   else if(failedOptional.length)info('Instalación parcial. Algunas pantallas podrían no funcionar sin internet.','warn');
-   else {
-     info('Instalación completada. Abriendo Mi Tienda...','ok');
-     setTimeout(() => window.location.assign('./index.html'), 1600);
-   }
-   log.textContent+=`\nGuardados: ${passed}/${files.length}\nFaltantes esenciales: ${failedRequired.length}\nFaltantes auxiliares: ${failedOptional.length}\n`;
-   if(failedOptional.length)log.textContent+='Archivos auxiliares no incluidos en este paquete: '+failedOptional.join(', ')+'\n';
- }catch(e){info('No se pudo instalar: '+e.message,'bad');log.textContent+='\nERROR: '+e.stack;document.querySelector('#details').open=true;}
- finally{busy(false)}
+function message(worker,type,ms=5000){
+  if(!worker)return Promise.resolve(null);
+  return new Promise(resolve=>{
+    const channel=new MessageChannel();
+    const t=setTimeout(()=>{channel.port1.close();resolve(null);},ms);
+    channel.port1.onmessage=e=>{clearTimeout(t);channel.port1.close();resolve(e.data);};
+    try{worker.postMessage({type},[channel.port2]);}catch(_){clearTimeout(t);channel.port1.close();resolve(null);}
+  });
+}
+function display(s){
+  const files=s.entries||[],ready=files.filter(x=>x.ready).length;
+  progress.value=files.length?Math.round(100*ready/files.length):0;
+  counter.textContent=ready+' de '+files.length+' archivos. Versión: '+s.release;
+  log.textContent=files.map(e=>(e.ready?'✓ ':'✗ ')+e.path).join('\n');
 }
 async function check(){
- busy(true);
- try{
-  const names=await caches.keys();if(!names.includes(CACHE)){info('No hay instalación manual guardada.','warn');log.textContent='Sin caché manual.';return;}
-  const cache=await getCache();const files=[...REQUIRED,...OPTIONAL],missing=[];let found=0;
-  log.textContent='';for(const p of files){const v=await cache.match(toAbs(p));if(v?.ok){found++;log.textContent+='✓ '+p+'\n';}else{missing.push(p);log.textContent+='✗ '+p+'\n';}}
-  progress.value=Math.round(found/files.length*100);counter.textContent=`${found} de ${files.length}`;
-  const missingRequired=missing.filter(f=>REQUIRED.includes(f));
-  info(missingRequired.length?'Faltan archivos esenciales.':missing.length?'Pantallas principales presentes; recursos auxiliares pendientes.':'Todos los recursos enumerados están guardados.',missingRequired.length?'bad':missing.length?'warn':'ok');
- }catch(e){info('Error: '+e.message,'bad')}finally{busy(false)}
+  try{
+    if(!navigator.serviceWorker)return;
+    const reg=await navigator.serviceWorker.getRegistration(scope);
+    const s=await message(reg?.active,'MITIENDA_PWA_STATUS',3000);
+    if(install.disabled)return;
+    if(s?.strategy===expected&&s.ready){
+      display(s);info('Modo offline preparado. La operación utiliza los archivos locales.','ok');open.hidden=false;
+    } else if(reg){
+      info('Hay una instalación anterior o incompleta. Ejecuta la actualización con buena señal.','warn');
+    }
+  }catch(e){info('No se pudo verificar la instalación: '+e.message,'warn');}
 }
-async function clearInstall(){
- if(!confirm('¿Desactivar esta instalación offline? No borra las ventas ni el localStorage, pero ya no podrás abrir las páginas sin internet.'))return;
- busy(true);
- try{
-  const regs=await navigator.serviceWorker.getRegistrations();let count=0;
-  for(const r of regs){if(new URL(r.active?.scriptURL||r.installing?.scriptURL||r.waiting?.scriptURL||location.href).pathname.endsWith('/sw_manual.js')){if(await r.unregister())count++;}}
-  const names=await caches.keys();for(const n of names)if(n.startsWith('mitienda-manual-offline-'))await caches.delete(n);
-  info('Instalación offline desactivada. Cierra pestañas para completar.','ok');log.textContent=`Registros desactivados: ${count}. localStorage intacto.`;
- }catch(e){info('Error: '+e.message,'bad')}finally{busy(false)}
+async function download(){
+  if(!confirm('Confirma que no hay ventas abiertas, guardaste respaldos y cerraste las demás ventanas de Mi Tienda. ¿Continuar?'))return;
+  install.disabled=true;open.hidden=true;progress.value=0;log.textContent='';
+  try{
+    if(!navigator.serviceWorker||!window.isSecureContext)throw Error('Utiliza Chrome o Edge en HTTPS o localhost.');
+    if(!navigator.onLine)throw Error('Conéctate a una red estable antes de actualizar.');
+    info('Buscando la versión publicada…');
+    let reg=await navigator.serviceWorker.getRegistration(scope);
+    if(!reg){
+      reg=await bounded(navigator.serviceWorker.register('./sw_manual.js',{scope,updateViaCache:'none'}),15000,'No respondió el servidor de instalación.');
+    }else{
+      const script=reg.active?.scriptURL||reg.waiting?.scriptURL||reg.installing?.scriptURL;
+      if(script&&!/\/sw(?:_manual)?\.js$/.test(new URL(script).pathname)) throw Error('Este sitio tiene otro Service Worker. Solicita revisión técnica.');
+      try{await bounded(reg.update(),45000,'La descarga tardó demasiado.');}
+      catch(e){log.textContent='Consulta de actualización: '+e.message+'\n';}
+    }
+    const deadline=Date.now()+60000;
+    let active=null;
+    while(Date.now()<deadline){
+      if(reg.waiting){
+        const next=await message(reg.waiting,'MITIENDA_PWA_STATUS',3000);
+        if(next?.strategy===expected&&next.ready){
+          display(next);info('Versión descargada. Activando sin recargar las otras ventanas…');
+          const result=await message(reg.waiting,'MITIENDA_ACTIVATE_UPDATE',5000);
+          if(result&&!result.ok)throw Error(result.error||'No se pudo activar.');
+          // Puede haberse activado automáticamente al cerrarse las ventanas.
+          await delay(500);continue;
+        }
+      }
+      if(!reg.installing&&!reg.waiting){
+        active=await message(reg.active,'MITIENDA_PWA_STATUS',3000);
+        if(active?.strategy===expected&&active.ready)break;
+        if(active?.strategy===expected&&!active.ready)throw Error('El almacenamiento de archivos está incompleto. Solicita revisión; no borres los datos del sitio.');
+      }
+      info('Descargando y verificando archivos. La caja anterior conserva sus datos…');
+      await delay(600);
+    }
+    if(!active?.ready||active.strategy!==expected)throw Error('No se confirmó la nueva versión. Reintenta con Internet estable; no se borraron tus datos.');
+    display(active);info('Actualización lista: '+active.release+'. Ya puedes abrir Mi Tienda.','ok');open.hidden=false;
+  }catch(e){info(e.message||String(e),'bad');document.querySelector('#details').open=true;}
+  finally{install.disabled=false;}
 }
-document.querySelector('#install').onclick=download;
-
+install.onclick=download;
+open.onclick=()=>location.replace('./index.html');
+check();
 </script></body></html>

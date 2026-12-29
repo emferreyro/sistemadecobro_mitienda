@@ -2,12 +2,13 @@
 <html lang="es">
 <head>
 <link rel="manifest" href="./manifest-mitienda.webmanifest">
+<meta name="mitienda-pwa" content="mitienda-offline-first-v1">
 <meta name="theme-color" content="#f5e131">
 <meta name="application-name" content="Mi Tienda">
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>Mi Tienda — Sistema de cobro</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<!-- Fuentes locales del sistema: sin solicitud a Google Fonts. -->
 <style>
 :root{
   --rojo:#e53935; --rojo-dark:#b71c1c; --amarillo:#f5e131; --blanco:#ffffff; --gris:#d7d8db;
@@ -1451,6 +1452,10 @@ let licenciaFullvActiva = false;
 let licenciaFullvComprobada = false;
 let licenciaFullvFingerprint = '';
 let comprobacionLicenciaEnCurso = false;
+let ultimoIntentoLicenciaRed = 0;
+let ultimaHuellaConsultaRed = null;
+let licenciaLocalPendiente = false;
+const INTERVALO_MINIMO_LICENCIA_RED = 30000;
 let reintentoLicenciaTimer = null;
 let reintentosLicenciaInicio = 0;
 const MAX_REINTENTOS_LICENCIA_INICIO = 5;
@@ -1500,8 +1505,8 @@ function actualizarEstadoLicenciaIndex(permitida){
     }
   }
 }
-async function comprobarLicenciaFullvEnIndex(){
-  if(comprobacionLicenciaEnCurso) return;
+async function comprobarLicenciaFullvEnIndex({soloLocal=false, forzarRed=false}={}){
+  if(comprobacionLicenciaEnCurso){if(soloLocal) licenciaLocalPendiente=true;return;}
   comprobacionLicenciaEnCurso = true;
   try {
     // No usar simplemente una bandera de localStorage: requiere fingerprint concordante.
@@ -1515,23 +1520,43 @@ async function comprobarLicenciaFullvEnIndex(){
       licenciaFullvFingerprint = '';
       console.warn('Fingerprint no disponible en index:',e);
     }
-    let local = null;
-    try { local = JSON.parse(localStorage.getItem(LICENCIA_FULLV_KEY) || 'null'); }catch(e){}
+    const leerLocal = () => {
+      try { return JSON.parse(localStorage.getItem(LICENCIA_FULLV_KEY) || 'null'); }catch(e){ return null; }
+    };
+    const local = leerLocal();
     // Un fingerprint temporalmente distinto nunca debe destruir una licencia guardada.
     // Mientras no coincida, no concede acceso; se revalida al recuperar la identidad/red.
     const localCoincidente = local && licenciaFullvFingerprint && local.id === licenciaFullvFingerprint ? local : null;
+    // La licencia local válida y coincidente permite operar sin esperar la red.
+    const localValida = licenciaLocalVigente(localCoincidente,licenciaFullvFingerprint);
+    if(localValida){
+      licenciaFullvUltimoError = '';
+      actualizarEstadoLicenciaIndex(true);
+    } else if(licenciaFullvActiva) {
+      // No conservar privilegios de una licencia local vencida o eliminada.
+      actualizarEstadoLicenciaIndex(false);
+    }
     let autorizados = null;
-    const controlador = new AbortController();
-    const tiempo = setTimeout(() => controlador.abort(), 6500);
-    try {
-      const r = await fetch('autorizados.json?v='+Date.now(),
-        {cache:'no-store',credentials:'same-origin',signal:controlador.signal});
-      if(!r.ok) throw new Error('HTTP '+r.status);
-      const datos = await r.json();
-      if(!datos || !Array.isArray(datos.autorizados)) throw new Error('JSON de licencias inválido');
-      autorizados = datos.autorizados;
-    }catch(e){console.warn('No se pudo consultar autorizados.json desde index:',e.message);}
-    finally {clearTimeout(tiempo);}
+    const esperaRed = localValida ? INTERVALO_MINIMO_LICENCIA_RED : 5000;
+    const consultarRed = !soloLocal && navigator.onLine &&
+      ((forzarRed && Date.now()-ultimoIntentoLicenciaRed >= 3000) ||
+       (licenciaFullvFingerprint && licenciaFullvFingerprint !== ultimaHuellaConsultaRed) ||
+       Date.now()-ultimoIntentoLicenciaRed >= esperaRed);
+    if(consultarRed){
+      ultimoIntentoLicenciaRed = Date.now();
+      ultimaHuellaConsultaRed = licenciaFullvFingerprint;
+      const controlador = new AbortController();
+      const tiempo = setTimeout(() => controlador.abort(), 6500);
+      try {
+        const r = await fetch('autorizados.json?v='+Date.now(),
+          {cache:'no-store',credentials:'same-origin',signal:controlador.signal});
+        if(!r.ok) throw new Error('HTTP '+r.status);
+        const datos = await r.json();
+        if(!datos || !Array.isArray(datos.autorizados)) throw new Error('JSON de licencias inválido');
+        autorizados = datos.autorizados;
+      }catch(e){console.warn('No se pudo consultar autorizados.json desde index:',e.message);}
+      finally {clearTimeout(tiempo);}
+    }
     if(autorizados !== null){
       const entrada = licenciaFullvFingerprint && autorizados.find(a => a && a.id === licenciaFullvFingerprint);
       const valida = !!entrada && entrada.revocado !== true && entrada.activo !== false &&
@@ -1540,7 +1565,7 @@ async function comprobarLicenciaFullvEnIndex(){
         try{localStorage.setItem(LICENCIA_FULLV_KEY,JSON.stringify({version:2,id:entrada.id,
           user:entrada.user||'admin',vencimiento:entrada.vencimiento,
           ultimoUso:Math.max(Date.now(),localCoincidente?.ultimoUso||0),ultimaRevisionOnline:Date.now()}));}catch(e){}
-      }else if(licenciaFullvFingerprint && localCoincidente){
+      }else if(licenciaFullvFingerprint && leerLocal()?.id === licenciaFullvFingerprint){
         // Revocación confirmada online solo para la identidad comprobada.
         try{localStorage.removeItem(LICENCIA_FULLV_KEY);}catch(e){}
       }
@@ -1549,10 +1574,13 @@ async function comprobarLicenciaFullvEnIndex(){
       if(!valida) programarReintentoLicenciaIndex();
     }else{
       // Sin red, solo una autorización previamente registrada, vigente y del MISMO fingerprint.
-      const valida = licenciaLocalVigente(localCoincidente,licenciaFullvFingerprint);
-      if(valida){
-        try{localStorage.setItem(LICENCIA_FULLV_KEY,JSON.stringify({...localCoincidente,
-          ultimoUso:Math.max(Date.now(),localCoincidente.ultimoUso||0)}));}catch(e){}
+      // Releer por si otra ventana revocó la licencia mientras esperaba la red.
+      const vigente = leerLocal();
+      const valida = licenciaLocalVigente(vigente,licenciaFullvFingerprint);
+      // El evento storage solo revalida; no escribe, para evitar consultas en bucle.
+      if(valida && !soloLocal){
+        try{localStorage.setItem(LICENCIA_FULLV_KEY,JSON.stringify({...vigente,
+          ultimoUso:Math.max(Date.now(),vigente.ultimoUso||0)}));}catch(e){}
       }
       licenciaFullvUltimoError = valida ? '' : 'Sin conexión para verificar y sin licencia local coincidente vigente.';
       actualizarEstadoLicenciaIndex(valida);
@@ -1563,19 +1591,22 @@ async function comprobarLicenciaFullvEnIndex(){
     console.warn(licenciaFullvUltimoError);
     actualizarEstadoLicenciaIndex(false);
     programarReintentoLicenciaIndex();
-  }finally{comprobacionLicenciaEnCurso = false;}
+  }finally{
+    comprobacionLicenciaEnCurso = false;
+    if(licenciaLocalPendiente){licenciaLocalPendiente=false;comprobarLicenciaFullvEnIndex({soloLocal:true}).catch(console.warn);}
+  }
 }
 // Iniciar la comprobación sin depender de que terminen todas las tareas del
 // evento load: un fallo en otro panel no debe dejar el catálogo en modo gratuito.
 comprobarLicenciaFullvEnIndex().catch(e => console.warn('Verificación inicial de licencia:', e));
 // La revocación online se refleja aun sin entrar a fullv.
 setInterval(() => {comprobarLicenciaFullvEnIndex().catch(console.warn);},15*60*1000);
-window.addEventListener('online',()=>comprobarLicenciaFullvEnIndex().catch(console.warn));
+window.addEventListener('online',()=>comprobarLicenciaFullvEnIndex({forzarRed:true}).catch(console.warn));
 document.addEventListener('visibilitychange',()=>{
   if(!document.hidden) comprobarLicenciaFullvEnIndex().catch(console.warn);
 });
 window.addEventListener('storage',e=>{
-  if(e.key === LICENCIA_FULLV_KEY) comprobarLicenciaFullvEnIndex().catch(console.warn);
+  if(e.key === LICENCIA_FULLV_KEY || e.key === null) comprobarLicenciaFullvEnIndex({soloLocal:true}).catch(console.warn);
 });
 
 const MANUAL_MAX_PER_SALE = 5;
@@ -4409,7 +4440,16 @@ btnToggleTheme.addEventListener('click', ()=>{
 });
 </script>
 
-<script src="js/acceso.js"></script>
+<!-- Fingerprint ya se calcula en la verificación de licencia; no repetirlo. -->
+<script>
+// Solo en PWA instalada. En navegador normal se conserva la instalación manual.
+window.addEventListener('load', () => {
+  if (!navigator.serviceWorker || !matchMedia('(display-mode: standalone)').matches) return;
+  navigator.serviceWorker.getRegistration('./').then(reg => {
+    if (!reg && navigator.onLine) return navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
+  }).catch(e=>console.warn('Instalación offline pendiente:',e));
+});
+</script>
 <script id="mitienda-acceso-diagnostico">
 /* Acceso técnico: mantener la bandera presionada 3 segundos.
    Abre el diagnóstico en la MISMA ventana para kiosco/PWA. */
