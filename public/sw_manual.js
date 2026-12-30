@@ -1,3 +1,3 @@
 /* Mi Tienda PWA: incrementar RELEASE en ambos workers al publicar cambios. */
-self.MITIENDAPWA = { release: 'offline-v120-idb', mode: 'manual' };
+self.MITIENDAPWA = { release: 'offline-v121-idb-definitivo', mode: 'manual' };
 importScripts('./js/sw_offline_core.js');
