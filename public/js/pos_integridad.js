@@ -1,21 +1,9 @@
-/* Mi Tienda: ventas y posventas transaccionales en IndexedDB.
-   Conserva recuperación heredada para completar una venta anterior antes de migrar.
-   Turnos, fondos y avisos auxiliares mantienen sus claves originales. */
+/* Mi Tienda: operaciones transaccionales en IndexedDB. Turnos, fondos y avisos auxiliares conservan sus claves. */
 (function(){
 'use strict';
 const PENDING='sistemacobro_venta_pendiente_v1';
 const LAST_ID='sistemacobro_ultimo_id_venta_v1';
 const CLOSED='sistemacobro_cash_closed_v1';
-const LIMIT=4*1024*1024; // umbral de aviso, no bloqueo de ventas (estimación UTF-16)
-function tamano(){
-  let bytes=0;
-  for(let i=0;i<localStorage.length;i++){
-    const key=localStorage.key(i);
-    bytes+=2*(key.length+(localStorage.getItem(key)||'').length);
-  }
-  return bytes;
-}
-function estado(){const bytes=tamano();return {bytes,limite:LIMIT,superado:bytes>=LIMIT};}
 function fechaClave(d){const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
 function fechaVenta(v){if(v.fechaISO){const d=new Date(v.fechaISO);if(!Number.isNaN(d.getTime()))return d;}
   const m=String(v.fecha||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
@@ -45,27 +33,6 @@ async function guardarPosventa({ventaId,movimientoId,productos,historial,history
  const mov=venta?.posventa?.movimientos?.find(m=>m.id===movimientoId);
  if(mov)window.MiTiendaBitacora?.venta(venta,mov);
  return {productos:JSON.parse(MiTiendaDatos.get(productsKey)),historial:JSON.parse(MiTiendaDatos.get(historyKey))};
-}
-function recuperar({historyKey,productsKey,cartKey}){
- const raw=localStorage.getItem(PENDING);if(!raw)return;
- const p=JSON.parse(raw);
- if(p.historyKey!==historyKey||p.productsKey!==productsKey||p.cartKey!==cartKey)throw new Error('Existe una venta pendiente de otra configuración.');
- const ventas=JSON.parse(localStorage.getItem(historyKey)||'[]');
- const encontrada=ventas.some(v=>String(v.id)===String(p.id)&&(!p.movimientoId||(v.posventa?.movimientos||[]).some(m=>m.id===p.movimientoId)));
- if(encontrada){
-   const prod=JSON.parse(localStorage.getItem(productsKey)||'[]');
-   for(const cambio of p.cambios){
-     const item=prod.find(x=>String(x.codigo)===String(cambio.codigo));
-     if(item){if(cambio.stock!==undefined)item.stock=cambio.stock;
-       if(cambio.stockGramos!==undefined)item.stockGramos=cambio.stockGramos;}
-   }
-   localStorage.setItem(productsKey,JSON.stringify(prod));
-   if(!p.conservarCarrito)localStorage.setItem(cartKey,'[]');
-   localStorage.setItem(LAST_ID,String(Math.max(Number(localStorage.getItem(LAST_ID))||0,Number(p.id)||0)));
- }
- localStorage.removeItem(PENDING);
- if(encontrada){const v=ventas.find(v=>String(v.id)===String(p.id));const m=p.movimientoId?v.posventa?.movimientos?.find(m=>m.id===p.movimientoId):null;window.MiTiendaBitacora?.venta(v,m,true);}
- if(encontrada)alert('Se recuperó una venta interrumpida. Verifica el último registro en Historial antes de continuar.');
 }
 function leerCierres(){try{const d=JSON.parse(localStorage.getItem(CLOSED)||'[]');return Array.isArray(d)?d:[];}catch(_){return [];}}
 function efectivoCerradoHoy(historial,fecha=fechaClave(new Date())){
@@ -145,5 +112,5 @@ function periodLabels(now=new Date()){
  const short=d=>d.toLocaleDateString('es-MX',{day:'numeric',month:'short'});
  return {day:short(now),week:start.getDate()+' al '+short(last),month:now.toLocaleDateString('es-MX',{month:'long',year:'numeric'})};
 }
-window.MiTiendaIntegridad={source,expandirVentas,guardarResumenMes,totals,fondo,setFondo,closeShift,period,weekBounds,weekTotal,periodLabels,estado,tamano,siguienteId,guardarVenta,guardarPosventa,recuperar,efectivoCerradoHoy,registrarCierreCaja};
+window.MiTiendaIntegridad={source,expandirVentas,guardarResumenMes,totals,fondo,setFondo,closeShift,period,weekBounds,weekTotal,periodLabels,siguienteId,guardarVenta,guardarPosventa,efectivoCerradoHoy,registrarCierreCaja};
 })();

@@ -102,8 +102,10 @@ self.addEventListener('install', event => {
         return [url, resp];
       }));
       // Evita activar accidentalmente un despliegue que todavía entrega el index anterior.
-      const index = downloaded.find(([url]) => url === new URL('index.html',SCOPE).href);
-      if (!index || !(await index[1].clone().text()).includes('mitienda-offline-first-v1')) throw Error('POS incompatible');
+      for (const path of ['index.html','fullv.html','fullv_demo.html','js/datos_idb.js']) {
+        const resource = downloaded.find(([url]) => url === new URL(path,SCOPE).href);
+        if (!resource || !(await resource[1].clone().text()).includes('idb-definitivo-v1')) throw Error('POS incompatible: '+path);
+      }
       await Promise.all(downloaded.map(([url, resp])=>cache.put(url,resp)));
     } catch (error) {
       if (!existed) await caches.delete(CACHE);
