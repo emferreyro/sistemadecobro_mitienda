@@ -1383,7 +1383,7 @@ body.dark .stock-venta-agotado,body.neon .stock-venta-agotado{color:#ff8888;}
 
         <!-- HISTORIAL -->
         <div id="panel-historial" class="panel" style="display:none">
-<div id="historialConsultaBar"><label for="historialConsultaFecha">Consultar fecha</label><input type="date" id="historialConsultaFecha" aria-label="Consultar ventas de otra fecha"><button type="button" class="btn btn-outline btn-small" id="historialConsultaHoy" hidden>Regresar a hoy</button><button type="button" class="btn btn-outline btn-small" id="rp-periodos">Periodos disponibles</button></div>
+<div id="historialConsultaBar"><label for="historialConsultaFecha">Consultar fecha</label><input type="date" id="historialConsultaFecha" aria-label="Consultar ventas de otra fecha"><button type="button" class="btn btn-outline btn-small" id="historialConsultaHoy" hidden>Regresar a hoy</button></div>
 <div id="historialConsultaVista" hidden aria-live="polite"></div>
 
           <div class="histHeaderRow">
@@ -1418,16 +1418,8 @@ body.dark .stock-venta-agotado,body.neon .stock-venta-agotado{color:#ff8888;}
 <button class="btn btn-outline" id="btnCierreTurno" type="button">Cierre de cajero</button>
 <button class="btn btn-outline" id="btnCierreDia" type="button">Cierre del día</button>
 </div>
-            <div id="adminHistControls">
-</div>
             </div>
           </div>
-
-          <div id="rp-actions">
-<button type="button" class="btn btn-outline btn-small" id="rp-ventas">Respaldo de ventas</button>
-<button type="button" class="btn btn-outline btn-small" id="rp-restaurar">Restaurar ventas</button>
-<button type="button" class="btn btn-outline btn-small" id="rp-completo">Respaldo completo de Mi Tienda</button>
-</div>
 <div id="ticketCentralBar">
 <label for="buscarTicketCentral">Buscar ticket</label>
 <div class="ticket-central-row"><input id="buscarTicketCentral" type="search" placeholder="Folio, fecha o importe" autocomplete="off"><button type="button" class="btn btn-outline" id="limpiarBusquedaTickets">Limpiar</button></div>
@@ -1487,7 +1479,7 @@ body.dark .stock-venta-agotado,body.neon .stock-venta-agotado{color:#ff8888;}
 <style>html.mitienda-datos-cargando body,html.mitienda-datos-ocupado body{pointer-events:none}html.mitienda-datos-cargando #mitienda-idb-aviso{pointer-events:auto}</style><script>document.documentElement.classList.add("mitienda-datos-cargando");</script>
 <script src="js/pos_integridad.js"></script>
 <script src="js/gastos_caja.js"></script>
-<script src="js/respaldo_pos.js"></script><!-- historial-permanente-v1 -->
+<script src="js/respaldo_pos.js"></script><!-- historial-permanente-v1; respaldos-admin-v1 -->
 <script src="js/fp.min.js"></script>
 <script>
 /* CONFIG y KEYS */
@@ -4385,7 +4377,7 @@ btnAcerca && btnAcerca.addEventListener('click', ()=>{
 window.addEventListener('load', async ()=>{
  try{
   await loadState();
-  MiTiendaRespaldos.init({parseDate:parseVentaDate,render:renderHistorial,resetDate:consultaHistorialRestaurar,csv:crearArchivoCierre,openSales:recordatorioVentasAbiertas,operating:()=>cierreVentasActivo||finalizandoIDB,auth:()=>{if(MiTiendaCajeros.enabled()&&MiTiendaCajeros.canAdmin())return true;const clave=prompt('Contraseña de Modo Admin:');if(clave===null)return false;if(clave!==getFullvAccessPassword()){alert('Contraseña incorrecta.');return false;}return true;}});
+  MiTiendaRespaldos.init({admin:false,parseDate:parseVentaDate,render:renderHistorial,resetDate:consultaHistorialRestaurar});
   const theme=detectPreferredTheme();
   applyTheme(theme);
   renderProducts();

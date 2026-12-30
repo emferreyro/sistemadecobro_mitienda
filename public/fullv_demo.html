@@ -1033,8 +1033,9 @@ body.pink .app > header {background-color:#f5c2dc!important;}
 #panel-historial .hist-left{grid-column:1;min-width:0;width:auto}
 #panel-historial .hist-center{display:contents}
 #panel-historial .cash-card{grid-column:2;grid-row:1;justify-self:end;box-sizing:border-box;width:100%;min-width:0;max-width:355px;margin:0;padding:8px 10px}
-#panel-historial #adminHistControls{grid-column:1/-1;display:flex!important;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;width:100%}
-#panel-historial #adminHistControls .btn{width:auto;min-width:0;min-height:35px;padding:7px 10px;font-size:12px;line-height:1.25;white-space:nowrap;flex:0 0 auto}
+#panel-historial #adminHistControls,#panel-historial #rp-actions{grid-column:1/-1;display:flex!important;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;width:100%}
+#panel-historial #rp-actions{margin-top:8px}#panel-historial #rp-actions[hidden]{display:none!important}
+#panel-historial #adminHistControls .btn,#panel-historial #rp-actions .btn{width:auto;min-width:0;min-height:35px;padding:7px 10px;font-size:12px;line-height:1.25;white-space:nowrap;flex:0 0 auto;text-align:center;box-sizing:border-box;max-width:100%}
 #panel-historial #gastosTurnoTexto{font-size:11px!important;line-height:1.3}
 #panel-historial .cash-row,#panel-historial .cashRow{justify-content:flex-end;gap:6px}
 #panel-historial .cash-title,#panel-historial .cashTitle,#panel-historial .cash-footer,#panel-historial .cashFooter{text-align:right}
@@ -1530,7 +1531,7 @@ body.dark .stock-venta-agotado,body.neon .stock-venta-agotado{color:#ff8888;}
 </div>
 <!-- HISTORIAL -->
 <div class="panel" id="panel-historial" style="display:none">
-<div id="historialConsultaBar"><label for="historialConsultaFecha">Consultar fecha</label><input type="date" id="historialConsultaFecha" aria-label="Consultar ventas de otra fecha"><button type="button" class="btn btn-outline btn-small" id="historialConsultaHoy" hidden>Regresar a hoy</button><button type="button" class="btn btn-outline btn-small" id="rp-periodos">Periodos disponibles</button></div>
+<div id="historialConsultaBar"><label for="historialConsultaFecha">Consultar fecha</label><input type="date" id="historialConsultaFecha" aria-label="Consultar ventas de otra fecha"><button type="button" class="btn btn-outline btn-small" id="historialConsultaHoy" hidden>Regresar a hoy</button></div>
 <div id="exportConsultaVentas">
 <label for="exportPeriodoVentas" class="small">Exportar a Excel</label>
 <select id="exportPeriodoVentas"><option value="turno">Turno actual</option><option value="dia" selected>Día</option><option value="semana">Semana</option><option value="mes">Mes</option></select>
@@ -1577,10 +1578,11 @@ body.dark .stock-venta-agotado,body.neon .stock-venta-agotado{color:#ff8888;}
     
   </div>
 </div>
-<div id="rp-actions">
-<button type="button" class="btn btn-outline btn-small" id="rp-ventas">Respaldo de ventas</button>
-<button type="button" class="btn btn-outline btn-small" id="rp-restaurar">Restaurar ventas</button>
-<button type="button" class="btn btn-outline btn-small" id="rp-completo">Respaldo completo de Mi Tienda</button>
+<div id="rp-actions" hidden>
+<button type="button" class="btn btn-outline" id="rp-periodos">Periodos disponibles</button>
+<button type="button" class="btn btn-outline" id="rp-ventas">Respaldo de ventas</button>
+<button type="button" class="btn btn-outline" id="rp-restaurar">Restaurar ventas</button>
+<button type="button" class="btn btn-outline" id="rp-completo">Respaldo completo de Mi Tienda</button>
 </div>
 <div id="ticketCentralBar">
 <label for="buscarTicketCentral">Buscar ticket</label>
@@ -1671,7 +1673,7 @@ body.dark .stock-venta-agotado,body.neon .stock-venta-agotado{color:#ff8888;}
 <style>html.mitienda-datos-cargando body,html.mitienda-datos-ocupado body{pointer-events:none}html.mitienda-datos-cargando #mitienda-idb-aviso{pointer-events:auto}</style><script>document.documentElement.classList.add("mitienda-datos-cargando");</script>
 <script src="js/pos_integridad.js"></script>
 <script src="js/gastos_caja.js"></script>
-<script src="js/respaldo_pos.js"></script><!-- historial-permanente-v1 -->
+<script src="js/respaldo_pos.js"></script><!-- historial-permanente-v1; respaldos-admin-v1 -->
 <script>
 /* CONFIG y KEYS */
 const ADMIN_PASSWORD_DEFAULT = 'admin'; // solo instalaciones nuevas; se respetan las claves locales existentes
@@ -1844,7 +1846,7 @@ function cambiarVentaEspera(i){
 
 let historial = [];
 let isAdmin = false;
-function gastosAdminVisibilidad(){}
+function gastosAdminVisibilidad(){window.MiTiendaRespaldos?.refreshAccess();}
 let currentTotal = 0;
 
 
@@ -5130,7 +5132,7 @@ function detectPreferredTheme(){
 window.addEventListener('load', async ()=>{
  try{
   await loadState();
-  MiTiendaRespaldos.init({parseDate:parseVentaDate,render:renderHistorial,resetDate:consultaHistorialRestaurar,csv:crearArchivoCierre,openSales:recordatorioVentasAbiertas,operating:()=>cierreVentasActivo||finalizandoIDB,auth:()=>{if(isAdmin&&(!window.MiTiendaCajeros||MiTiendaCajeros.canAdmin()))return true;alert('Acceso reservado al administrador.');return false;}});
+  MiTiendaRespaldos.init({admin:true,parseDate:parseVentaDate,render:renderHistorial,resetDate:consultaHistorialRestaurar,csv:crearArchivoCierre,openSales:recordatorioVentasAbiertas,operating:()=>cierreVentasActivo||finalizandoIDB,canAdmin:()=>isAdmin&&(!window.MiTiendaCajeros||MiTiendaCajeros.canAdmin())});
   const theme=detectPreferredTheme();
   applyTheme(theme);
   renderProducts();
