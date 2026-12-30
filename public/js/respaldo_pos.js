@@ -1,4 +1,4 @@
-/* Mi Tienda — historial-permanente-v1. Respaldos locales, sin borrar ventas. */
+/* Mi Tienda — historial-permanente-v1; respaldos-admin-v1. Respaldos locales, sin borrar ventas. */
 (() => {
 'use strict';
 const D=()=>window.MiTiendaDatos, P='sistemacobro_products_v2', H='sistemacobro_history_v2', EMP='mitienda_empleados_v1', SOURCE='mitienda_origen_cierres_v1';
@@ -101,8 +101,34 @@ function label(text,el){const l=document.createElement('label');l.textContent=te
 function node(tag,text){const el=document.createElement(tag);if(text!=null)el.textContent=text;return el;}
 function close(){if(!busy)dialog.close();}
 function show(title){dialog.replaceChildren();const top=node('div');top.className='rp-top';top.append(node('strong',title),button('Cerrar',close));const body=node('div');body.className='rp-body';const st=node('p');st.dataset.status='';st.setAttribute('role','status');dialog.append(top,body,st);if(!dialog.open)dialog.showModal();return body;}
-async function run(fn){if(busy)return;busy=true;D().lockUI();dialog.setAttribute('aria-busy','true');try{await fn();}catch(e){status(e.message||String(e));}finally{busy=false;D().unlockUI();dialog.removeAttribute('aria-busy');}}
-function auth(){return cfg.auth();}
+async function run(fn){if(busy||!auth()||!dialog)return;busy=true;D().lockUI();dialog.setAttribute('aria-busy','true');try{await fn();}catch(e){status(e.message||String(e));}finally{busy=false;D().unlockUI();dialog.removeAttribute('aria-busy');refreshAccess();}}
+// Los servicios administrativos NO se habilitan en index, aunque exista una
+// licencia guardada o el empleado conozca la clave. El index conserva el
+// motor compartido de consulta paginada y recuperación de una restauración
+// previamente interrumpida, sin interfaz ni operaciones nuevas de respaldo.
+const adminPage=()=>/\/(?:fullv|fullv_demo)\.html$/.test(location.pathname);
+function adminAvailable(){
+ if(!cfg?.admin||!adminPage()||!cfg.canAdmin?.())return false;
+ if(location.pathname.endsWith('/fullv.html'))
+  return !document.documentElement.classList.contains('licencia-pendiente')&&!document.documentElement.classList.contains('licencia-rechazada');
+ // Respetar el mismo periodo de 30 días ya establecido por la DEMO; no reiniciarlo.
+ const start=Number(localStorage.getItem('mitienda_fullv_trial_start_v1'));
+ return Number.isFinite(start)&&start>0&&Date.now()<start+30*86400000&&!$('demoTrialExpiredOverlay');
+}
+let adminVisible=false;
+function refreshAccess(){
+ if(!cfg?.admin||!adminPage())return false;
+ const allowed=adminAvailable(),row=$('rp-actions');
+ if(row)row.hidden=!allowed;
+ if(!allowed){
+  $('rp-reminder')?.remove();
+  if(!busy&&dialog?.open)dialog.close();
+  if(period&&!busy){cfg.resetDate();cfg.render();}
+ }else if(!adminVisible)setTimeout(reminder,1800);
+ adminVisible=allowed;
+ return allowed;
+}
+function auth(){if(adminAvailable())return true;alert('Acceso reservado al administrador con versión completa o DEMO vigente.');refreshAccess();return false;}
 function lastText(){let x;try{x=parse(localStorage.getItem(LAST)||'null');}catch(_){}return x?'Último respaldo completo: '+new Date(x.fecha).toLocaleString('es-MX')+' · '+x.estado+'.':'No hay respaldo completo registrado en este equipo.';}
 function noteFull(result){if(result){try{localStorage.setItem(LAST,json({fecha:new Date().toISOString(),estado:result}));localStorage.setItem(REM,today().slice(0,7));}catch(_){}if($('rp-last'))$('rp-last').textContent=lastText();$('rp-reminder')?.remove();}}
 function saleDialog(){if(!auth())return;const b=show('Respaldo de ventas'),mode=node('select'),month=node('select'),start=node('input'),end=node('input');for(const [k,t] of [['all','Todo el historial'],['month','Por mes'],['day','Por día'],['range','Rango de fechas']])mode.add(new Option(t,k));for(const [m,n] of months(sales()).filter(x=>x[0]!=='sin-fecha'))month.add(new Option(monthLabel(m)+' ('+n+')',m));start.type=end.type='date';start.value=end.value=today();start.max=end.max=today();const ml=label('Mes',month),sl=label('Desde / día',start),el=label('Hasta',end),count=node('p');function selected(){return select(sales(),mode.value,mode.value==='month'?month.value:start.value,mode.value==='day'?start.value:end.value);}
@@ -110,9 +136,9 @@ function saleDialog(){if(!auth())return;const b=show('Respaldo de ventas'),mode=
  b.append(label('Periodo',mode),ml,sl,el,count,node('p','JSON recupera tickets completos, incluidos los ajustes relacionados con el periodo. CSV muestra los movimientos del periodo para Reportes o Excel. Ninguna opción elimina registros.'),button('Guardar JSON recuperable',()=>run(async()=>{const rows=selected();if(!rows.length)throw Error('No hay registros en el periodo.');validateSales(rows);const data=wrap('ventas',{periodo:{modo:mode.value,mes:month.value,desde:start.value,hasta:mode.value==='day'?start.value:end.value},ventas:rows});const result=await save('MiTienda_Ventas_'+stamp()+'.json',json(data));status(result?'Respaldo '+result+'. '+rows.length+' registros.':'Respaldo cancelado.');}),true),button('Exportar CSV para Reportes',()=>run(async()=>{const all=sales(),separate=new Set(all.filter(v=>v.movimiento).map(v=>String(v.id))),expanded=window.MiTiendaIntegridad.expandirVentas(all).filter(v=>!v.movimiento||!separate.has(String(v.id))||all.includes(v));const m=mode.value,from=m==='month'?month.value:start.value,to=m==='day'?start.value:end.value;select([],m,from,to);const rows=expanded.filter(v=>m==='all'||(m==='month'?day(v).startsWith(from+'-'):day(v)>=from&&day(v)<=to));if(!rows.length)throw Error('No hay registros en el periodo.');const result=await save('Ventas_'+stamp()+'.csv',cfg.csv(rows,true),'text/csv;charset=utf-8');status(result?'Archivo CSV: '+result+'.':'Exportación cancelada.');})));update();
 }
 async function saveFull(){noOpen();window.MiTiendaIntegridad.source();const s=await snapshot();const result=await save('MiTienda_Completo_'+stamp()+'.json',json(wrap('completo',{datos:portable(s)})));noteFull(result);status(result?'Respaldo '+result+'. '+parse(s.p).length+' productos y '+parse(s.h).length+' registros. Verifica y conserva el archivo.':'Respaldo cancelado.');}
-function fullDialog(authorized=false){if(!authorized&&!auth())return;const b=show('Respaldo completo de Mi Tienda');const info=node('p',lastText());info.id='rp-last';b.append(node('p','Incluye catálogo con inventario, historial, gastos, cierres de caja, bitácora, recibos, listas de compras y configuración operativa.'),node('p','No incluye licencias, contraseñas del propietario ni expediente privado cifrado de empleados. Contiene información confidencial; guárdalo en un lugar seguro.'),info,button('Guardar respaldo completo',()=>run(saveFull),true),button('Restaurar respaldo completo',()=>restoreDialog('completo',true)),button('Respaldo individual de catálogo',()=>run(async()=>{await D().refresh();const result=await save('jstienditas_'+stamp()+'.json',json(products()));status(result?'Catálogo: '+result+'.':'Respaldo cancelado.');})),button('Restaurar catálogo JSON',()=>restoreDialog('catalogo',true)),button('Restaurar ventas JSON',()=>restoreDialog('ventas',true)));
+function fullDialog(){if(!auth())return;const b=show('Respaldo completo de Mi Tienda');const info=node('p',lastText());info.id='rp-last';b.append(node('p','Incluye catálogo con inventario, historial, gastos, cierres de caja, bitácora, recibos, listas de compras y configuración operativa.'),node('p','No incluye licencias, contraseñas del propietario ni expediente privado cifrado de empleados. Contiene información confidencial; guárdalo en un lugar seguro.'),info,button('Guardar respaldo completo',()=>run(saveFull),true),button('Restaurar respaldo completo',()=>restoreDialog('completo')),button('Respaldo individual de catálogo',()=>run(async()=>{await D().refresh();const result=await save('jstienditas_'+stamp()+'.json',json(products()));status(result?'Catálogo: '+result+'.':'Respaldo cancelado.');})),button('Restaurar catálogo JSON',()=>restoreDialog('catalogo')),button('Restaurar ventas JSON',()=>restoreDialog('ventas')));
 }
-function restoreDialog(kind,authorized=false){if(!authorized&&!auth())return;const b=show('Restaurar '+(kind==='completo'?'Mi Tienda':kind==='catalogo'?'catálogo':'ventas'));const f=node('input');f.type='file';f.accept=kind==='ventas'?'.json,.csv,application/json,text/csv':'.json,application/json';const detail=node('p','Selecciona el archivo para revisar su contenido.');let target=null, before=null, safety=null, checked=false;const go=button('Restaurar',()=>run(async()=>{
+function restoreDialog(kind){if(!auth())return;const b=show('Restaurar '+(kind==='completo'?'Mi Tienda':kind==='catalogo'?'catálogo':'ventas'));const f=node('input');f.type='file';f.accept=kind==='ventas'?'.json,.csv,application/json,text/csv':'.json,application/json';const detail=node('p','Selecciona el archivo para revisar su contenido.');let target=null, before=null, safety=null, checked=false;const go=button('Restaurar',()=>run(async()=>{
  if(!target||!checked)throw Error('Verifica primero la copia de seguridad actual.');noOpen();if(!auth())return;await D().refresh();
  if(kind==='ventas'){const raw=D().get(H),merged=mergeSales(parse(raw),target.ventas);if(!merged.add.length){status('Todos los registros ya existen. No se realizaron cambios.');return;}
  const source=localStorage.getItem(SOURCE);if(source&&source!==target.origen&&parse(raw).length&&!confirm('El origen del respaldo es diferente al de este perfil. Esto puede ocurrir al cambiar de equipo o borrar los datos. Confirma únicamente si ambos pertenecen a la MISMA tienda. ¿Continuar?'))return;
@@ -136,30 +162,37 @@ function restoreDialog(kind,authorized=false){if(!authorized&&!auth())return;con
  safetyBtn.disabled=false;status('Archivo revisado. Guarda una copia de seguridad antes de restaurar.');});
  b.append(node('p','No restaures durante una venta. Usa únicamente archivos de este negocio. Utiliza JSON para recuperar datos. Solo se admiten CSV de ventas antiguos que incluyan todos los registros originales verificables.'),label(kind==='ventas'?'Archivo de ventas JSON o CSV compatible':'Archivo JSON',f),detail,safetyBtn,verifyLabel,go);
 }
-function periodDialog(){const b=show('Periodos disponibles');const groups=months(sales());if(!groups.length)b.append(node('p','Aún no hay ventas registradas.'));else{for(const [m,n] of groups)b.append(button(monthLabel(m)+' · '+n+' registros',()=>{dialog.close();cfg.resetDate();period=m;page=1;$('buscarTicketCentral').value='';cfg.render();}));}b.append(button('Registros de hoy',()=>{dialog.close();cfg.resetDate();cfg.render();},true));}
+function periodDialog(){if(!auth())return;const b=show('Periodos disponibles');const groups=months(sales());if(!groups.length)b.append(node('p','Aún no hay ventas registradas.'));else{for(const [m,n] of groups)b.append(button(monthLabel(m)+' · '+n+' registros',()=>{if(!auth())return;dialog.close();cfg.resetDate();period=m;page=1;$('buscarTicketCentral').value='';cfg.render();}));}b.append(button('Registros de hoy',()=>{if(!auth())return;dialog.close();cfg.resetDate();cfg.render();},true));}
 function resetPeriod(){period='';page=1;previousFilter='';$('panel-historial')?.classList.remove('consulta-periodo');if($('rp-pages'))$('rp-pages').hidden=true;}
 function filter(rows,q,match){if(q)return rows.filter(v=>match(v,q));if(period==='sin-fecha')return rows.filter(v=>!ticketDays(v).length);if(period)return rows.filter(v=>ticketDays(v).some(d=>d.startsWith(period+'-')));return rows.filter(v=>ticketDays(v).includes(today()));}
 function paginate(rows,q){const key=period+'|'+q+'|'+today();if(key!==previousFilter){page=1;previousFilter=key;}const panel=$('panel-historial');panel.classList.toggle('consulta-periodo',!!period);if(period)$('historialConsultaHoy').hidden=false;
  const bar=$('rp-pages'),label=$('rp-page-label'),prev=$('rp-prev'),next=$('rp-next'),max=Math.max(1,Math.ceil(rows.length/60));page=Math.min(page,max);bar.hidden=false;label.textContent=(q?'Búsqueda global':period?monthLabel(period):'Registros de hoy')+' · '+rows.length+' registros'+(max>1?' · Página '+page+' de '+max:'');prev.hidden=next.hidden=max<=1;prev.disabled=page<=1;next.disabled=page>=max;return rows.slice((page-1)*60,page*60);}
-function reminder(){if(!cfg||busy||cfg.operating()||cfg.openSales().length||document.querySelector('dialog[open]')||window.MiTiendaCajeros?.enabled()&&!window.MiTiendaCajeros.allowed())return;const m=today().slice(0,7);if(localStorage.getItem(REM)===m||$('rp-reminder'))return;
- const el=node('div');el.id='rp-reminder';el.append(node('span','Se recomienda realizar un respaldo completo de tus datos. ¿Quieres hacerlo ahora?'),button('Aceptar',()=>{if(!auth())return;fullDialog(true);run(saveFull);}),button('Ahora no',()=>{try{localStorage.setItem(REM,m);}catch(_){}el.remove();}));
+function reminder(){if(!adminAvailable()||busy||cfg.operating()||cfg.openSales().length||document.querySelector('dialog[open]')||window.MiTiendaCajeros?.enabled()&&!window.MiTiendaCajeros.allowed())return;const m=today().slice(0,7);if(localStorage.getItem(REM)===m||$('rp-reminder'))return;
+ const el=node('div');el.id='rp-reminder';el.append(node('span','Se recomienda realizar un respaldo completo de tus datos. ¿Quieres hacerlo ahora?'),button('Aceptar',()=>{if(!auth())return;fullDialog();run(saveFull);}),button('Ahora no',()=>{try{localStorage.setItem(REM,m);}catch(_){}el.remove();}));
  document.querySelector('header')?.after(el);
 }
 function init(options){cfg=options;const style=node('style');style.textContent=`
 #rp-dialog{width:min(510px,94vw);max-height:90vh;overflow:auto;box-sizing:border-box;padding:18px;border-radius:12px;border:1px solid var(--clas-line,#c5d0b0);background:var(--clas-bg,#fffefa)!important;color:var(--clas-ink,#172033)!important}
-body.dark #rp-dialog,body.neon #rp-dialog{color-scheme:dark}#rp-dialog::backdrop{background:#000a}#rp-dialog .rp-top,#rp-actions,#rp-pages,#rp-reminder{display:flex;align-items:center;gap:7px;flex-wrap:wrap}#rp-dialog .rp-top{justify-content:space-between}
+body.dark #rp-dialog,body.neon #rp-dialog{color-scheme:dark}#rp-dialog::backdrop{background:#000a}#rp-dialog .rp-top,#rp-pages,#rp-reminder{display:flex;align-items:center;gap:7px;flex-wrap:wrap}#rp-dialog .rp-top{justify-content:space-between}
 #rp-dialog .rp-body{display:grid;gap:10px;margin-top:12px}#rp-dialog .rp-body p,#rp-dialog [data-status]{margin:4px 0;line-height:1.45;font-size:13px}
 #rp-dialog label{display:grid;gap:5px;font-weight:600}#rp-dialog input,#rp-dialog select{width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--clas-line,#c5d0b0)!important;border-radius:7px;background:var(--clas-field,#fff)!important;color:var(--clas-ink,#172033)!important;font:inherit}
-#rp-dialog button,#rp-actions button,#rp-pages button,#rp-reminder button{min-height:34px;color:var(--clas-ink,#172033)!important;background:var(--clas-field,#fff)!important;border:1px solid var(--clas-line,#c5d0b0)!important;border-radius:8px;box-shadow:none!important;text-shadow:none!important}
+#rp-dialog button,#rp-pages button,#rp-reminder button{min-height:34px;color:var(--clas-ink,#172033)!important;background:var(--clas-field,#fff)!important;border:1px solid var(--clas-line,#c5d0b0)!important;border-radius:8px;box-shadow:none!important;text-shadow:none!important}
 #rp-dialog button.rp-primary{background:#195cce!important;color:#fff!important;border-color:#195cce!important}#rp-dialog button:disabled,#rp-pages button:disabled{opacity:.55}
 #rp-dialog [hidden],#rp-pages[hidden],#rp-pages [hidden]{display:none!important}
-#rp-actions{justify-content:flex-end;margin-top:9px}#rp-pages{justify-content:space-between;font-size:12px;margin:7px 0}
+#rp-pages{justify-content:space-between;font-size:12px;margin:7px 0}
 #rp-reminder{padding:10px 14px;background:var(--clas-bg,#fffefa);color:var(--clas-ink,#172033);border-bottom:1px solid var(--clas-line,#c5d0b0);justify-content:center;font-size:13px}
 #panel-historial.consulta-periodo > .histHeaderRow,#panel-historial.consulta-periodo > .historial-header,#panel-historial.consulta-historica #rp-pages{display:none!important}
-`;document.head.append(style);dialog=node('dialog');dialog.id='rp-dialog';dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});document.body.append(dialog);
- $('rp-periodos').onclick=periodDialog;$('rp-ventas').onclick=saleDialog;$('rp-completo').onclick=()=>fullDialog();$('rp-restaurar').onclick=()=>restoreDialog('ventas');
+`;document.head.append(style);
  $('rp-prev').onclick=()=>{page=Math.max(1,page-1);cfg.render();};$('rp-next').onclick=()=>{page++;cfg.render();};
- setTimeout(reminder,1800);setInterval(reminder,60000);window.addEventListener('mitienda-cajero-cambio',()=>setTimeout(reminder,1800));
+ // Sin diálogo, eventos de respaldo ni recordatorio en la versión gratuita.
+ if(!cfg.admin||!adminPage())return;
+ dialog=node('dialog');dialog.id='rp-dialog';dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});document.body.append(dialog);
+ $('rp-periodos').onclick=periodDialog;$('rp-ventas').onclick=saleDialog;$('rp-completo').onclick=()=>fullDialog();$('rp-restaurar').onclick=()=>restoreDialog('ventas');
+ refreshAccess();
+ // Actualizar cuando se acepta/rechaza la licencia existente o cambia la sesión.
+ const observer=new MutationObserver(refreshAccess);observer.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+ window.addEventListener('mitienda-cajero-cambio',refreshAccess);
+ setInterval(()=>{if(refreshAccess())reminder();},60000);
 }
-window.MiTiendaRespaldos={init,resetPeriod,filter,paginate,rollbackPending,months,select,mergeSales,checkFull,portable};
+window.MiTiendaRespaldos={init,refreshAccess,resetPeriod,filter,paginate,rollbackPending,months,select,mergeSales,checkFull,portable};
 })();

@@ -109,7 +109,7 @@ self.addEventListener('install', event => {
       }
       for (const path of ['index.html','fullv.html','fullv_demo.html','js/respaldo_pos.js']) {
         const resource = downloaded.find(([url]) => url === new URL(path,SCOPE).href);
-        if (!resource || !(await resource[1].clone().text()).includes('historial-permanente-v1')) throw Error('Historial incompatible: '+path);
+        if (!resource || !(await resource[1].clone().text()).includes('respaldos-admin-v1')) throw Error('Respaldos administrativos incompatibles: '+path);
       }
       await Promise.all(downloaded.map(([url, resp])=>cache.put(url,resp)));
     } catch (error) {
