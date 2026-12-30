@@ -1026,7 +1026,7 @@ body.pink .app > header {background-color:#f5c2dc!important;}
 #panel-productos .catalogo-registro-acciones .btn{min-height:34px;padding:7px 12px;font-size:13px;flex:0 0 auto}
 #panel-productos .catalogo-botones-zona{margin-top:4px}
 </style>
-<style>#gastosDialog::backdrop{background:#0009}#btnConsultarGastos[hidden],#btnExportCSV[hidden]{display:none!important}</style>
+<style>#gastosDialog::backdrop{background:#0009}#btnConsultarGastos[hidden]{display:none!important}</style>
 <style>
 /* Historial: resumen y caja en una fila; cierres en una fila independiente. */
 #panel-historial > .historial-header{display:grid;grid-template-columns:minmax(0,1fr) minmax(235px, 44%);gap:8px 14px;align-items:start;margin-bottom:8px}
@@ -1530,7 +1530,7 @@ body.dark .stock-venta-agotado,body.neon .stock-venta-agotado{color:#ff8888;}
 </div>
 <!-- HISTORIAL -->
 <div class="panel" id="panel-historial" style="display:none">
-<div id="historialConsultaBar"><label for="historialConsultaFecha">Consultar fecha</label><input type="date" id="historialConsultaFecha" aria-label="Consultar ventas de otra fecha"><button type="button" class="btn btn-outline btn-small" id="historialConsultaHoy" hidden>Regresar a hoy</button></div>
+<div id="historialConsultaBar"><label for="historialConsultaFecha">Consultar fecha</label><input type="date" id="historialConsultaFecha" aria-label="Consultar ventas de otra fecha"><button type="button" class="btn btn-outline btn-small" id="historialConsultaHoy" hidden>Regresar a hoy</button><button type="button" class="btn btn-outline btn-small" id="rp-periodos">Periodos disponibles</button></div>
 <div id="exportConsultaVentas">
 <label for="exportPeriodoVentas" class="small">Exportar a Excel</label>
 <select id="exportPeriodoVentas"><option value="turno">Turno actual</option><option value="dia" selected>Día</option><option value="semana">Semana</option><option value="mes">Mes</option></select>
@@ -1573,17 +1573,21 @@ body.dark .stock-venta-agotado,body.neon .stock-venta-agotado{color:#ff8888;}
 <button class="btn btn-outline" id="btnGastosCaja" type="button">🧾 Gastos</button>
 <button class="btn btn-outline" id="btnCierreTurno" type="button">Cierre de cajero</button>
 <button class="btn btn-outline" id="btnCierreDia" type="button">Cierre del día</button>
-<button class="btn btn-outline" id="btnExportCSV" type="button" title="Respaldar un mes terminado y retirar únicamente sus ventas verificadas">Cierre mensual y respaldo</button>
-<button class="btn btn-outline" id="btnRespaldoVentas" type="button" title="Exportar todo el historial guardado a CSV sin cerrar ni eliminar ventas">💾 Respaldo de ventas</button>
-    </div>
+</div>
     
   </div>
+</div>
+<div id="rp-actions">
+<button type="button" class="btn btn-outline btn-small" id="rp-ventas">Respaldo de ventas</button>
+<button type="button" class="btn btn-outline btn-small" id="rp-restaurar">Restaurar ventas</button>
+<button type="button" class="btn btn-outline btn-small" id="rp-completo">Respaldo completo de Mi Tienda</button>
 </div>
 <div id="ticketCentralBar">
 <label for="buscarTicketCentral">Buscar ticket</label>
 <div class="ticket-central-row"><input id="buscarTicketCentral" type="search" placeholder="Folio, fecha o importe" autocomplete="off"><button type="button" class="btn btn-outline" id="limpiarBusquedaTickets">Limpiar</button></div>
 <div id="resumenBusquedaTickets" role="status" aria-live="polite" hidden></div>
 </div>
+<div id="rp-pages" hidden><span id="rp-page-label" role="status" aria-live="polite"></span><div style="display:flex;gap:6px"><button type="button" class="btn btn-outline btn-small" id="rp-prev" hidden>Anterior</button><button type="button" class="btn btn-outline btn-small" id="rp-next" hidden>Siguiente</button></div></div>
 <div id="history-list" style="display:flex;flex-direction:column;gap:8px"></div>
 </div>
 </div>
@@ -1667,7 +1671,7 @@ body.dark .stock-venta-agotado,body.neon .stock-venta-agotado{color:#ff8888;}
 <style>html.mitienda-datos-cargando body,html.mitienda-datos-ocupado body{pointer-events:none}html.mitienda-datos-cargando #mitienda-idb-aviso{pointer-events:auto}</style><script>document.documentElement.classList.add("mitienda-datos-cargando");</script>
 <script src="js/pos_integridad.js"></script>
 <script src="js/gastos_caja.js"></script>
-<script src="js/cierre_mensual.js"></script>
+<script src="js/respaldo_pos.js"></script><!-- historial-permanente-v1 -->
 <script>
 /* CONFIG y KEYS */
 const ADMIN_PASSWORD_DEFAULT = 'admin'; // solo instalaciones nuevas; se respetan las claves locales existentes
@@ -1840,7 +1844,7 @@ function cambiarVentaEspera(i){
 
 let historial = [];
 let isAdmin = false;
-function gastosAdminVisibilidad(){const m=document.getElementById("btnExportCSV");if(m)m.hidden=false;}
+function gastosAdminVisibilidad(){}
 let currentTotal = 0;
 
 
@@ -1932,7 +1936,6 @@ prodAvisoStock.addEventListener('change',actualizarCamposAlerta);
 prodTipo.addEventListener('change',()=>{const n=Number(prodMinStock.value);if(prodTipo.value!=='granel'&&!Number.isInteger(n))prodMinStock.value=Math.ceil(n);actualizarCamposAlerta();});
 prodUnidadGranel.addEventListener('change',actualizarCamposAlerta);
 
-const btnExportCSV = document.getElementById('btnExportCSV');
 
 const btnAdminLogout = document.getElementById('btnAdminLogout');
 const adminControls = document.getElementById('adminControls');
@@ -2238,7 +2241,7 @@ async function loadState(){
 
 /* NAV */
 function showPanel(panel){
-  if(panel === panelHistorial) consultaHistorialRestaurar();
+  if(panel === panelHistorial){document.getElementById('buscarTicketCentral').value='';consultaHistorialRestaurar();}
   [panelVenta, panelProductos, panelHistorial].forEach(p => p.style.display='none');
   navVenta.classList.remove('active'); navProductos.classList.remove('active'); navHistorial.classList.remove('active');
   panel.style.display = 'block';
@@ -3777,7 +3780,7 @@ function posVentaDecorar(card,v){
       detalle.appendChild(div);
     }
   }
-  if(!isAdmin || !posVentaEsDeHoy(v) || v.metodoPago==='Consumo interno' || v.movimiento || historial.some(m=>String(m.movimiento?.origen)===String(v.id)) || !posVentaDisponibles(v).length) return;
+  if(document.getElementById('panel-historial').classList.contains('consulta-periodo') || !isAdmin || !posVentaEsDeHoy(v) || v.metodoPago==='Consumo interno' || v.movimiento || historial.some(m=>String(m.movimiento?.origen)===String(v.id)) || !posVentaDisponibles(v).length) return;
   const ticket=card.querySelector('.btn-ticket'); if(!ticket) return;
   const btn=document.createElement('button');
   btn.type='button'; btn.className='btn btn-outline btn-small'; btn.textContent='Acciones'; btn.dataset.posventaAccion=String(v.id); btn.style.marginRight='6px';
@@ -4021,6 +4024,7 @@ function posVentaAbrir(v){
 function consultaHistorialFecha(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function consultaHistorialHoy(){return consultaHistorialFecha(new Date());}
 function consultaHistorialRestaurar(){
+  MiTiendaRespaldos.resetPeriod();
   const f=document.getElementById('historialConsultaFecha');
   f.max=consultaHistorialHoy(); f.value=f.max;
   document.getElementById('panel-historial').classList.remove('consulta-historica');
@@ -4084,7 +4088,7 @@ function ticketsWebCoincide(v,q){
 }
 function ticketsWebFiltrar(){
   const q=ticketsWebNormalizar(document.getElementById('buscarTicketCentral').value);
-  return q?historial.filter(v=>ticketsWebCoincide(v,q)):historial;
+  return MiTiendaRespaldos.filter(historial,q,ticketsWebCoincide);
 }
 function ticketsWebResumen(lista){
   const el=document.getElementById('resumenBusquedaTickets');
@@ -4106,12 +4110,13 @@ function renderHistorial(){
   if(typeof actualizarBusquedaRapida==='function') actualizarBusquedaRapida();
   historyList.innerHTML = '';
   const fragmentoHistorial=document.createDocumentFragment();
-  const ticketsVisibles=ticketsWebFiltrar();
-  ticketsWebResumen(ticketsVisibles);
+  const todosFiltrados=ticketsWebFiltrar();
+  ticketsWebResumen(todosFiltrados);
+  const ticketsVisibles=MiTiendaRespaldos.paginate(todosFiltrados,ticketsWebNormalizar(document.getElementById("buscarTicketCentral").value));
   if(ticketsVisibles.length === 0){
     const p = document.createElement('div');
     p.className='small';
-    p.textContent=historial.length?'No se encontraron tickets.':'No hay ventas registradas aún.';
+    p.textContent=historial.length?'No hay ventas para esta consulta.':'No hay ventas registradas aún.';
     historyList.appendChild(p);
   } else {
     ticketsVisibles.forEach(v=>{
@@ -4119,7 +4124,7 @@ function renderHistorial(){
       d.className = 'history-item';
       const ajuste=posVentaAjusteTotal(v);
       const neto=posVentaEstado(v)==='consumo_interno' ? (Number(v.total)||0) : posVentaMontoNeto(v);
-      d.innerHTML = `<div><div data-hist-title style="font-weight:700">${posVentaEtiqueta(v)} #${v.id}</div><div class="small">${v.fecha}</div><div data-hist-status></div></div>
+      d.innerHTML = `<div><div data-hist-title style="font-weight:700">${posVentaEtiqueta(v)} #${v.id}</div><div class="small">${escapeHtml(String(v.fecha||""))}</div><div data-hist-status></div></div>
                      <div style="text-align:right">
                        <div data-hist-total style="font-weight:800;color:var(--rojo)">${formatMXN(neto)}</div>
                        <div class="small" data-hist-meta>${v.metodoPago === 'Consumo interno' ? '📦 Consumo interno' : v.metodoPago === 'Mixto' ? '💵 Mixto' : v.metodoPago === 'Tarjeta' ? '💳 Tarjeta' : ((v.metodoPago === 'Vales' || v.metodoPago === 'Vale') ? '🎟️ Vales' : '💵 Efectivo')}</div>
@@ -4134,9 +4139,9 @@ function renderHistorial(){
                              ${
                                (v.items||[]).map(it=>`
                                  <tr>
-                                   <td style="padding:6px 4px">${it.codigo||''}</td>
+                                   <td style="padding:6px 4px">${escapeHtml(String(it.codigo||""))}</td>
                                    <td style="padding:6px 4px">${escapeHtml(it.nombre||'')}${avisoInventarioHTML(it.invAviso)}</td>
-                                   <td style="padding:6px 4px">${esGranel(it)?formatoGranel(it.cantidad,it):it.cantidad}</td>
+                                   <td style="padding:6px 4px">${escapeHtml(String(esGranel(it)?formatoGranel(it.cantidad,it):it.cantidad))}</td>
                                    <td style="padding:6px 4px">${formatMXN(it.precio)}</td>
                                    <td style="padding:6px 4px">${formatMXN(it.subtotal)}</td>
                                  </tr>
@@ -4697,7 +4702,7 @@ function actualizarResumenHistorial(){
   actualizarCobrosHoy();
 }
 
-/* CIERRE DE VENTAS: exportación compatible con reporte.html y borrado verificado */
+/* Exportación de ventas compatible con reporte.html; historial permanente. */
 let cierreVentasActivo = false;
 function crearArchivoCierre(ventas, yaExpandidas=false){
   const columnas = ['Venta ID','Fecha','Total','Código','Nombre','Cant','Precio','Subtotal','Método de pago','Pago recibido','Cambio','Subtotal productos','Cargo Banco (%)','Cargo Banco $','Movimiento','Venta origen','Motivo','Detalle movimiento','Origen equipo','Fecha ISO','Registro original JSON'];
@@ -4713,109 +4718,6 @@ function crearArchivoCierre(ventas, yaExpandidas=false){
   });
   return '\uFEFF' + rows.map(r => r.map(c => '"' + String(c ?? '').replace(/"/g,'""') + '"').join(',')).join('\r\n');
 }
-async function exportHistorialCSV(){
-  if(cierreVentasActivo)return;
-  if(!confirmarVentasAbiertasParaCierre())return;
-  const btn=document.getElementById('btnExportCSV');
-  cierreVentasActivo=true;if(btn)btn.disabled=true;
-  let retirado=false;
-  try{
-    const pendiente=()=>localStorage.getItem('sistemacobro_venta_pendiente_v1');
-    const raw=MiTiendaDatos.get(KEY_HISTORY);
-    const original=JSON.stringify(historial);
-    const estable=()=>!pendiente()&&JSON.stringify(historial)===original&&MiTiendaDatos.get(KEY_HISTORY)===raw;
-    if(!estable()||JSON.stringify(JSON.parse(raw||'[]'))!==original)throw Error('Hay una venta pendiente o el historial cambió. Recarga antes de cerrar.');
-    const plan=MiTiendaCierreMensual.preparar(historial,await MiTiendaGastos.all(),cashDateKey().slice(0,7));
-    if(!plan){alert('No hay meses terminados pendientes de cierre. El mes actual no se puede cerrar.');return;}
-    const [year,month]=plan.mes.split('-').map(Number);
-    const fin=new Date(year,month,0).getDate();
-    const nombre='Ventas_'+plan.mes+'.csv';
-    if(!confirm('Cierre mensual completo: '+plan.mes+'\nDel 1 al '+fin+' de ese mes.\n'+plan.ventas.length+' registros de ventas, '+plan.todosGastos.length+' gastos y '+plan.cierres.length+' cierres operativos.\n\nSe guardará un solo archivo: '+nombre+'.\nEl mes actual y los demás meses no se modificarán. ¿Continuar?'))return;
-    const contenido=MiTiendaCierreMensual.csv(plan,crearArchivoCierre);
-    if(!await MiTiendaCierreMensual.verificar(nombre,contenido))return;
-    if(!estable())throw Error('El historial cambió durante el respaldo. Recarga y vuelve a intentar.');
-    const ahoraGastos=(await MiTiendaGastos.all()).filter(g=>String(g.dia).startsWith(plan.mes+'-'));
-    if(JSON.stringify(ahoraGastos)!==JSON.stringify(plan.todosGastos))throw Error('Los gastos del mes cambiaron durante el respaldo.');
-    const ahoraCierres=(JSON.parse(localStorage.getItem('sistemacobro_turnos_v2')||'{}').records||[]).filter(c=>String(c.fecha).startsWith(plan.mes+'-'));
-    if(JSON.stringify(ahoraCierres)!==JSON.stringify(plan.cierres))throw Error('Los cierres operativos del mes cambiaron durante el respaldo.');
-    if(!estable())throw Error('El historial cambió antes de cerrar.');
-    await MiTiendaGastos.archivarMes(plan.mes,plan.pendientes);
-    if(!estable())throw Error('El historial cambió. Las ventas se conservan; los gastos verificados pueden haber quedado archivados.');
-    if(plan.ventas.length)MiTiendaIntegridad.guardarResumenMes(plan.ventas,posVentaPagosNetos,plan.mes);
-    await MiTiendaDatos.commit({[KEY_HISTORY]:JSON.stringify(plan.restantes)},{expectedH:raw});
-    historial=plan.restantes;retirado=true;
-    MiTiendaBitacora.registrar("cierre",{producto:"Cierre mensual "+plan.mes,cantidad:plan.ventas.length,motivo:"Archivo verificado: "+nombre});
-    invalidarCacheBusquedaRapida();
-    consultaHistorialRestaurar();
-    document.getElementById('buscarTicketCentral').value='';
-    renderHistorial();actualizarResumenHistorial();
-    alert('Cierre de '+plan.mes+' completado.\nArchivo verificado: '+nombre+'\nSe retiraron '+plan.ventas.length+' registros de ese mes. El mes actual permanece intacto.');
-  }catch(e){console.error(e);alert((retirado?'El mes se guardó y retiró, pero hubo un error al actualizar la pantalla. Recarga.':'No se completó el cierre de ventas. Los registros no se retiraron.')+'\n'+e.message);}
-  finally{cierreVentasActivo=false;if(btn)btn.disabled=false;}
-}
-document.getElementById('btnExportCSV')?.addEventListener('click', exportHistorialCSV);
-// Para el respaldo completo, usar las mismas 26 columnas de index.
-function crearArchivoRespaldoVentas(ventas, yaExpandidas=false){
-  const columnas = ['Venta ID','Fecha','Total','Código','Nombre','Cant','Precio','Subtotal','Método de pago','Pago recibido','Cambio','Marca','Grupo','Tipo de venta','Unidad','Costo unitario','Subtotal productos','Cargo Banco (%)','Cargo Banco $','Movimiento','Venta origen','Motivo','Detalle movimiento','Origen equipo','Fecha ISO','Registro original JSON'];
-  const rows = [columnas];
-  const origen=MiTiendaIntegridad.source();
-  (yaExpandidas?ventas:MiTiendaIntegridad.expandirVentas(ventas)).forEach(v => {
-    const metodo = v.metodoPago === 'Consumo interno' ? 'Consumo interno' : v.metodoPago === 'Mixto' ? ('Mixto: '+(v.pagos||[]).map(x=>x.metodo+' '+Number(x.importe).toFixed(2)).join(' + ')) : v.metodoPago === 'Tarjeta' ? 'Tarjeta' : ((v.metodoPago === 'Vales' || v.metodoPago === 'Vale') ? 'Vales' : 'Efectivo');
-    const pago = (v.pago == null || v.pago === '') ? '' : v.pago;
-    const cambio = (v.cambio == null || v.cambio === '') ? '' : v.cambio;
-    const items = Array.isArray(v.items) ? v.items : [];
-    if(!items.length) rows.push([v.id,v.fecha,v.total,'','','','','',metodo,pago,cambio,'','','','','',v.subtotalProductos??v.total-(v.cargoBanco||0),v.cargoBancoPorcentaje||0,v.cargoBanco||0,v.movimiento?.tipo||'',v.movimiento?.origen||'',v.movimiento?.motivo||'',v.movimiento?JSON.stringify(v.movimiento):'',origen,v.fechaISO||'',JSON.stringify(v)]);
-    items.forEach(it=> rows.push([v.id,v.fecha,v.total,it.codigo||'',it.nombre||'',it.cantidad,it.precio,it.subtotal,metodo,pago,cambio,it.marca||'',it.grupo||'',it.tipoVenta==='granel'?'granel':(it.tipoVenta==='pieza'?'pieza':''),it.unidad||(it.tipoVenta==='granel'?unidadGranel(it):'pza'),it.costoUnitario??'',v.subtotalProductos??v.total-(v.cargoBanco||0),v.cargoBancoPorcentaje||0,v.cargoBanco||0,v.movimiento?.tipo||'',v.movimiento?.origen||'',v.movimiento?.motivo||'',v.movimiento?JSON.stringify(v.movimiento):'',origen,v.fechaISO||'',JSON.stringify(v)]));
-  });
-  return '\uFEFF' + rows.map(r => r.map(c => '"' + String(c ?? '').replace(/"/g,'""') + '"').join(',')).join('\r\n');
-}
-// Respaldo independiente del cierre mensual: solo lectura del historial persistido.
-async function exportarRespaldoVentas(){
-  if(!isAdmin || (window.MiTiendaCajeros && !window.MiTiendaCajeros.canAdmin())){
-    alert('Acceso reservado al administrador.');return;
-  }
-  if(cierreVentasActivo){alert('Espera a que termine el cierre mensual.');return;}
-  const btn=document.getElementById('btnRespaldoVentas');
-  if(btn.disabled)return;
-  btn.disabled=true;
-  try{
-    if(localStorage.getItem('sistemacobro_venta_pendiente_v1')){
-      alert('Hay una operación pendiente de recuperación. Recarga y verifica el historial antes de respaldar.');return;
-    }
-    // Leer lo guardado, no la selección de fecha ni una copia anterior en memoria.
-    const ventas=JSON.parse(MiTiendaDatos.get(KEY_HISTORY)||'[]');
-    if(!Array.isArray(ventas))throw Error('El historial guardado no tiene un formato válido.');
-    if(!ventas.length){alert('No hay historial para exportar.');return;}
-    const csv=crearArchivoRespaldoVentas(ventas);
-    const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
-    const ts=new Date();
-    const dos=n=>String(n).padStart(2,'0');
-    const fname='Historial_'+ts.getFullYear()+'-'+dos(ts.getMonth()+1)+'-'+dos(ts.getDate())+'_'+dos(ts.getHours())+'-'+dos(ts.getMinutes())+'-'+dos(ts.getSeconds())+'.csv';
-    // Igual que index: guardar en una carpeta Respaldo o descargar el CSV.
-    if(typeof window.showDirectoryPicker==='function'){
-      try{
-        const dirHandle=await window.showDirectoryPicker();
-        const respaldoHandle=await dirHandle.getDirectoryHandle('Respaldo',{create:true});
-        const fileHandle=await respaldoHandle.getFileHandle(fname,{create:true});
-        const writable=await fileHandle.createWritable();
-        await writable.write(blob);
-        await writable.close();
-        alert('💾 Respaldo guardado en la carpeta Respaldo. '+ventas.length+' registros. No se retiraron ventas.');
-        return;
-      }catch(err){
-        if(err?.name==='AbortError'){alert('Respaldo cancelado. No se modificaron las ventas.');return;}
-        console.warn('No se pudo guardar en la carpeta seleccionada; se intentará descargar el CSV.',err);
-      }
-    }
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');a.href=url;a.download=fname;document.body.appendChild(a);
-    try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
-    alert('💾 Descarga solicitada: '+ventas.length+' registros. Verifica el archivo en Descargas. No se retiraron ventas.');
-  }catch(err){
-    console.error(err);alert('No se pudo preparar el respaldo: '+(err?.message||err));
-  }finally{btn.disabled=false;}
-}
-document.getElementById('btnRespaldoVentas')?.addEventListener('click',exportarRespaldoVentas);
 // Exportación de solo lectura: el calendario determina el periodo consultado.
 function ventasExportablesPeriodo(periodo, fecha, hasta=null){
   const inicio=new Date(fecha+'T00:00:00');
@@ -5140,8 +5042,8 @@ if(btnImportProd && inputImportProd){
 /* SHORTCUTS & NAV */
 navVenta.addEventListener('click', ()=> showPanel(panelVenta));
 navProductos.addEventListener('click', ()=> showPanel(panelProductos));
-document.getElementById('historialConsultaFecha').addEventListener('change',()=>{document.getElementById('buscarTicketCentral').value='';document.getElementById('resumenBusquedaTickets').hidden=true;consultaHistorialMostrar();if(!document.getElementById('panel-historial').classList.contains('consulta-historica'))renderHistorial();});
-document.getElementById('historialConsultaHoy').addEventListener('click',()=>{consultaHistorialRestaurar();renderHistorial();});
+document.getElementById('historialConsultaFecha').addEventListener('change',()=>{MiTiendaRespaldos.resetPeriod();document.getElementById('buscarTicketCentral').value='';document.getElementById('resumenBusquedaTickets').hidden=true;consultaHistorialMostrar();if(!document.getElementById('panel-historial').classList.contains('consulta-historica'))renderHistorial();});
+document.getElementById('historialConsultaHoy').addEventListener('click',()=>{document.getElementById('buscarTicketCentral').value='';consultaHistorialRestaurar();renderHistorial();});
 navHistorial.addEventListener('click', ()=> { showPanel(panelHistorial); renderHistorial(); });
 shortcutVenta && shortcutVenta.addEventListener('click', ()=> showPanel(panelVenta));
 shortcutProd && shortcutProd.addEventListener('click', ()=> showPanel(panelProductos));
@@ -5228,6 +5130,7 @@ function detectPreferredTheme(){
 window.addEventListener('load', async ()=>{
  try{
   await loadState();
+  MiTiendaRespaldos.init({parseDate:parseVentaDate,render:renderHistorial,resetDate:consultaHistorialRestaurar,csv:crearArchivoCierre,openSales:recordatorioVentasAbiertas,operating:()=>cierreVentasActivo||finalizandoIDB,auth:()=>{if(isAdmin&&(!window.MiTiendaCajeros||MiTiendaCajeros.canAdmin()))return true;alert('Acceso reservado al administrador.');return false;}});
   const theme=detectPreferredTheme();
   applyTheme(theme);
   renderProducts();
