@@ -5,8 +5,8 @@
 'use strict';
 const P='sistemacobro_products_v2', H='sistemacobro_history_v2', CART='sistemacobro_cart_v2',
   PENDING='sistemacobro_venta_pendiente_v1', LAST='sistemacobro_ultimo_id_venta_v1',
-  OLD_MARK='mitienda_idb_migracion_v1', INITIALIZED='mitienda_idb_inicializado_v1', DB='mitienda_datos_v1', STORE='estado', ACTIVE='activo', BASE='corte_original';
-let dbp, current=null, locked=false, release, writing=false, changing=false, startup=null, blocked=false, uiLocks=0;
+  OLD_MARK='mitienda_idb_migracion_v1', INITIALIZED='mitienda_idb_inicializado_v1', DB='mitienda_datos_v1', STORE='estado', ACTIVE='activo', BASE='corte_original', RESTORE='restauracion_pendiente_v1';
+let dbp, current=null, locked=false, release, writing=false, changing=false, restoring=false, startup=null, blocked=false, uiLocks=0;
 const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('mitienda_datos_v1'):null;
 const signal=()=>{try{channel?.postMessage('actualizado');}catch(_){}window.dispatchEvent(new Event('mitienda-datos-actualizados'));};
 channel?.addEventListener('message',()=>window.dispatchEvent(new Event('mitienda-datos-remotos')));
@@ -56,10 +56,13 @@ function fatal(e){
  const retry=document.createElement('button');retry.type='button';retry.textContent='Recargar Mi Tienda';retry.style.cssText='margin:20px auto;padding:12px 22px;font:inherit;border-radius:8px;cursor:pointer';retry.onclick=()=>location.reload();el.append(retry);document.documentElement.classList.add('mitienda-datos-cargando');
 }
 function preventWhileBusy(e){
+ // Permite únicamente la descarga Blob iniciada por el módulo de respaldos;
+ // el bloqueo de ventas y demás interacciones sigue activo (incluye Android/PWA).
+ if(e.type==='click'&&!e.isTrusted&&e.target.matches?.('a[data-mitienda-respaldo-descarga][download]')&&e.target.href?.startsWith('blob:'))return;
  if((changing||writing||uiLocks||blocked||document.documentElement.classList.contains('mitienda-datos-cargando'))&&!e.target.closest?.('#mitienda-idb-aviso')){e.preventDefault();e.stopImmediatePropagation();}
 }
 for(const type of ['keydown','pointerdown','click','submit'])document.addEventListener(type,preventWhileBusy,true);
-window.addEventListener('beforeunload',e=>{if(writing||changing){e.preventDefault();e.returnValue='';}});
+window.addEventListener('beforeunload',e=>{if(writing||changing||restoring){e.preventDefault();e.returnValue='';}});
 window.addEventListener('storage',e=>{
  if(current&&[P,H,PENDING].includes(e.key)&&e.newValue!==null)fatal(Error('Otra ventana escribió datos de una versión anterior. Ciérrala y contacta soporte. No se combinarán los registros.'));
 });
@@ -83,7 +86,7 @@ async function createFirst(defaultProducts){
 }
 async function updateTransaction(mutator){
  const db=await open(),t=db.transaction(STORE,'readwrite'),complete=done(t),store=t.objectStore(STORE);let result;
- try{const live=validate(await req(store.get(ACTIVE)));result=mutator(live);store.put(result,ACTIVE);await complete;return result;}
+ try{const [liveRaw,pending]=await Promise.all([req(store.get(ACTIVE)),req(store.get(RESTORE))]);if(pending)throw Error("Hay una restauración pendiente.");const live=validate(liveRaw);result=mutator(live);store.put(result,ACTIVE);await complete;return result;}
  catch(e){try{t.abort();}catch(_){}await complete.catch(()=>{});throw e;}
 }
 async function recoverCart(){
@@ -104,6 +107,13 @@ async function startPOS(defaultProducts){
   rejectOldConflict();
   if(!state)state=await createFirst(defaultProducts);
   setCurrent(state);
+  const pending=await readRestore();
+  if(pending){
+   if(!window.MiTiendaRespaldos)throw Error('Falta el módulo de recuperación. No se modificó la base.');
+   await window.MiTiendaRespaldos.rollbackPending(pending);
+   await window.MiTiendaGastos?.refresh?.();
+   alert('Se revirtió una restauración interrumpida. Se conservaron los datos anteriores. Verifica la información antes de continuar.');
+  }
   if(current.cart){await recoverCart();alert('Se recuperó un cobro ya guardado. Revisa el último ticket en Historial antes de continuar.');}
   navigator.storage?.persist?.().catch(()=>{});
   return current;
@@ -112,7 +122,7 @@ async function startPOS(defaultProducts){
 }
 async function refresh(){
  if(blocked)throw Error('La operación fue detenida. Recarga Mi Tienda.');
- if(writing)throw Error('Hay un guardado en curso. Espera antes de consultar.');
+ if(writing||restoring)throw Error('Hay un guardado en curso. Espera antes de consultar.');
  const state=await readState();
  if(!state)throw Error('IndexedDB aún no tiene datos activos. Abre primero Mi Tienda.');
  return setCurrent(state);
@@ -121,7 +131,7 @@ function get(key){if(!current)throw Error('Almacenamiento pendiente de iniciar.'
 function active(){return !!current;}
 async function commit(updates,options={}){
  if(blocked)throw Error('La operación fue detenida. Recarga Mi Tienda.');
- if(writing)throw Error('Espera a que finalice el guardado anterior.');
+ if(writing||restoring)throw Error('Espera a que finalice el guardado anterior.');
  if(!active())throw Error('No se ha activado IndexedDB.');
  if(current.cart)throw Error('Hay un cobro pendiente de recuperar.');
  const expected=current;const next={...current,rev:current.rev+1};
@@ -142,11 +152,40 @@ async function commit(updates,options={}){
   signal();return current;
  }finally{writing=false;unlockUI();}
 }
+// Restauración completa: el catálogo e historial se cambian SOLO al confirmar
+// todas las bases auxiliares. Si el proceso se interrumpe, se recuperan las
+// auxiliares desde la copia anterior antes de permitir cualquier venta.
+async function readRestore(){
+ const db=await open(),t=db.transaction(STORE,'readonly'),c=done(t),j=await req(t.objectStore(STORE).get(RESTORE));await c;return j;
+}
+async function stageRestore(before,after){
+ if(!locked||blocked||writing||restoring||!current||current.cart)throw Error('La caja no está disponible para restaurar.');
+ valid(after.p,'Catálogo');valid(after.h,'Historial');
+ restoring=true;
+ const j={id:crypto.randomUUID(),rev:current.rev,before,after};
+ const db=await open(),t=db.transaction(STORE,'readwrite'),c=done(t),s=t.objectStore(STORE);
+ try{
+  const [live,pending]=await Promise.all([req(s.get(ACTIVE)),req(s.get(RESTORE))]);
+  validate(live);
+  if(pending||live.rev!==j.rev||live.cart||live.p!==before.p||live.h!==before.h)throw Error('La información cambió antes de restaurar.');
+  s.put(j,RESTORE);await c;return j;
+ }catch(e){try{t.abort();}catch(_){}await c.catch(()=>{});restoring=false;throw e;}
+}
+async function finishRestore(j,apply){
+ if(!locked||!current)throw Error('No se pudo bloquear la caja para recuperar.');
+ const db=await open(),t=db.transaction(STORE,'readwrite'),c=done(t),s=t.objectStore(STORE);
+ try{
+  const [live,pending]=await Promise.all([req(s.get(ACTIVE)),req(s.get(RESTORE))]);validate(live);
+  if(!pending||pending.id!==j.id||live.rev!==pending.rev||live.p!==pending.before.p||live.h!==pending.before.h||live.cart)throw Error('La restauración pendiente no coincide con la base.');
+  const next=apply?{...live,rev:live.rev+1,p:pending.after.p,h:pending.after.h,cart:null}:live;
+  validate(next);if(apply)s.put(next,ACTIVE);s.delete(RESTORE);await c;current=next;restoring=false;
+ }catch(e){try{t.abort();}catch(_){}await c.catch(()=>{});throw e;}
+}
 function readyUI(){if(!blocked)document.documentElement.classList.remove('mitienda-datos-cargando');}
 async function info(){
  const state=await readState(), estimate=await navigator.storage?.estimate?.().catch(()=>null), persistent=await navigator.storage?.persisted?.().catch(()=>false);
  if(state)validate(state);
  return {active:!!state,products:state?JSON.parse(state.p).length:null,sales:state?JSON.parse(state.h).length:null,bytes:state?2*(state.p.length+state.h.length):null,estimate,persistent};
 }
-window.MiTiendaDatos={P,H,startPOS,refresh,get,commit,active,readyUI,fatal,info,lockUI,unlockUI};
+window.MiTiendaDatos={P,H,startPOS,refresh,get,commit,active,readyUI,fatal,info,lockUI,unlockUI,stageRestore,finishRestore,readRestore};
 })();

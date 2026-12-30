@@ -44,6 +44,7 @@ const CORE = [
   "js/gastos_caja.js",
   "js/guardFullv.js",
   "js/pos_integridad.js",
+  "js/respaldo_pos.js",
   "jstienditas.json",
   "lista_faltantes.html",
   "manifest-mitienda.webmanifest",
@@ -105,6 +106,10 @@ self.addEventListener('install', event => {
       for (const path of ['index.html','fullv.html','fullv_demo.html','js/datos_idb.js']) {
         const resource = downloaded.find(([url]) => url === new URL(path,SCOPE).href);
         if (!resource || !(await resource[1].clone().text()).includes('idb-definitivo-v1')) throw Error('POS incompatible: '+path);
+      }
+      for (const path of ['index.html','fullv.html','fullv_demo.html','js/respaldo_pos.js']) {
+        const resource = downloaded.find(([url]) => url === new URL(path,SCOPE).href);
+        if (!resource || !(await resource[1].clone().text()).includes('historial-permanente-v1')) throw Error('Historial incompatible: '+path);
       }
       await Promise.all(downloaded.map(([url, resp])=>cache.put(url,resp)));
     } catch (error) {
