@@ -119,6 +119,8 @@ self.addEventListener('install', event => {
         const resource = downloaded.find(([url]) => url === new URL(path,SCOPE).href);
         if (!resource || !(await resource[1].clone().text()).includes('division-historial-v1')) throw Error('Interfaz de historial incompatible: '+path);
       }
+      const report = downloaded.find(([url]) => url === new URL('reporte.html',SCOPE).href);
+      if (!report || !(await report[1].clone().text()).includes('reporte-encabezados-fijos-v1')) throw Error('Reporte incompatible.');
       await Promise.all(downloaded.map(([url, resp])=>cache.put(url,resp)));
     } catch (error) {
       if (!existed) await caches.delete(CACHE);
