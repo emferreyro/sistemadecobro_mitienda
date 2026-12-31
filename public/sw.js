@@ -1,3 +1,3 @@
 /* Mi Tienda PWA: incrementar RELEASE en ambos workers al publicar cambios. */
-self.MITIENDAPWA = { release: 'offline-v125-respaldo-simple', mode: 'normal' };
+self.MITIENDAPWA = { release: 'offline-v126-divisor-historial', mode: 'normal' };
 importScripts('./js/sw_offline_core.js');
