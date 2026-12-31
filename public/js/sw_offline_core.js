@@ -115,6 +115,10 @@ self.addEventListener('install', event => {
         const resource = downloaded.find(([url]) => url === new URL(path,SCOPE).href);
         if (!resource || !(await resource[1].clone().text()).includes('respaldo-simple-v1')) throw Error('Respaldo simplificado incompatible: '+path);
       }
+      for (const path of ['fullv.html','fullv_demo.html']) {
+        const resource = downloaded.find(([url]) => url === new URL(path,SCOPE).href);
+        if (!resource || !(await resource[1].clone().text()).includes('division-historial-v1')) throw Error('Interfaz de historial incompatible: '+path);
+      }
       await Promise.all(downloaded.map(([url, resp])=>cache.put(url,resp)));
     } catch (error) {
       if (!existed) await caches.delete(CACHE);
