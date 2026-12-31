@@ -337,6 +337,13 @@ body.pink .btn-outline, body.pink button.btn-outline {
 body.pink .btn-outline:hover {background:#fce7f3!important}
 body.pink table, body.pink th, body.pink td {border-color:#f0cddd}
 body.pink th {color:#8e315e;background:#fdeaf3}
+/* reporte-encabezados-fijos-v1: mantener cada cabecera visible dentro de su área de desplazamiento. */
+.table-wrap table{border-collapse:separate;border-spacing:0}
+.table-wrap thead th{position:sticky;top:0;z-index:2;background:#fff;box-shadow:0 1px 0 #e6e7ea}
+body.dark .table-wrap thead th{background:#202020;box-shadow:0 1px 0 #454545}
+body.neon .table-wrap thead th{background:#0b1b2b;box-shadow:0 1px 0 #244b60}
+body.pink .table-wrap thead th{background:#fdeaf3;box-shadow:0 1px 0 #e6becf}
+
 body.pink .product-item.bulk-selected {outline-color:#db2777!important}
 body.pink .bulk-toolbar {background:#fff1f8!important}
 body.pink .bulk-check {accent-color:#db2777}
