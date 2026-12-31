@@ -111,6 +111,10 @@ self.addEventListener('install', event => {
         const resource = downloaded.find(([url]) => url === new URL(path,SCOPE).href);
         if (!resource || !(await resource[1].clone().text()).includes('respaldos-admin-v1')) throw Error('Respaldos administrativos incompatibles: '+path);
       }
+      for (const path of ['fullv.html','fullv_demo.html','js/respaldo_pos.js']) {
+        const resource = downloaded.find(([url]) => url === new URL(path,SCOPE).href);
+        if (!resource || !(await resource[1].clone().text()).includes('respaldo-simple-v1')) throw Error('Respaldo simplificado incompatible: '+path);
+      }
       await Promise.all(downloaded.map(([url, resp])=>cache.put(url,resp)));
     } catch (error) {
       if (!existed) await caches.delete(CACHE);
