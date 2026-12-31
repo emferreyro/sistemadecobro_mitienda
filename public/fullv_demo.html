@@ -1581,7 +1581,7 @@ body.dark .stock-venta-agotado,body.neon .stock-venta-agotado{color:#ff8888;}
 <div id="rp-actions" hidden>
 <button type="button" class="btn btn-outline" id="rp-periodos">Periodos disponibles</button>
 <button type="button" class="btn btn-outline" id="rp-ventas">Respaldo de ventas</button>
-<button type="button" class="btn btn-outline" id="rp-restaurar">Restaurar ventas</button>
+<button type="button" class="btn btn-outline" id="rp-restaurar" title="Restaurar ventas o un respaldo completo de Mi Tienda">Restaurar respaldo</button>
 <button type="button" class="btn btn-outline" id="rp-completo">Respaldo completo de Mi Tienda</button>
 </div>
 <div id="ticketCentralBar">
@@ -1673,7 +1673,7 @@ body.dark .stock-venta-agotado,body.neon .stock-venta-agotado{color:#ff8888;}
 <style>html.mitienda-datos-cargando body,html.mitienda-datos-ocupado body{pointer-events:none}html.mitienda-datos-cargando #mitienda-idb-aviso{pointer-events:auto}</style><script>document.documentElement.classList.add("mitienda-datos-cargando");</script>
 <script src="js/pos_integridad.js"></script>
 <script src="js/gastos_caja.js"></script>
-<script src="js/respaldo_pos.js"></script><!-- historial-permanente-v1; respaldos-admin-v1 -->
+<script src="js/respaldo_pos.js"></script><!-- historial-permanente-v1; respaldos-admin-v1; respaldo-simple-v1 -->
 <script>
 /* CONFIG y KEYS */
 const ADMIN_PASSWORD_DEFAULT = 'admin'; // solo instalaciones nuevas; se respetan las claves locales existentes
