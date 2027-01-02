@@ -1196,7 +1196,7 @@ body.dark .stock-venta-agotado,body.neon .stock-venta-agotado{color:#ff8888;}
 <!-- temporadas-pos-v1 -->
 <link rel="stylesheet" href="./css/temporadas.css">
 <script src="./js/temporadas.js"></script>
-<!-- aviso-licencia-pos-v1 -->
+<!-- aviso-licencia-pos-v1 activacion-whatsapp-v1 -->
 <script src="./js/aviso_licencia.js"></script>
 <link rel="stylesheet" href="./css/aviso_licencia.css">
 </head>
@@ -1243,10 +1243,10 @@ body.dark .stock-venta-agotado,body.neon .stock-venta-agotado{color:#ff8888;}
         <div id="panel-venta" class="panel">
           <div class="ventas-espera" aria-label="Venta en espera">
             <div id="ventas-pestanas" role="group" aria-label="Seleccionar venta"></div>
-            <div id="mitiendaAvisoLicencia" data-tono="neutral" role="status" aria-live="polite" aria-atomic="true">
+            <button id="mitiendaAvisoLicencia" data-tono="neutral" type="button" disabled>
               <span class="licencia-icono" aria-hidden="true">·</span>
-              <span class="licencia-texto"><span class="licencia-titulo">Licencia</span><span class="licencia-detalle">Verificando…</span></span>
-            </div>
+              <span class="licencia-texto" aria-live="polite" aria-atomic="true"><span class="licencia-titulo">Licencia</span><span class="licencia-detalle">Verificando…</span></span>
+            </button>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
             <div>
@@ -1556,7 +1556,7 @@ function actualizarEstadoLicenciaIndex(permitida, vencimiento){
   licenciaFullvComprobada = true;
   licenciaFullvActiva = !!permitida;
   // Aviso exclusivamente visual, incluso cuando se renueva una licencia ya activa.
-  try { window.MiTiendaAvisoLicencia?.mostrar(permitida ? 'vigente' : 'gratuita', vencimiento); }
+  try { window.MiTiendaAvisoLicencia?.mostrar(permitida ? 'vigente' : 'gratuita', vencimiento, licenciaFullvFingerprint); }
   catch(e) { console.warn('Aviso visual de licencia:', e); }
   if(licenciaFullvActiva) cancelarReintentosLicenciaIndex();
   if(primeraComprobacion || anterior !== licenciaFullvActiva){
