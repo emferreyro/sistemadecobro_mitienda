@@ -1,0 +1,76 @@
+/* aviso-licencia-pos-v1 — insignia compacta en el encabezado del panel de venta. */
+@media screen {
+  #panel-venta .ventas-espera {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:6px 12px;
+  }
+  #panel-venta #mitiendaAvisoLicencia {
+    --lic-fondo:#eef2f6;
+    --lic-borde:#c1ccd6;
+    --lic-tinta:#34465c;
+    --lic-color:#64768d;
+    --lic-brillo:rgba(71,85,105,.12);
+    box-sizing:border-box;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    margin-left:auto;
+    min-height:32px;
+    max-width:100%;
+    padding:4px 10px 4px 7px;
+    border:1px solid var(--lic-borde);
+    border-left:3px solid var(--lic-color);
+    border-radius:8px;
+    background:linear-gradient(115deg, var(--lic-fondo),var(--lic-fondo));
+    color:var(--lic-tinta);
+    box-shadow:0 1px 5px var(--lic-brillo);
+    line-height:1.08;
+  }
+  #panel-venta #mitiendaAvisoLicencia[data-tono="vigente"] {
+    --lic-fondo:#eaf8ef; --lic-borde:#a5d6b3; --lic-tinta:#155835; --lic-color:#168348; --lic-brillo:rgba(22,131,72,.16);
+  }
+  #panel-venta #mitiendaAvisoLicencia[data-tono="proxima"] {
+    --lic-fondo:#fff5dc; --lic-borde:#e6c77b; --lic-tinta:#744706; --lic-color:#bb790b; --lic-brillo:rgba(187,121,11,.20);
+  }
+  #panel-venta #mitiendaAvisoLicencia[data-tono="urgente"] {
+    --lic-fondo:#fff0ee; --lic-borde:#e9a9a4; --lic-tinta:#8e2527; --lic-color:#c23635; --lic-brillo:rgba(194,54,53,.18);
+  }
+  :is(body.dark,body.neon) #panel-venta #mitiendaAvisoLicencia {
+    --lic-fondo:#263241; --lic-borde:#56677a; --lic-tinta:#dce8f5; --lic-color:#718ba8; --lic-brillo:rgba(113,139,168,.14);
+  }
+  :is(body.dark,body.neon) #panel-venta #mitiendaAvisoLicencia[data-tono="vigente"] {
+    --lic-fondo:#132e25; --lic-borde:#336c4c; --lic-tinta:#b4efd0; --lic-color:#4ad58c; --lic-brillo:rgba(74,213,140,.20);
+  }
+  :is(body.dark,body.neon) #panel-venta #mitiendaAvisoLicencia[data-tono="proxima"] {
+    --lic-fondo:#362b16; --lic-borde:#8b6930; --lic-tinta:#ffe3a7; --lic-color:#e7b64f; --lic-brillo:rgba(231,182,79,.20);
+  }
+  :is(body.dark,body.neon) #panel-venta #mitiendaAvisoLicencia[data-tono="urgente"] {
+    --lic-fondo:#3b2126; --lic-borde:#93515a; --lic-tinta:#ffc5c5; --lic-color:#ff8282; --lic-brillo:rgba(255,130,130,.20);
+  }
+  #mitiendaAvisoLicencia .licencia-icono {
+    display:grid;
+    place-items:center;
+    flex:0 0 20px;
+    width:20px;
+    height:20px;
+    border-radius:50%;
+    color:#fff;
+    background:var(--lic-color);
+    font-size:13px;
+    font-weight:800;
+    line-height:1;
+  }
+  :is(body.dark,body.neon) #mitiendaAvisoLicencia .licencia-icono {color:#102019;}
+  #mitiendaAvisoLicencia .licencia-texto {display:flex;flex-direction:column;gap:2px;min-width:0;}
+  #mitiendaAvisoLicencia .licencia-titulo {font-size:11px;font-weight:800;letter-spacing:.06px;}
+  #mitiendaAvisoLicencia .licencia-detalle {font-size:10px;font-weight:600;}
+  @media(max-width:480px) {
+    #panel-venta #mitiendaAvisoLicencia {padding-right:7px;gap:5px;}
+  }
+}
+@media print {
+  #mitiendaAvisoLicencia {display:none!important;}
+}
