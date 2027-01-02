@@ -81,6 +81,11 @@
       return json.autorizados;
     } finally { clearTimeout(timeout); }
   }
+  // Indicador informativo; un fallo de interfaz no puede alterar la autorización.
+  function mostrarAvisoLicencia(estado, fecha) {
+    try { window.MiTiendaAvisoLicencia?.mostrar(estado, fecha); }
+    catch(e) { console.warn('Aviso visual de licencia:', e); }
+  }
   function showApp() {
     active = true;
     report({resultado:'ACCESO PERMITIDO'});
@@ -89,6 +94,7 @@
   }
   function showDenied(reason) {
     active = false;
+    mostrarAvisoLicencia('rechazada');
     report({resultado:'BLOQUEADO: '+reason});
     // No destruir la licencia local ante fallos transitorios de red o fingerprint.
     document.documentElement.classList.remove('licencia-pendiente');
@@ -127,6 +133,7 @@
       // Si la autorización local corresponde al mismo dispositivo y es vigente,
       // mostrar el POS inmediatamente; la comprobación del servidor sigue en segundo plano.
       if (lastFingerprint && isValid(matchingSaved)) {
+        mostrarAvisoLicencia('vigente', matchingSaved.vencimiento);
         if (!active) showApp();
         report({fuente:'licencia local vigente; comprobación de red en segundo plano'});
       } else if (active && !isValid(matchingSaved)) {
@@ -152,6 +159,7 @@
         }
         try { saveLicense(entry, matchingSaved); }
         catch (e) { console.warn('No se pudo guardar licencia local:', e); }
+        mostrarAvisoLicencia('vigente', entry.vencimiento);
         if (!active) showApp();
         return;
       }
@@ -161,6 +169,7 @@
       report({coincidencia: currentMatch ? 'licencia local para '+currentMatch.id : 'sin licencia local',revocado:null,vencimiento:currentMatch?.vencimiento||''});
       if (isValid(currentMatch)) {
         touchLicense(currentMatch);
+        mostrarAvisoLicencia('vigente', currentMatch.vencimiento);
         if (!active) showApp();
       } else {
         showDenied('No hay una licencia local vigente. Conéctate a internet para comprobar la autorización.');

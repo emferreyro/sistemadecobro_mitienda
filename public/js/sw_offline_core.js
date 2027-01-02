@@ -32,6 +32,8 @@ const CORE = [
   "imagenes/logo.png",
   "index.html",
   "css/temporadas.css",
+  "css/aviso_licencia.css",
+  "js/aviso_licencia.js",
   "js/temporadas.js",
   "imagenes/temporadas/amor.webp",
   "imagenes/temporadas/anionuevo.webp",
@@ -143,6 +145,10 @@ self.addEventListener('install', event => {
       for (const path of ['index.html','fullv.html','fullv_demo.html','js/temporadas.js','css/temporadas.css']) {
         const resource = downloaded.find(([url]) => url === new URL(path,SCOPE).href);
         if (!resource || !(await resource[1].clone().text()).includes('temporadas-pos-v1')) throw Error('Calendario de temporada incompatible: '+path);
+      }
+      for (const path of ['index.html','fullv.html','js/aviso_licencia.js','css/aviso_licencia.css']) {
+        const resource = downloaded.find(([url]) => url === new URL(path,SCOPE).href);
+        if (!resource || !(await resource[1].clone().text()).includes('aviso-licencia-pos-v1')) throw Error('Aviso de licencia incompatible: '+path);
       }
       await Promise.all(downloaded.map(([url, resp])=>cache.put(url,resp)));
     } catch (error) {
