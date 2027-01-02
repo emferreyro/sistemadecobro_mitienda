@@ -1,0 +1,37 @@
+/* temporadas-pos-v1 — Fondo exclusivo del contenedor POS.
+   Los paneles, botones, temas de color y la impresión conservan su diseño. */
+@media screen {
+  html[data-mitienda-temporada="amor"] { --temporada-fondo: url("../imagenes/temporadas/amor.webp"); }
+  html[data-mitienda-temporada="anionuevo"] { --temporada-fondo: url("../imagenes/temporadas/anionuevo.webp"); }
+  html[data-mitienda-temporada="clases"] { --temporada-fondo: url("../imagenes/temporadas/clases.webp"); }
+  html[data-mitienda-temporada="halloween"] { --temporada-fondo: url("../imagenes/temporadas/halloween.webp"); }
+  html[data-mitienda-temporada="madres"] { --temporada-fondo: url("../imagenes/temporadas/madres.webp"); }
+  html[data-mitienda-temporada="muertos"] { --temporada-fondo: url("../imagenes/temporadas/muertos.webp"); }
+  html[data-mitienda-temporada="navidad"] { --temporada-fondo: url("../imagenes/temporadas/navidad.webp"); }
+  html[data-mitienda-temporada="ninez"] { --temporada-fondo: url("../imagenes/temporadas/ninez.webp"); }
+  html[data-mitienda-temporada="otono"] { --temporada-fondo: url("../imagenes/temporadas/otono.webp"); }
+  html[data-mitienda-temporada="padres"] { --temporada-fondo: url("../imagenes/temporadas/padres.webp"); }
+  html[data-mitienda-temporada="patrias"] { --temporada-fondo: url("../imagenes/temporadas/patrias.webp"); }
+  html[data-mitienda-temporada="primavera"] { --temporada-fondo: url("../imagenes/temporadas/primavera.webp"); }
+  html[data-mitienda-temporada="revolucion"] { --temporada-fondo: url("../imagenes/temporadas/revolucion.webp"); }
+  html[data-mitienda-temporada="reyes"] { --temporada-fondo: url("../imagenes/temporadas/reyes.webp"); }
+  html[data-mitienda-temporada="verano"] { --temporada-fondo: url("../imagenes/temporadas/verano.webp"); }
+  html[data-mitienda-temporada] body:not(.neon) .app {
+    background-image: var(--temporada-fondo), radial-gradient(ellipse at 12% 0%, var(--future-wash), transparent 62%), radial-gradient(ellipse at 95% 35%, var(--future-wash), transparent 55%);
+    background-size: 420px 330px, 100% 100%, 100% 100%;
+    background-position: center top, center top, center top;
+    background-repeat: repeat, no-repeat, no-repeat;
+  }
+  html[data-mitienda-temporada] body.neon .app {
+    background-image: var(--temporada-fondo), radial-gradient(ellipse at 12% 0%, var(--glow-wash), transparent 70%);
+    background-size: 420px 330px, 100% 100%;
+    background-position: center top, center top;
+    background-repeat: repeat, no-repeat;
+  }
+  @media (max-width: 700px) {
+    html[data-mitienda-temporada] body:not(.neon) .app,
+    html[data-mitienda-temporada] body.neon .app {
+      background-size: 340px 267px, 100% 100%, 100% 100%;
+    }
+  }
+}
