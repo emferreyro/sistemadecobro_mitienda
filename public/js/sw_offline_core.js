@@ -31,6 +31,23 @@ const CORE = [
   "imagenes/catalogo/paquete-profesional.webp",
   "imagenes/logo.png",
   "index.html",
+  "css/temporadas.css",
+  "js/temporadas.js",
+  "imagenes/temporadas/amor.webp",
+  "imagenes/temporadas/anionuevo.webp",
+  "imagenes/temporadas/clases.webp",
+  "imagenes/temporadas/halloween.webp",
+  "imagenes/temporadas/madres.webp",
+  "imagenes/temporadas/muertos.webp",
+  "imagenes/temporadas/navidad.webp",
+  "imagenes/temporadas/ninez.webp",
+  "imagenes/temporadas/otono.webp",
+  "imagenes/temporadas/padres.webp",
+  "imagenes/temporadas/patrias.webp",
+  "imagenes/temporadas/primavera.webp",
+  "imagenes/temporadas/revolucion.webp",
+  "imagenes/temporadas/reyes.webp",
+  "imagenes/temporadas/verano.webp",
   "instalar_offline.html",
   "js/acceso.js",
   "js/bitacora.js",
@@ -77,6 +94,7 @@ function correctType(url, response) {
   if (!response.ok || response.type === 'opaque' || response.redirected) return false;
   const path = new URL(url).pathname;
   if (/\.html$/i.test(path)) return ct.includes('text/html');
+  if (/\.css$/i.test(path)) return ct.includes('text/css');
   if (/\.js$/i.test(path)) return /javascript|ecmascript|text\/plain|application\/octet-stream/.test(ct);
   if (/\.(json|webmanifest)$/i.test(path)) return /json|text\/plain|application\/octet-stream/.test(ct);
   if (/\.(png|webp)$/i.test(path)) return ct.includes('image/');
@@ -121,6 +139,11 @@ self.addEventListener('install', event => {
       }
       const report = downloaded.find(([url]) => url === new URL('reporte.html',SCOPE).href);
       if (!report || !(await report[1].clone().text()).includes('reporte-encabezados-fijos-v1')) throw Error('Reporte incompatible.');
+      // No activar una versión que omitió el calendario o sus referencias.
+      for (const path of ['index.html','fullv.html','fullv_demo.html','js/temporadas.js','css/temporadas.css']) {
+        const resource = downloaded.find(([url]) => url === new URL(path,SCOPE).href);
+        if (!resource || !(await resource[1].clone().text()).includes('temporadas-pos-v1')) throw Error('Calendario de temporada incompatible: '+path);
+      }
       await Promise.all(downloaded.map(([url, resp])=>cache.put(url,resp)));
     } catch (error) {
       if (!existed) await caches.delete(CACHE);
