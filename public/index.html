@@ -1196,6 +1196,9 @@ body.dark .stock-venta-agotado,body.neon .stock-venta-agotado{color:#ff8888;}
 <!-- temporadas-pos-v1 -->
 <link rel="stylesheet" href="./css/temporadas.css">
 <script src="./js/temporadas.js"></script>
+<!-- aviso-licencia-pos-v1 -->
+<script src="./js/aviso_licencia.js"></script>
+<link rel="stylesheet" href="./css/aviso_licencia.css">
 </head>
 <body>
 <div class="app">
@@ -1240,6 +1243,10 @@ body.dark .stock-venta-agotado,body.neon .stock-venta-agotado{color:#ff8888;}
         <div id="panel-venta" class="panel">
           <div class="ventas-espera" aria-label="Venta en espera">
             <div id="ventas-pestanas" role="group" aria-label="Seleccionar venta"></div>
+            <div id="mitiendaAvisoLicencia" data-tono="neutral" role="status" aria-live="polite" aria-atomic="true">
+              <span class="licencia-icono" aria-hidden="true">·</span>
+              <span class="licencia-texto"><span class="licencia-titulo">Licencia</span><span class="licencia-detalle">Verificando…</span></span>
+            </div>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
             <div>
@@ -1543,11 +1550,14 @@ function cancelarReintentosLicenciaIndex(){
   reintentoLicenciaTimer = null;
   reintentosLicenciaInicio = 0;
 }
-function actualizarEstadoLicenciaIndex(permitida){
+function actualizarEstadoLicenciaIndex(permitida, vencimiento){
   const anterior = licenciaFullvActiva;
   const primeraComprobacion = !licenciaFullvComprobada;
   licenciaFullvComprobada = true;
   licenciaFullvActiva = !!permitida;
+  // Aviso exclusivamente visual, incluso cuando se renueva una licencia ya activa.
+  try { window.MiTiendaAvisoLicencia?.mostrar(permitida ? 'vigente' : 'gratuita', vencimiento); }
+  catch(e) { console.warn('Aviso visual de licencia:', e); }
   if(licenciaFullvActiva) cancelarReintentosLicenciaIndex();
   if(primeraComprobacion || anterior !== licenciaFullvActiva){
     // Actualizar el aviso antes de volver a dibujar el catálogo: si un producto
@@ -1586,7 +1596,7 @@ async function comprobarLicenciaFullvEnIndex({soloLocal=false, forzarRed=false}=
     const localValida = licenciaLocalVigente(localCoincidente,licenciaFullvFingerprint);
     if(localValida){
       licenciaFullvUltimoError = '';
-      actualizarEstadoLicenciaIndex(true);
+      actualizarEstadoLicenciaIndex(true, localCoincidente.vencimiento);
     } else if(licenciaFullvActiva) {
       // No conservar privilegios de una licencia local vencida o eliminada.
       actualizarEstadoLicenciaIndex(false);
@@ -1625,7 +1635,7 @@ async function comprobarLicenciaFullvEnIndex({soloLocal=false, forzarRed=false}=
         try{localStorage.removeItem(LICENCIA_FULLV_KEY);}catch(e){}
       }
       licenciaFullvUltimoError = valida ? '' : 'El fingerprint de esta instalación no tiene autorización vigente en el JSON consultado.';
-      actualizarEstadoLicenciaIndex(valida);
+      actualizarEstadoLicenciaIndex(valida, entrada?.vencimiento);
       if(!valida) programarReintentoLicenciaIndex();
     }else{
       // Sin red, solo una autorización previamente registrada, vigente y del MISMO fingerprint.
@@ -1638,7 +1648,7 @@ async function comprobarLicenciaFullvEnIndex({soloLocal=false, forzarRed=false}=
           ultimoUso:Math.max(Date.now(),vigente.ultimoUso||0)}));}catch(e){}
       }
       licenciaFullvUltimoError = valida ? '' : 'Sin conexión para verificar y sin licencia local coincidente vigente.';
-      actualizarEstadoLicenciaIndex(valida);
+      actualizarEstadoLicenciaIndex(valida, vigente?.vencimiento);
       if(!valida) programarReintentoLicenciaIndex();
     }
   }catch(e){
